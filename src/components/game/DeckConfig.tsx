@@ -34,6 +34,8 @@ const cardLabels: Record<keyof DeckConfigType, string> = {
 
 interface DeckConfigProps {
   onStartGame: (config: DeckConfigType, mode: GameMode) => void;
+  onResumeGame?: () => void;
+  hasActiveGame?: boolean;
 }
 
 interface GameModeOption {
@@ -85,7 +87,7 @@ function CardCountDisplay({ config, isDrinking = false }: { config: DeckConfigTy
   );
 }
 
-export function DeckConfig({ onStartGame }: DeckConfigProps) {
+export function DeckConfig({ onStartGame, onResumeGame, hasActiveGame = false }: DeckConfigProps) {
   const [selectedMode, setSelectedMode] = useState<GameMode>('classic');
   const [customConfig, setCustomConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
 
@@ -237,13 +239,25 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
         </p>
       </div>
 
-      <Button
-        onClick={() => onStartGame(getConfigForMode(), selectedMode)}
-        size="lg"
-        className="font-western text-2xl py-8 px-16 bg-gradient-to-r from-primary to-rust hover:from-primary/90 hover:to-rust/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/30 transition-all hover:scale-105 relative z-10"
-      >
-        🎮 Start Game
-      </Button>
+      <div className="flex flex-col sm:flex-row gap-4 relative z-10">
+        {hasActiveGame && onResumeGame && (
+          <Button
+            onClick={onResumeGame}
+            size="lg"
+            variant="outline"
+            className="font-western text-xl py-8 px-12 border-2 border-gold text-gold hover:bg-gold/20 shadow-lg shadow-gold/10 transition-all hover:scale-105"
+          >
+            ▶️ Resume Game
+          </Button>
+        )}
+        <Button
+          onClick={() => onStartGame(getConfigForMode(), selectedMode)}
+          size="lg"
+          className="font-western text-2xl py-8 px-16 bg-gradient-to-r from-primary to-rust hover:from-primary/90 hover:to-rust/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/30 transition-all hover:scale-105"
+        >
+          🎮 {hasActiveGame ? 'New Game' : 'Start Game'}
+        </Button>
+      </div>
       
       {/* Bottom decorative border */}
       <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold/50 to-transparent" />

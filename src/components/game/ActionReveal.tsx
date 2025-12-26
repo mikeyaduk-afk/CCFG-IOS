@@ -138,10 +138,10 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         />
         
         <div 
-          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl overflow-hidden relative z-30 animate-card-float"
+          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl relative z-30"
           style={{
-            animation: 'card-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), card-float 3s ease-in-out 0.5s infinite',
-            boxShadow: `0 0 60px ${colors.glow}50, 0 0 100px ${colors.glow}30, 0 20px 60px rgba(0,0,0,0.6), inset 0 0 20px rgba(0,0,0,0.3)`,
+            animation: 'card-pop 0.4s ease-out, card-float 3s ease-in-out 0.4s infinite',
+            boxShadow: `0 0 60px ${colors.glow}50, 0 0 100px ${colors.glow}30, 0 20px 60px rgba(0,0,0,0.6)`,
             border: `3px solid ${colors.primary}80`,
           }}
         >
@@ -149,21 +149,12 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
           <img
             src={cardImages[card.type]}
             alt={card.type}
-            className="w-full h-full object-cover animate-card-pulse"
+            className="w-full h-full object-cover rounded-xl"
             style={{
               animation: 'card-sway 4s ease-in-out infinite, card-pulse 2s ease-in-out infinite',
             }}
             loading="eager"
             decoding="sync"
-          />
-          
-          {/* Shimmer overlay */}
-          <div 
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background: 'linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%)',
-              animation: 'shimmer 3s ease-in-out infinite',
-            }}
           />
         </div>
       </div>
