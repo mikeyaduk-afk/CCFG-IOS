@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Play, BookOpen } from 'lucide-react';
+import { useImagePreloader } from '@/hooks/useImagePreloader';
 
 interface TitleScreenProps {
   onPlay: () => void;
@@ -7,6 +8,9 @@ interface TitleScreenProps {
 }
 
 export function TitleScreen({ onPlay, onRules }: TitleScreenProps) {
+  // Preload card images while on title screen
+  const { imagesLoaded, loadProgress } = useImagePreloader();
+
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
       {/* Game Title */}

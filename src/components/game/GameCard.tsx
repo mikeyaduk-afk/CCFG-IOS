@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Card } from '@/types/game';
 import { cn } from '@/lib/utils';
 
@@ -29,7 +30,14 @@ interface GameCardProps {
   onClick: () => void;
 }
 
-export function GameCard({ card, isValidMove, isVictoryPath, isLossPath, isDimmed, onClick }: GameCardProps) {
+export const GameCard = memo(function GameCard({ 
+  card, 
+  isValidMove, 
+  isVictoryPath, 
+  isLossPath, 
+  isDimmed, 
+  onClick 
+}: GameCardProps) {
   return (
     <div
       className={cn(
@@ -59,6 +67,8 @@ export function GameCard({ card, isValidMove, isVictoryPath, isLossPath, isDimme
             alt="Card back"
             className="w-full h-full object-cover"
             draggable={false}
+            loading="eager"
+            decoding="async"
           />
         </div>
         
@@ -69,9 +79,11 @@ export function GameCard({ card, isValidMove, isVictoryPath, isLossPath, isDimme
             alt={card.type}
             className="w-full h-full object-cover"
             draggable={false}
+            loading="eager"
+            decoding="async"
           />
         </div>
       </div>
     </div>
   );
-}
+});
