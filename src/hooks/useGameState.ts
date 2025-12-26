@@ -115,12 +115,12 @@ function getValidMoves(cards: Card[], currentPlayer: 1 | 2, lastFlippedCardId: s
   return [...new Set(validMoves)];
 }
 
-function createInitialState(deckConfig: DeckConfig): GameState {
+function createInitialState(deckConfig: DeckConfig, startingPlayer: 1 | 2 = 1): GameState {
   const cards = generateBoardCards(deckConfig);
   return {
     cards,
-    currentPlayer: 1,
-    validMoves: getValidMoves(cards, 1, null),
+    currentPlayer: startingPlayer,
+    validMoves: getValidMoves(cards, startingPlayer, null),
     selectedCard: null,
     revealedActionCard: null,
     gameOver: false,
@@ -385,8 +385,8 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
     });
   }, [gameMode]);
 
-  const resetGame = useCallback(() => {
-    setGameState(createInitialState(deckConfig));
+  const resetGame = useCallback((startingPlayer?: 1 | 2) => {
+    setGameState(createInitialState(deckConfig, startingPlayer));
     setDiscardedCardTypes([]);
   }, [deckConfig]);
 
