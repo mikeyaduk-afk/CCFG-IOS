@@ -30,89 +30,89 @@
 
 @layer base {
   :root {
-    /* Western Theme - Desert Sand & Leather */
-    --background: 35 25% 20%;
-    --foreground: 40 30% 90%;
+    /* Bold Western Theme - Sunset & Saloon */
+    --background: 20 35% 12%;
+    --foreground: 45 50% 95%;
 
-    --card: 35 30% 28%;
-    --card-foreground: 40 30% 90%;
+    --card: 25 40% 18%;
+    --card-foreground: 45 50% 95%;
 
-    --popover: 35 25% 25%;
-    --popover-foreground: 40 30% 90%;
+    --popover: 20 35% 15%;
+    --popover-foreground: 45 50% 95%;
 
-    --primary: 30 60% 50%;
-    --primary-foreground: 35 25% 10%;
+    --primary: 25 85% 55%;
+    --primary-foreground: 20 35% 8%;
 
-    --secondary: 35 35% 35%;
-    --secondary-foreground: 40 30% 90%;
+    --secondary: 30 45% 25%;
+    --secondary-foreground: 45 50% 95%;
 
-    --muted: 35 20% 25%;
-    --muted-foreground: 40 15% 60%;
+    --muted: 25 25% 20%;
+    --muted-foreground: 35 20% 55%;
 
-    --accent: 0 55% 45%;
-    --accent-foreground: 40 30% 95%;
+    --accent: 0 70% 50%;
+    --accent-foreground: 45 50% 95%;
 
-    --destructive: 0 70% 50%;
-    --destructive-foreground: 40 30% 95%;
+    --destructive: 0 80% 55%;
+    --destructive-foreground: 45 50% 95%;
 
-    --border: 35 25% 35%;
-    --input: 35 25% 30%;
-    --ring: 30 60% 50%;
+    --border: 30 35% 30%;
+    --input: 25 30% 22%;
+    --ring: 40 90% 55%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
-    /* Game-specific colors */
-    --sand: 40 35% 65%;
-    --leather: 25 40% 30%;
-    --gold: 45 80% 55%;
-    --rust: 15 60% 40%;
-    --wood: 30 35% 25%;
+    /* Game-specific colors - More vibrant */
+    --sand: 42 55% 70%;
+    --leather: 20 50% 25%;
+    --gold: 42 95% 55%;
+    --rust: 12 70% 45%;
+    --wood: 25 45% 20%;
 
-    /* Player colors */
-    --player1: 0 65% 50%;
-    --player2: 210 65% 50%;
+    /* Player colors - More vivid */
+    --player1: 0 75% 55%;
+    --player2: 200 80% 55%;
 
-    /* Card action colors */
-    --action-draw: 0 55% 40%;
-    --action-drink: 25 70% 45%;
-    --action-stickem: 210 50% 45%;
-    --action-lasso: 85 40% 35%;
-    --action-ride: 270 35% 40%;
+    /* Card action colors - Brighter */
+    --action-draw: 0 70% 50%;
+    --action-drink: 30 85% 55%;
+    --action-stickem: 200 70% 55%;
+    --action-lasso: 100 50% 45%;
+    --action-ride: 280 50% 55%;
 
     /* Highlight color for valid moves */
-    --highlight: 50 100% 50%;
-    --highlight-glow: 50 100% 60%;
+    --highlight: 50 100% 55%;
+    --highlight-glow: 50 100% 65%;
   }
 
   .dark {
-    /* Keep same western theme for dark mode */
-    --background: 35 25% 15%;
-    --foreground: 40 30% 90%;
+    /* Keep same bold western theme for dark mode */
+    --background: 20 35% 8%;
+    --foreground: 45 50% 95%;
 
-    --card: 35 30% 22%;
-    --card-foreground: 40 30% 90%;
+    --card: 25 40% 14%;
+    --card-foreground: 45 50% 95%;
 
-    --popover: 35 25% 18%;
-    --popover-foreground: 40 30% 90%;
+    --popover: 20 35% 12%;
+    --popover-foreground: 45 50% 95%;
 
-    --primary: 30 60% 50%;
-    --primary-foreground: 35 25% 10%;
+    --primary: 25 85% 55%;
+    --primary-foreground: 20 35% 8%;
 
-    --secondary: 35 35% 28%;
-    --secondary-foreground: 40 30% 90%;
+    --secondary: 30 45% 20%;
+    --secondary-foreground: 45 50% 95%;
 
-    --muted: 35 20% 20%;
-    --muted-foreground: 40 15% 55%;
+    --muted: 25 25% 15%;
+    --muted-foreground: 35 20% 50%;
 
-    --accent: 0 55% 45%;
-    --accent-foreground: 40 30% 95%;
+    --accent: 0 70% 50%;
+    --accent-foreground: 45 50% 95%;
 
-    --destructive: 0 70% 50%;
-    --destructive-foreground: 40 30% 95%;
+    --destructive: 0 80% 55%;
+    --destructive-foreground: 45 50% 95%;
 
-    --border: 35 25% 30%;
-    --input: 35 25% 25%;
-    --ring: 30 60% 50%;
+    --border: 30 35% 25%;
+    --input: 25 30% 18%;
+    --ring: 40 90% 55%;
   }
 }
 

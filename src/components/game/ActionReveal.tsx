@@ -28,29 +28,39 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
   const nextPlayer = currentPlayer === 1 ? 2 : 1;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-background/95 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex flex-col bg-gradient-to-b from-background/98 via-secondary/60 to-background/98 backdrop-blur-md">
       {/* Player 2 Tap Zone (Top) */}
       <button
         onClick={() => onPlayerClaim(2)}
         className={cn(
-          "flex-1 flex flex-col items-center justify-center p-4 transition-colors",
-          "hover:bg-player2/20 active:bg-player2/40",
-          "border-t-4 border-player2/50"
+          "flex-1 flex flex-col items-center justify-center p-4 transition-all duration-200",
+          "hover:bg-player2/25 active:bg-player2/50",
+          "border-b-4 border-player2/60",
+          "bg-gradient-to-b from-player2/10 to-transparent"
         )}
         style={{ transform: 'rotate(180deg)' }}
       >
-        <span className={cn("font-western text-2xl mb-2", isSheriff ? "text-foreground" : "text-player2")}>
-          {isSheriff ? 'TAP TO CONTINUE' : 'POSSE 2'}
+        <span className={cn(
+          "font-western text-3xl mb-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+          isSheriff ? "text-foreground" : "text-player2"
+        )}>
+          {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 POSSE 2'}
         </span>
-        <span className={cn("text-base", isSheriff ? (nextPlayer === 2 ? "text-player2" : "text-player1") : "text-muted-foreground")}>
+        <span className={cn(
+          "text-lg font-western",
+          isSheriff ? (nextPlayer === 2 ? "text-player2" : "text-player1") : "text-foreground/70"
+        )}>
           {isSheriff ? `Posse ${nextPlayer}'s turn` : 'Tap if you won!'}
         </span>
       </button>
 
       {/* Card Display (Center) */}
-      <div className="flex-[2] flex flex-col items-center justify-center p-4 bg-secondary/50">
+      <div className="flex-[2] flex flex-col items-center justify-center p-4 relative">
+        {/* Glow effect behind card */}
+        <div className="absolute w-80 h-[28rem] bg-gold/20 rounded-3xl blur-2xl" />
+        
         <div 
-          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl overflow-hidden shadow-2xl"
+          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-2xl overflow-hidden shadow-2xl shadow-black/50 border-4 border-gold/30 relative z-10"
           style={{
             animation: 'card-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)'
           }}
@@ -69,15 +79,22 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
       <button
         onClick={() => onPlayerClaim(1)}
         className={cn(
-          "flex-1 flex flex-col items-center justify-center p-4 transition-colors",
-          "hover:bg-player1/20 active:bg-player1/40",
-          "border-t-4 border-player1/50"
+          "flex-1 flex flex-col items-center justify-center p-4 transition-all duration-200",
+          "hover:bg-player1/25 active:bg-player1/50",
+          "border-t-4 border-player1/60",
+          "bg-gradient-to-t from-player1/10 to-transparent"
         )}
       >
-        <span className={cn("font-western text-2xl mb-2", isSheriff ? "text-foreground" : "text-player1")}>
-          {isSheriff ? 'TAP TO CONTINUE' : 'POSSE 1'}
+        <span className={cn(
+          "font-western text-3xl mb-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+          isSheriff ? "text-foreground" : "text-player1"
+        )}>
+          {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 POSSE 1'}
         </span>
-        <span className={cn("text-base", isSheriff ? (nextPlayer === 1 ? "text-player1" : "text-player2") : "text-muted-foreground")}>
+        <span className={cn(
+          "text-lg font-western",
+          isSheriff ? (nextPlayer === 1 ? "text-player1" : "text-player2") : "text-foreground/70"
+        )}>
           {isSheriff ? `Posse ${nextPlayer}'s turn` : 'Tap if you won!'}
         </span>
       </button>
