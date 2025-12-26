@@ -35,7 +35,11 @@ export interface GameState {
   gameOver: boolean;
   winner: 1 | 2 | null;
   lastFlippedCardId: string | null;
+  scores: { player1: number; player2: number };
+  roundWinner: 1 | 2 | null;
 }
+
+export const POINTS_TO_WIN = 3;
 
 export const DEFAULT_DECK_CONFIG: DeckConfig = {
   pathway: 41,

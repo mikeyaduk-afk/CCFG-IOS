@@ -1,4 +1,4 @@
-import { Card, BOARD_LAYOUT } from '@/types/game';
+import { Card, BOARD_LAYOUT, POINTS_TO_WIN } from '@/types/game';
 import { GameCard } from './GameCard';
 import { cn } from '@/lib/utils';
 
@@ -6,11 +6,11 @@ interface GameBoardProps {
   cards: Card[];
   validMoves: string[];
   currentPlayer: 1 | 2;
+  scores: { player1: number; player2: number };
   onCardClick: (cardId: string) => void;
 }
 
-export function GameBoard({ cards, validMoves, currentPlayer, onCardClick }: GameBoardProps) {
-  // Group cards by row
+export function GameBoard({ cards, validMoves, currentPlayer, scores, onCardClick }: GameBoardProps) {
   const cardsByRow: Card[][] = [];
   let cardIndex = 0;
   
@@ -24,19 +24,36 @@ export function GameBoard({ cards, validMoves, currentPlayer, onCardClick }: Gam
     }
   });
 
+  const renderScore = (score: number) => (
+    <div className="flex gap-1">
+      {Array.from({ length: POINTS_TO_WIN }).map((_, i) => (
+        <div 
+          key={i}
+          className={cn(
+            "w-3 h-3 rounded-full border-2",
+            i < score ? "bg-gold border-gold" : "border-muted-foreground/50"
+          )}
+        />
+      ))}
+    </div>
+  );
+
   return (
     <div className="relative w-full h-full flex flex-col items-center justify-center gap-2 py-4">
       {/* Player 2 Zone (Top) */}
       <div className="absolute top-0 left-0 right-0 h-1/4 player2-zone pointer-events-none" />
       
-      {/* Player 2 Label */}
-      <div 
-        className={cn(
-          "font-western text-lg tracking-wide transition-all duration-300",
-          currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50"
-        )}
-      >
-        Player 2
+      {/* Player 2 Label + Score */}
+      <div className="flex flex-col items-center gap-1">
+        <div 
+          className={cn(
+            "font-western text-lg tracking-wide transition-all duration-300",
+            currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50"
+          )}
+        >
+          Player 2
+        </div>
+        {renderScore(scores.player2)}
       </div>
       
       {/* Diamond Board */}
@@ -59,14 +76,17 @@ export function GameBoard({ cards, validMoves, currentPlayer, onCardClick }: Gam
         ))}
       </div>
       
-      {/* Player 1 Label */}
-      <div 
-        className={cn(
-          "font-western text-lg tracking-wide transition-all duration-300",
-          currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50"
-        )}
-      >
-        Player 1
+      {/* Player 1 Label + Score */}
+      <div className="flex flex-col items-center gap-1">
+        {renderScore(scores.player1)}
+        <div 
+          className={cn(
+            "font-western text-lg tracking-wide transition-all duration-300",
+            currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50"
+          )}
+        >
+          Player 1
+        </div>
       </div>
       
       {/* Player 1 Zone (Bottom) */}

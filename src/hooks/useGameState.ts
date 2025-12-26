@@ -1,12 +1,12 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback } from 'react';
 import { 
   Card, 
   CardType, 
   DeckConfig, 
   GameState, 
   BOARD_LAYOUT, 
-  TOTAL_CARDS,
-  ACTION_CARDS 
+  ACTION_CARDS,
+  POINTS_TO_WIN
 } from '@/types/game';
 
 function shuffleArray<T>(array: T[]): T[] {
@@ -55,9 +55,7 @@ function generateBoardCards(config: DeckConfig): Card[] {
 function getValidMoves(cards: Card[], currentPlayer: 1 | 2, lastFlippedCardId: string | null): string[] {
   const validMoves: string[] = [];
   
-  // If no card flipped yet, player must start from their end
   if (!lastFlippedCardId) {
-    // Player 1 starts from bottom (row 6), Player 2 starts from top (row 0)
     const startRow = currentPlayer === 1 ? 6 : 0;
     cards.forEach(card => {
       if (card.position.row === startRow && !card.isFlipped) {
@@ -67,23 +65,20 @@ function getValidMoves(cards: Card[], currentPlayer: 1 | 2, lastFlippedCardId: s
     return validMoves;
   }
   
-  // Find last flipped card
   const lastCard = cards.find(c => c.id === lastFlippedCardId);
   if (!lastCard) return [];
   
   const { row, col } = lastCard.position;
-  const direction = currentPlayer === 1 ? -1 : 1; // P1 goes up (toward row 0), P2 goes down (toward row 6)
+  const direction = currentPlayer === 1 ? -1 : 1;
   const nextRow = row + direction;
   
-  // Check if reached the other end
   if (nextRow < 0 || nextRow > 6) {
-    return []; // Game over, player won
+    return [];
   }
   
   const currentRowSize = BOARD_LAYOUT[row];
   const nextRowSize = BOARD_LAYOUT[nextRow];
   
-  // Add sideways moves in current row (left and right of current position)
   if (col > 0) {
     const leftCard = cards.find(c => c.position.row === row && c.position.col === col - 1);
     if (leftCard && !leftCard.isFlipped) {
@@ -97,26 +92,18 @@ function getValidMoves(cards: Card[], currentPlayer: 1 | 2, lastFlippedCardId: s
     }
   }
   
-  // Add forward moves (next row in player's direction)
-  // Calculate which columns in the next row are adjacent based on diamond layout
   const forwardCols: number[] = [];
   
   if (nextRowSize < currentRowSize) {
-    // Going towards narrower row
-    // Position col in current row maps to col and col-1 in narrower row
     if (col >= 0 && col < nextRowSize) forwardCols.push(col);
     if (col > 0 && col - 1 >= 0 && col - 1 < nextRowSize) forwardCols.push(col - 1);
   } else if (nextRowSize > currentRowSize) {
-    // Going towards wider row
-    // Position col in current row maps to col and col+1 in wider row
     if (col >= 0 && col < nextRowSize) forwardCols.push(col);
     if (col + 1 < nextRowSize) forwardCols.push(col + 1);
   } else {
-    // Same size row
     if (col >= 0 && col < nextRowSize) forwardCols.push(col);
   }
   
-  // Get unique forward columns and add their cards
   const uniqueForwardCols = [...new Set(forwardCols)];
   uniqueForwardCols.forEach(c => {
     const nextCard = cards.find(card => card.position.row === nextRow && card.position.col === c);
@@ -128,24 +115,28 @@ function getValidMoves(cards: Card[], currentPlayer: 1 | 2, lastFlippedCardId: s
   return [...new Set(validMoves)];
 }
 
+function createInitialState(deckConfig: DeckConfig, existingScores?: { player1: number; player2: number }): GameState {
+  const cards = generateBoardCards(deckConfig);
+  return {
+    cards,
+    currentPlayer: 1,
+    validMoves: getValidMoves(cards, 1, null),
+    selectedCard: null,
+    revealedActionCard: null,
+    gameOver: false,
+    winner: null,
+    lastFlippedCardId: null,
+    scores: existingScores || { player1: 0, player2: 0 },
+    roundWinner: null,
+  };
+}
+
 export function useGameState(deckConfig: DeckConfig) {
-  const [gameState, setGameState] = useState<GameState>(() => {
-    const cards = generateBoardCards(deckConfig);
-    return {
-      cards,
-      currentPlayer: 1,
-      validMoves: getValidMoves(cards, 1, null),
-      selectedCard: null,
-      revealedActionCard: null,
-      gameOver: false,
-      winner: null,
-      lastFlippedCardId: null,
-    };
-  });
+  const [gameState, setGameState] = useState<GameState>(() => createInitialState(deckConfig));
 
   const flipCard = useCallback((cardId: string) => {
     setGameState(prev => {
-      if (prev.gameOver || prev.revealedActionCard) return prev;
+      if (prev.gameOver || prev.revealedActionCard || prev.roundWinner) return prev;
       if (!prev.validMoves.includes(cardId)) return prev;
       
       const cardIndex = prev.cards.findIndex(c => c.id === cardId);
@@ -156,22 +147,30 @@ export function useGameState(deckConfig: DeckConfig) {
       
       const flippedCard = newCards[cardIndex];
       
-      // Check for win condition
+      // Check for round win (reached the other end)
       const endRow = prev.currentPlayer === 1 ? 0 : 6;
       if (flippedCard.position.row === endRow) {
+        const newScores = {
+          player1: prev.scores.player1 + (prev.currentPlayer === 1 ? 1 : 0),
+          player2: prev.scores.player2 + (prev.currentPlayer === 2 ? 1 : 0),
+        };
+        
+        // Check if game is won (3 points)
+        const isGameOver = newScores.player1 >= POINTS_TO_WIN || newScores.player2 >= POINTS_TO_WIN;
+        
         return {
           ...prev,
           cards: newCards,
-          gameOver: true,
-          winner: prev.currentPlayer,
+          scores: newScores,
+          roundWinner: prev.currentPlayer,
+          gameOver: isGameOver,
+          winner: isGameOver ? prev.currentPlayer : null,
           lastFlippedCardId: cardId,
           validMoves: [],
         };
       }
       
-      // Handle different card types
       if (ACTION_CARDS.includes(flippedCard.type as any)) {
-        // Show fullscreen action card
         return {
           ...prev,
           cards: newCards,
@@ -182,17 +181,15 @@ export function useGameState(deckConfig: DeckConfig) {
       }
       
       if (flippedCard.type === 'sheriff') {
-        // Show sheriff card then switch turns
         return {
           ...prev,
           cards: newCards,
           revealedActionCard: flippedCard,
-          lastFlippedCardId: null, // Reset for next player
+          lastFlippedCardId: null,
           validMoves: [],
         };
       }
       
-      // Pathway card - continue turn
       const newValidMoves = getValidMoves(newCards, prev.currentPlayer, cardId);
       
       return {
@@ -210,14 +207,12 @@ export function useGameState(deckConfig: DeckConfig) {
       
       const isSheriff = prev.revealedActionCard.type === 'sheriff';
       
-      // Reset all cards to face down (like new cards were placed)
       const resetCards = prev.cards.map(card => ({
         ...card,
         isFlipped: false,
       }));
       
       if (isSheriff) {
-        // Sheriff ends turn, switch to other player, reset cards
         const nextPlayer = prev.currentPlayer === 1 ? 2 : 1;
         const newValidMoves = getValidMoves(resetCards, nextPlayer, null);
         
@@ -231,9 +226,7 @@ export function useGameState(deckConfig: DeckConfig) {
         };
       }
       
-      // Action card - check if current player won or lost
       if (player === prev.currentPlayer) {
-        // Current player won the action - continue their path (don't reset cards)
         const newValidMoves = getValidMoves(prev.cards, prev.currentPlayer, prev.lastFlippedCardId);
         return {
           ...prev,
@@ -241,7 +234,6 @@ export function useGameState(deckConfig: DeckConfig) {
           validMoves: newValidMoves,
         };
       } else {
-        // Current player lost - other player takes over, reset cards
         const newValidMoves = getValidMoves(resetCards, player, null);
         return {
           ...prev,
@@ -255,24 +247,36 @@ export function useGameState(deckConfig: DeckConfig) {
     });
   }, []);
 
-  const resetGame = useCallback(() => {
-    const cards = generateBoardCards(deckConfig);
-    setGameState({
-      cards,
-      currentPlayer: 1,
-      validMoves: getValidMoves(cards, 1, null),
-      selectedCard: null,
-      revealedActionCard: null,
-      gameOver: false,
-      winner: null,
-      lastFlippedCardId: null,
+  const continueAfterRound = useCallback(() => {
+    setGameState(prev => {
+      if (!prev.roundWinner || prev.gameOver) return prev;
+      
+      // Start new round, keep scores
+      const cards = generateBoardCards(deckConfig);
+      return {
+        cards,
+        currentPlayer: 1,
+        validMoves: getValidMoves(cards, 1, null),
+        selectedCard: null,
+        revealedActionCard: null,
+        gameOver: false,
+        winner: null,
+        lastFlippedCardId: null,
+        scores: prev.scores,
+        roundWinner: null,
+      };
     });
+  }, [deckConfig]);
+
+  const resetGame = useCallback(() => {
+    setGameState(createInitialState(deckConfig));
   }, [deckConfig]);
 
   return {
     gameState,
     flipCard,
     claimAction,
+    continueAfterRound,
     resetGame,
   };
 }

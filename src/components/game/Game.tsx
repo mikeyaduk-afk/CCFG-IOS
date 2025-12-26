@@ -6,6 +6,7 @@ import { RulesScreen } from './RulesScreen';
 import { DeckConfig } from './DeckConfig';
 import { GameBoard } from './GameBoard';
 import { ActionReveal } from './ActionReveal';
+import { RoundWinScreen } from './RoundWinScreen';
 import { WinScreen } from './WinScreen';
 import { Button } from '@/components/ui/button';
 import { Settings } from 'lucide-react';
@@ -15,15 +16,11 @@ type GamePhase = 'title' | 'rules' | 'config' | 'playing';
 export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
   const [deckConfig, setDeckConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
-  const { gameState, flipCard, claimAction, resetGame } = useGameState(deckConfig);
+  const { gameState, flipCard, claimAction, continueAfterRound, resetGame } = useGameState(deckConfig);
 
   const handleStartGame = (config: DeckConfigType) => {
     setDeckConfig(config);
     setPhase('playing');
-  };
-
-  const handleNewGame = () => {
-    setPhase('config');
   };
 
   const handlePlayAgain = () => {
@@ -31,6 +28,7 @@ export function Game() {
   };
 
   const handleGoToTitle = () => {
+    resetGame();
     setPhase('title');
   };
 
@@ -69,7 +67,7 @@ export function Game() {
           <Settings className="w-5 h-5" />
         </Button>
         <h1 className="font-western text-lg text-gold">Cardy Cardy Flip</h1>
-        <div className="w-10" /> {/* Spacer for centering */}
+        <div className="w-10" />
       </div>
 
       {/* Game Board */}
@@ -78,6 +76,7 @@ export function Game() {
           cards={gameState.cards}
           validMoves={gameState.validMoves}
           currentPlayer={gameState.currentPlayer}
+          scores={gameState.scores}
           onCardClick={flipCard}
         />
       </div>
@@ -91,10 +90,20 @@ export function Game() {
         />
       )}
 
-      {/* Win Screen */}
+      {/* Round Win Screen (not game over yet) */}
+      {gameState.roundWinner && !gameState.gameOver && (
+        <RoundWinScreen
+          winner={gameState.roundWinner}
+          scores={gameState.scores}
+          onContinue={continueAfterRound}
+        />
+      )}
+
+      {/* Final Win Screen */}
       {gameState.gameOver && gameState.winner && (
         <WinScreen
           winner={gameState.winner}
+          scores={gameState.scores}
           onPlayAgain={handlePlayAgain}
           onNewGame={handleGoToTitle}
         />
