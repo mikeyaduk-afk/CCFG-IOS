@@ -54,7 +54,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={pathwayCard} alt="Pathway" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
-                <span className="text-green-500 font-title text-lg">Pathway</span>
+                <span className="text-green-500 font-title text-lg">PATHWAY</span>
                 <p className="text-foreground/80 text-sm">Keep moving! Your turn continues.</p>
               </div>
             </div>
@@ -63,7 +63,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={sheriffCard} alt="Sheriff" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
-                <span className="font-title text-lg text-destructive">Sheriff</span>
+                <span className="font-title text-lg text-destructive">SHERIFF</span>
                 <p className="text-foreground/80 text-sm">Your turn ends. The other player goes next.</p>
               </div>
             </div>
