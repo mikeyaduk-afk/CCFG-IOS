@@ -72,7 +72,7 @@ function getValidMoves(cards: Card[], currentPlayer: 1 | 2, lastFlippedCardId: s
   if (!lastCard) return [];
   
   const { row, col } = lastCard.position;
-  const direction = currentPlayer === 1 ? -1 : 1; // P1 goes up, P2 goes down
+  const direction = currentPlayer === 1 ? -1 : 1; // P1 goes up (toward row 0), P2 goes down (toward row 6)
   const nextRow = row + direction;
   
   // Check if reached the other end
@@ -83,54 +83,45 @@ function getValidMoves(cards: Card[], currentPlayer: 1 | 2, lastFlippedCardId: s
   const currentRowSize = BOARD_LAYOUT[row];
   const nextRowSize = BOARD_LAYOUT[nextRow];
   
-  // Calculate valid columns in next row based on diamond layout
-  // Going towards narrower row: col and col-1 are valid if they exist
-  // Going towards wider row: col and col+1 are valid
-  
-  const possibleCols: number[] = [];
-  
-  if (nextRowSize < currentRowSize) {
-    // Going towards narrower row (towards middle from ends)
-    // Both current col positions map to narrower options
-    if (col >= 0 && col < nextRowSize) possibleCols.push(col);
-    if (col > 0 && col - 1 < nextRowSize) possibleCols.push(col - 1);
-  } else if (nextRowSize > currentRowSize) {
-    // Going towards wider row (towards ends from middle)
-    if (col >= 0 && col < nextRowSize) possibleCols.push(col);
-    if (col + 1 < nextRowSize) possibleCols.push(col + 1);
-  } else {
-    // Same size row (middle section)
-    if (col >= 0 && col < nextRowSize) possibleCols.push(col);
-    if (col > 0) possibleCols.push(col - 1);
-    if (col + 1 < nextRowSize) possibleCols.push(col + 1);
-  }
-  
-  // Also allow sideways movement in same row
+  // Add sideways moves in current row (left and right of current position)
   if (col > 0) {
     const leftCard = cards.find(c => c.position.row === row && c.position.col === col - 1);
-    if (leftCard && !leftCard.isFlipped) possibleCols.push(-1); // marker for left
+    if (leftCard && !leftCard.isFlipped) {
+      validMoves.push(leftCard.id);
+    }
   }
   if (col + 1 < currentRowSize) {
     const rightCard = cards.find(c => c.position.row === row && c.position.col === col + 1);
-    if (rightCard && !rightCard.isFlipped) possibleCols.push(-2); // marker for right
+    if (rightCard && !rightCard.isFlipped) {
+      validMoves.push(rightCard.id);
+    }
   }
   
-  // Get unique valid positions
-  const uniqueCols = [...new Set(possibleCols)];
+  // Add forward moves (next row in player's direction)
+  // Calculate which columns in the next row are adjacent based on diamond layout
+  const forwardCols: number[] = [];
   
-  uniqueCols.forEach(c => {
-    if (c === -1) {
-      // Left in same row
-      const leftCard = cards.find(card => card.position.row === row && card.position.col === col - 1);
-      if (leftCard && !leftCard.isFlipped) validMoves.push(leftCard.id);
-    } else if (c === -2) {
-      // Right in same row
-      const rightCard = cards.find(card => card.position.row === row && card.position.col === col + 1);
-      if (rightCard && !rightCard.isFlipped) validMoves.push(rightCard.id);
-    } else {
-      // Next row
-      const nextCard = cards.find(card => card.position.row === nextRow && card.position.col === c);
-      if (nextCard && !nextCard.isFlipped) validMoves.push(nextCard.id);
+  if (nextRowSize < currentRowSize) {
+    // Going towards narrower row
+    // Position col in current row maps to col and col-1 in narrower row
+    if (col >= 0 && col < nextRowSize) forwardCols.push(col);
+    if (col > 0 && col - 1 >= 0 && col - 1 < nextRowSize) forwardCols.push(col - 1);
+  } else if (nextRowSize > currentRowSize) {
+    // Going towards wider row
+    // Position col in current row maps to col and col+1 in wider row
+    if (col >= 0 && col < nextRowSize) forwardCols.push(col);
+    if (col + 1 < nextRowSize) forwardCols.push(col + 1);
+  } else {
+    // Same size row
+    if (col >= 0 && col < nextRowSize) forwardCols.push(col);
+  }
+  
+  // Get unique forward columns and add their cards
+  const uniqueForwardCols = [...new Set(forwardCols)];
+  uniqueForwardCols.forEach(c => {
+    const nextCard = cards.find(card => card.position.row === nextRow && card.position.col === c);
+    if (nextCard && !nextCard.isFlipped) {
+      validMoves.push(nextCard.id);
     }
   });
   
@@ -219,13 +210,20 @@ export function useGameState(deckConfig: DeckConfig) {
       
       const isSheriff = prev.revealedActionCard.type === 'sheriff';
       
+      // Reset all cards to face down (like new cards were placed)
+      const resetCards = prev.cards.map(card => ({
+        ...card,
+        isFlipped: false,
+      }));
+      
       if (isSheriff) {
         // Sheriff ends turn, switch to other player
         const nextPlayer = prev.currentPlayer === 1 ? 2 : 1;
-        const newValidMoves = getValidMoves(prev.cards, nextPlayer, null);
+        const newValidMoves = getValidMoves(resetCards, nextPlayer, null);
         
         return {
           ...prev,
+          cards: resetCards,
           currentPlayer: nextPlayer,
           revealedActionCard: null,
           validMoves: newValidMoves,
@@ -234,24 +232,16 @@ export function useGameState(deckConfig: DeckConfig) {
       }
       
       // Action card - winner continues or loser takes over
-      if (player === prev.currentPlayer) {
-        // Current player won, continue their turn
-        const newValidMoves = getValidMoves(prev.cards, prev.currentPlayer, prev.lastFlippedCardId);
-        return {
-          ...prev,
-          revealedActionCard: null,
-          validMoves: newValidMoves,
-        };
-      } else {
-        // Other player won, they take over
-        const newValidMoves = getValidMoves(prev.cards, player, prev.lastFlippedCardId);
-        return {
-          ...prev,
-          currentPlayer: player,
-          revealedActionCard: null,
-          validMoves: newValidMoves,
-        };
-      }
+      // Either way, reset cards and start fresh from their end
+      const newValidMoves = getValidMoves(resetCards, player, null);
+      return {
+        ...prev,
+        cards: resetCards,
+        currentPlayer: player,
+        revealedActionCard: null,
+        validMoves: newValidMoves,
+        lastFlippedCardId: null,
+      };
     });
   }, []);
 

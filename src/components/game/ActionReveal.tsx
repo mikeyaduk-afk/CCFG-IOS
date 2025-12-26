@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { Card, CARD_DESCRIPTIONS } from '@/types/game';
 import { cn } from '@/lib/utils';
+import { useCowboyVoice } from '@/hooks/useCowboyVoice';
 
 import drawCard from '@/assets/cards/draw.jpg';
 import drinkCard from '@/assets/cards/drink.jpg';
@@ -26,6 +28,12 @@ interface ActionRevealProps {
 export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevealProps) {
   const description = CARD_DESCRIPTIONS[card.type];
   const isSheriff = card.type === 'sheriff';
+  const { speak } = useCowboyVoice();
+
+  // Speak the card name when revealed
+  useEffect(() => {
+    speak(card.type);
+  }, [card.type, speak]);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background/95 backdrop-blur-sm">

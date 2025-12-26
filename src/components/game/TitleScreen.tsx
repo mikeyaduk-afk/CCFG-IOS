@@ -1,0 +1,53 @@
+import { Button } from '@/components/ui/button';
+import { Play, BookOpen } from 'lucide-react';
+
+interface TitleScreenProps {
+  onPlay: () => void;
+  onRules: () => void;
+}
+
+export function TitleScreen({ onPlay, onRules }: TitleScreenProps) {
+  return (
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
+      {/* Game Title */}
+      <div className="mb-12">
+        <h1 className="font-western text-4xl md:text-6xl text-gold mb-2 tracking-wide">
+          CARDY CARDY
+        </h1>
+        <h2 className="font-western text-3xl md:text-5xl text-primary">
+          FLIP GAME
+        </h2>
+      </div>
+
+      {/* Decorative Element */}
+      <div className="w-32 h-1 bg-gradient-to-r from-transparent via-gold to-transparent mb-12" />
+
+      {/* Buttons */}
+      <div className="flex flex-col gap-4 w-full max-w-xs">
+        <Button
+          onClick={onPlay}
+          size="lg"
+          className="font-western text-xl py-8 bg-primary hover:bg-primary/90 text-primary-foreground"
+        >
+          <Play className="w-6 h-6 mr-3" />
+          PLAY
+        </Button>
+        
+        <Button
+          onClick={onRules}
+          variant="outline"
+          size="lg"
+          className="font-western text-xl py-8 border-gold text-gold hover:bg-gold/10"
+        >
+          <BookOpen className="w-6 h-6 mr-3" />
+          RULES
+        </Button>
+      </div>
+
+      {/* Footer */}
+      <p className="mt-16 text-muted-foreground font-western text-sm">
+        A Wild West Showdown
+      </p>
+    </div>
+  );
+}
