@@ -137,6 +137,14 @@ export function RulesScreen({
           <h2 className="font-western text-xl text-primary mb-2">🤠 VICTORY</h2>
           <p className="text-foreground leading-relaxed">First to reach the other end of the phone wins the game!</p>
         </section>
+
+        {/* Deputy - Optional */}
+        <section className="bg-card rounded-lg p-4 border border-border">
+          <h2 className="font-western text-xl text-primary mb-2">⭐ DEPUTY (OPTIONAL)</h2>
+          <p className="text-foreground leading-relaxed">
+            Got an odd number of players? Appoint a <span className="text-gold font-bold">Deputy</span>! The Deputy's job is to judge which posse won each action card.
+          </p>
+        </section>
       </div>
 
       {/* Play Button */}
