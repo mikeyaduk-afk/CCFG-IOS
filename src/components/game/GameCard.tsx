@@ -24,21 +24,15 @@ interface GameCardProps {
   card: Card;
   isValidMove: boolean;
   onClick: () => void;
-  size?: 'small' | 'medium' | 'large';
 }
 
-export function GameCard({ card, isValidMove, onClick, size = 'medium' }: GameCardProps) {
-  const sizeClasses = {
-    small: 'w-12 h-16',
-    medium: 'w-16 h-22 sm:w-20 sm:h-28',
-    large: 'w-24 h-32 sm:w-28 sm:h-38',
-  };
-
+export function GameCard({ card, isValidMove, onClick }: GameCardProps) {
   return (
     <div
       className={cn(
         'relative cursor-pointer transition-all duration-300',
-        sizeClasses[size],
+        // Mobile-first sizing - larger cards for touch
+        'w-12 h-16 min-[400px]:w-14 min-[400px]:h-20 sm:w-16 sm:h-22 md:w-20 md:h-28',
         isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
         !isValidMove && !card.isFlipped && 'opacity-70'
       )}
@@ -53,20 +47,22 @@ export function GameCard({ card, isValidMove, onClick, size = 'medium' }: GameCa
         )}
       >
         {/* Card Back */}
-        <div className="card-back absolute inset-0 rounded-lg overflow-hidden shadow-lg border-2 border-border">
+        <div className="card-back absolute inset-0 rounded-md overflow-hidden shadow-lg border-2 border-border">
           <img
             src={cardBack}
             alt="Card back"
             className="w-full h-full object-cover"
+            draggable={false}
           />
         </div>
         
         {/* Card Front */}
-        <div className="card-front absolute inset-0 rounded-lg overflow-hidden shadow-lg border-2 border-border">
+        <div className="card-front absolute inset-0 rounded-md overflow-hidden shadow-lg border-2 border-border">
           <img
             src={cardImages[card.type]}
             alt={card.type}
             className="w-full h-full object-cover"
+            draggable={false}
           />
         </div>
       </div>

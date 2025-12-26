@@ -45,8 +45,8 @@ export function TitleScreen({ onPlay, onRules }: TitleScreenProps) {
       </div>
 
       {/* Footer */}
-      <p className="mt-16 text-muted-foreground font-western text-sm">
-        A Wild West Showdown
+      <p className="mt-16 text-muted-foreground text-sm text-center px-4 max-w-xs">
+        The fast flipping card game that tests who has the fastest hand in the West!
       </p>
     </div>
   );

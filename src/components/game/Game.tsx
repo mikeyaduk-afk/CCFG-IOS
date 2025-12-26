@@ -6,7 +6,6 @@ import { RulesScreen } from './RulesScreen';
 import { DeckConfig } from './DeckConfig';
 import { GameBoard } from './GameBoard';
 import { ActionReveal } from './ActionReveal';
-import { RoundWinScreen } from './RoundWinScreen';
 import { WinScreen } from './WinScreen';
 import { Button } from '@/components/ui/button';
 import { Settings } from 'lucide-react';
@@ -16,7 +15,7 @@ type GamePhase = 'title' | 'rules' | 'config' | 'playing';
 export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
   const [deckConfig, setDeckConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
-  const { gameState, flipCard, claimAction, continueAfterRound, resetGame } = useGameState(deckConfig);
+  const { gameState, flipCard, claimAction, resetGame } = useGameState(deckConfig);
 
   const handleStartGame = (config: DeckConfigType) => {
     setDeckConfig(config);
@@ -55,19 +54,19 @@ export function Game() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="h-screen bg-background flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b border-border">
+      <div className="flex items-center justify-between p-2 border-b border-border shrink-0">
         <Button
           variant="ghost"
           size="icon"
           onClick={handleGoToTitle}
-          className="text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground h-8 w-8"
         >
-          <Settings className="w-5 h-5" />
+          <Settings className="w-4 h-4" />
         </Button>
-        <h1 className="font-western text-lg text-gold">Cardy Cardy Flip</h1>
-        <div className="w-10" />
+        <h1 className="font-western text-sm text-gold">Cardy Cardy Flip</h1>
+        <div className="w-8" />
       </div>
 
       {/* Game Board */}
@@ -76,7 +75,6 @@ export function Game() {
           cards={gameState.cards}
           validMoves={gameState.validMoves}
           currentPlayer={gameState.currentPlayer}
-          scores={gameState.scores}
           onCardClick={flipCard}
         />
       </div>
@@ -90,20 +88,10 @@ export function Game() {
         />
       )}
 
-      {/* Round Win Screen (not game over yet) */}
-      {gameState.roundWinner && !gameState.gameOver && (
-        <RoundWinScreen
-          winner={gameState.roundWinner}
-          scores={gameState.scores}
-          onContinue={continueAfterRound}
-        />
-      )}
-
-      {/* Final Win Screen */}
+      {/* Win Screen */}
       {gameState.gameOver && gameState.winner && (
         <WinScreen
           winner={gameState.winner}
-          scores={gameState.scores}
           onPlayAgain={handlePlayAgain}
           onNewGame={handleGoToTitle}
         />
