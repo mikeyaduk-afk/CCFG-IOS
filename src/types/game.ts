@@ -56,7 +56,7 @@ export const DRINKING_DECK_CONFIG: DeckConfig = {
   sheriff: 7,
   draw: 3,
   drink: 8,
-  stickem: 0,
+  stickem: 3,
   lasso: 3,
   ride: 3,
 };
