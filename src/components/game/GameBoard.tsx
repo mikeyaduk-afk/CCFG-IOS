@@ -41,7 +41,7 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
           )}
           style={{ transform: 'rotate(180deg)' }}
         >
-          Posse 2
+          Blue Posse
         </div>
 
         {cardsByRow.map((rowCards, rowIndex) => (
@@ -70,7 +70,7 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
             currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50"
           )}
         >
-          Posse 1
+          Red Posse
         </div>
       </div>
       
