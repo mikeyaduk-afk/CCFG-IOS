@@ -244,13 +244,125 @@
       opacity: 0;
     }
     50% {
-      transform: scale(1.1) rotateY(0deg);
+      transform: scale(1.15) rotateY(0deg);
       opacity: 1;
+    }
+    70% {
+      transform: scale(0.95) rotateY(0deg);
     }
     100% {
       transform: scale(1) rotateY(0deg);
       opacity: 1;
     }
+  }
+
+  /* Card image hover/sway animation */
+  @keyframes card-sway {
+    0%, 100% {
+      transform: rotate(-1deg) scale(1);
+    }
+    25% {
+      transform: rotate(0.5deg) scale(1.01);
+    }
+    50% {
+      transform: rotate(1deg) scale(1.02);
+    }
+    75% {
+      transform: rotate(-0.5deg) scale(1.01);
+    }
+  }
+
+  @keyframes card-float {
+    0%, 100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(0.5deg);
+    }
+  }
+
+  @keyframes card-pulse {
+    0%, 100% {
+      filter: brightness(1) saturate(1);
+    }
+    50% {
+      filter: brightness(1.1) saturate(1.1);
+    }
+  }
+
+  /* Explosion burst animation */
+  @keyframes explosion-burst {
+    0% {
+      transform: scale(0);
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(3);
+      opacity: 0;
+    }
+  }
+
+  @keyframes particle-burst {
+    0% {
+      transform: translate(0, 0) scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(var(--tx), var(--ty)) scale(0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ring-expand {
+    0% {
+      transform: scale(0.5);
+      opacity: 1;
+      border-width: 8px;
+    }
+    100% {
+      transform: scale(2.5);
+      opacity: 0;
+      border-width: 1px;
+    }
+  }
+
+  .animate-card-sway {
+    animation: card-sway 4s ease-in-out infinite;
+  }
+
+  .animate-card-float {
+    animation: card-float 3s ease-in-out infinite;
+  }
+
+  .animate-card-pulse {
+    animation: card-pulse 2s ease-in-out infinite;
+  }
+
+  /* Shimmer effect for cards */
+  @keyframes shimmer {
+    0%, 100% {
+      transform: translateX(-100%) rotate(25deg);
+    }
+    50% {
+      transform: translateX(100%) rotate(25deg);
+    }
+  }
+
+  /* Subtle card hover glow for flipped cards */
+  @keyframes flipped-glow {
+    0%, 100% {
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4), 0 0 20px hsl(var(--gold) / 0.1);
+    }
+    50% {
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5), 0 0 30px hsl(var(--gold) / 0.2);
+    }
+  }
+
+  .flipped-card-glow {
+    animation: flipped-glow 3s ease-in-out infinite;
   }
   
   @keyframes deal-in {
