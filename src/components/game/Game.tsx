@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode } from '@/types/game';
 import { useGameState } from '@/hooks/useGameState';
 import { TitleScreen } from './TitleScreen';
@@ -7,7 +7,6 @@ import { DeckConfig } from './DeckConfig';
 import { GameBoard } from './GameBoard';
 import { ActionReveal } from './ActionReveal';
 import { WinScreen } from './WinScreen';
-import { Tumbleweed } from './Tumbleweed';
 import { Button } from '@/components/ui/button';
 import { HelpCircle, Settings } from 'lucide-react';
 
@@ -17,13 +16,7 @@ export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
   const [deckConfig, setDeckConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
   const [gameMode, setGameMode] = useState<GameMode>('classic');
-  const [lastActivityTime, setLastActivityTime] = useState(Date.now());
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
-
-  const handleCardFlip = useCallback((cardId: string) => {
-    setLastActivityTime(Date.now());
-    flipCard(cardId);
-  }, [flipCard]);
 
   const handleStartGame = (config: DeckConfigType, mode: GameMode) => {
     setDeckConfig(config);
@@ -118,14 +111,9 @@ export function Game() {
           victoryPathCards={gameState.victoryPathCards}
           lossPathCards={gameState.lossPathCards}
           showingPath={gameState.showingVictoryPath || gameState.showingLossPath}
-          onCardClick={handleCardFlip}
+          onCardClick={flipCard}
         />
       </div>
-
-      {/* Tumbleweed idle animation */}
-      {!gameState.gameOver && !gameState.revealedActionCard && (
-        <Tumbleweed lastActivityTime={lastActivityTime} />
-      )}
 
       {/* Action Card Reveal */}
       {gameState.revealedActionCard && (

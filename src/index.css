@@ -217,47 +217,4 @@
   .player2-zone {
     background: linear-gradient(to bottom, hsl(var(--player2) / 0.15), transparent 40%);
   }
-
-  /* Tumbleweed animations */
-  @keyframes tumbleweed-roll-right {
-    0% {
-      left: -80px;
-      top: 45%;
-    }
-    100% {
-      left: 100vw;
-      top: 55%;
-    }
-  }
-
-  @keyframes tumbleweed-roll-left {
-    0% {
-      right: -80px;
-      left: auto;
-      top: 55%;
-    }
-    100% {
-      right: 100vw;
-      left: auto;
-      top: 45%;
-    }
-  }
-
-  @keyframes tumbleweed-spin {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes tumbleweed-spin-reverse {
-    from {
-      transform: rotate(360deg);
-    }
-    to {
-      transform: rotate(0deg);
-    }
-  }
 }
