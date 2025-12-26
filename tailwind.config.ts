@@ -15,7 +15,7 @@ export default {
     extend: {
       fontFamily: {
         western: ['Rye', 'cursive'],
-        serif: ['Playfair Display', 'serif'],
+        body: ['Black Ops One', 'cursive'],
       },
       colors: {
         border: "hsl(var(--border))",

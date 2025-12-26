@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG } from '@/types/game';
 import { useGameState } from '@/hooks/useGameState';
+import { TitleScreen } from './TitleScreen';
+import { RulesScreen } from './RulesScreen';
 import { DeckConfig } from './DeckConfig';
 import { GameBoard } from './GameBoard';
 import { ActionReveal } from './ActionReveal';
@@ -8,10 +10,10 @@ import { WinScreen } from './WinScreen';
 import { Button } from '@/components/ui/button';
 import { Settings } from 'lucide-react';
 
-type GamePhase = 'config' | 'playing';
+type GamePhase = 'title' | 'rules' | 'config' | 'playing';
 
 export function Game() {
-  const [phase, setPhase] = useState<GamePhase>('config');
+  const [phase, setPhase] = useState<GamePhase>('title');
   const [deckConfig, setDeckConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
   const { gameState, flipCard, claimAction, resetGame } = useGameState(deckConfig);
 
@@ -28,6 +30,28 @@ export function Game() {
     resetGame();
   };
 
+  const handleGoToTitle = () => {
+    setPhase('title');
+  };
+
+  if (phase === 'title') {
+    return (
+      <TitleScreen
+        onPlay={() => setPhase('config')}
+        onRules={() => setPhase('rules')}
+      />
+    );
+  }
+
+  if (phase === 'rules') {
+    return (
+      <RulesScreen
+        onBack={handleGoToTitle}
+        onPlay={() => setPhase('config')}
+      />
+    );
+  }
+
   if (phase === 'config') {
     return <DeckConfig onStartGame={handleStartGame} />;
   }
@@ -39,12 +63,12 @@ export function Game() {
         <Button
           variant="ghost"
           size="icon"
-          onClick={handleNewGame}
+          onClick={handleGoToTitle}
           className="text-muted-foreground hover:text-foreground"
         >
           <Settings className="w-5 h-5" />
         </Button>
-        <h1 className="font-western text-xl text-gold">Trail Blazin'</h1>
+        <h1 className="font-western text-lg text-gold">Cardy Cardy Flip</h1>
         <div className="w-10" /> {/* Spacer for centering */}
       </div>
 
@@ -72,7 +96,7 @@ export function Game() {
         <WinScreen
           winner={gameState.winner}
           onPlayAgain={handlePlayAgain}
-          onNewGame={handleNewGame}
+          onNewGame={handleGoToTitle}
         />
       )}
     </div>
