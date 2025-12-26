@@ -63,7 +63,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={sheriffCard} alt="Sheriff" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
-                <span className="text-accent font-bold text-lg">Sheriff</span>
+                <span className="font-bold text-lg text-destructive">Sheriff</span>
                 <p className="text-foreground/80 text-sm">Your turn ends. The other player goes next.</p>
               </div>
             </div>
@@ -129,15 +129,13 @@ export function RulesScreen({
           <p className="text-foreground leading-relaxed mb-2">
             The posse who does the action <span className="text-gold font-bold">QUICKEST</span> wins!
           </p>
-          <p className="text-accent font-bold leading-relaxed">If your posse has the SLOWEST player to do the action or your posse does the WRONG action, you lose that action card.</p>
+          <p className="font-bold leading-relaxed text-destructive">If your posse has the SLOWEST player to do the action or your posse does the WRONG action, you lose that action card.</p>
         </section>
 
         {/* Victory */}
         <section className="bg-card rounded-lg p-4 border border-border">
           <h2 className="font-western text-xl text-primary mb-2">🤠 VICTORY</h2>
-          <p className="text-foreground leading-relaxed">
-            First to reach the other end of the board wins the game!
-          </p>
+          <p className="text-foreground leading-relaxed">First to reach the other end of the phone wins the game!</p>
         </section>
       </div>
 
