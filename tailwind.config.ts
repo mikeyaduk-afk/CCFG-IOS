@@ -59,6 +59,11 @@ export default {
         player1: "hsl(var(--player1))",
         player2: "hsl(var(--player2))",
         highlight: "hsl(var(--highlight))",
+        "action-draw": "hsl(var(--action-draw))",
+        "action-drink": "hsl(var(--action-drink))",
+        "action-stickem": "hsl(var(--action-stickem))",
+        "action-lasso": "hsl(var(--action-lasso))",
+        "action-ride": "hsl(var(--action-ride))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
