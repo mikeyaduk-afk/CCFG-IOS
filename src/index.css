@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bebas+Neue&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Emblema+One&family=Bebas+Neue&display=swap');
 
 @layer base {
   :root {
@@ -104,13 +104,13 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Alfa Slab One', cursive;
+    font-family: 'Emblema One', cursive;
   }
 }
 
 @layer utilities {
   .font-western {
-    font-family: 'Alfa Slab One', cursive;
+    font-family: 'Emblema One', cursive;
   }
 
   .card-flip {
