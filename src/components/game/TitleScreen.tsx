@@ -11,10 +11,10 @@ export function TitleScreen({ onPlay, onRules }: TitleScreenProps) {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
       {/* Game Title */}
       <div className="mb-12">
-        <h1 className="font-western text-4xl md:text-6xl text-gold mb-2 tracking-wide">
+        <h1 className="font-title text-4xl md:text-6xl text-gold mb-2 tracking-wide">
           CARDY CARDY
         </h1>
-        <h2 className="font-western text-3xl md:text-5xl text-primary">
+        <h2 className="font-title text-3xl md:text-5xl text-primary">
           FLIP GAME
         </h2>
       </div>
