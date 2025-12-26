@@ -80,7 +80,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={drawCard} alt="Draw" className="w-16 h-24 rounded-lg object-cover shrink-0" />
               <div>
-                <span className="text-gold font-title text-lg">DRAW!</span>
+                <span className="font-title text-lg text-action-draw">DRAW!</span>
                 <p className="text-foreground/80 text-sm">Make finger guns!</p>
               </div>
             </div>
@@ -89,7 +89,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={drinkCard} alt="Drink" className="w-16 h-24 rounded-lg object-cover shrink-0" />
               <div>
-                <span className="text-gold font-title text-lg">DRINK!</span>
+                <span className="font-title text-lg text-action-drink">DRINK!</span>
                 <p className="text-foreground/80 text-sm">Take a shot or pretend to drink!</p>
               </div>
             </div>
@@ -98,7 +98,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={stickemCard} alt="Stick 'Em Up" className="w-16 h-24 rounded-lg object-cover shrink-0" />
               <div>
-                <span className="text-gold font-title text-lg">STICK 'EM UP!</span>
+                <span className="font-title text-lg text-action-stickem">STICK 'EM UP!</span>
                 <p className="text-foreground/80 text-sm">Hands in the air!</p>
               </div>
             </div>
@@ -107,7 +107,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={lassoCard} alt="Lasso" className="w-16 h-24 rounded-lg object-cover shrink-0" />
               <div>
-                <span className="text-gold font-title text-lg">LASSO!</span>
+                <span className="font-title text-lg text-action-lasso">LASSO!</span>
                 <p className="text-foreground/80 text-sm">Swing a rope!</p>
               </div>
             </div>
@@ -116,7 +116,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={rideCard} alt="Ride" className="w-16 h-24 rounded-lg object-cover shrink-0" />
               <div>
-                <span className="text-gold font-title text-lg">RIDE!</span>
+                <span className="font-title text-lg text-action-ride">RIDE!</span>
                 <p className="text-foreground/80 text-sm">Ride a horse!</p>
               </div>
             </div>
