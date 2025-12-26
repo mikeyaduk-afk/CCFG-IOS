@@ -2,23 +2,24 @@ import { memo } from 'react';
 import { Card } from '@/types/game';
 import { cn } from '@/lib/utils';
 
-import cardBack from '@/assets/cards/back.png';
-import drawCard from '@/assets/cards/draw.png';
-import drinkCard from '@/assets/cards/drink.png';
-import stickemCard from '@/assets/cards/stickem.png';
-import lassoCard from '@/assets/cards/lasso.png';
-import rideCard from '@/assets/cards/ride.png';
-import pathwayCard from '@/assets/cards/pathway.png';
-import sheriffCard from '@/assets/cards/sheriff.png';
+// Small card images (for game board)
+import cardBackSmall from '@/assets/cards/small/back.png';
+import drawCardSmall from '@/assets/cards/small/draw.png';
+import drinkCardSmall from '@/assets/cards/small/drink.png';
+import stickemCardSmall from '@/assets/cards/small/stickem.png';
+import lassoCardSmall from '@/assets/cards/small/lasso.png';
+import rideCardSmall from '@/assets/cards/small/ride.png';
+import pathwayCardSmall from '@/assets/cards/small/pathway.png';
+import sheriffCardSmall from '@/assets/cards/small/sheriff.png';
 
 const cardImages: Record<string, string> = {
-  draw: drawCard,
-  drink: drinkCard,
-  stickem: stickemCard,
-  lasso: lassoCard,
-  ride: rideCard,
-  pathway: pathwayCard,
-  sheriff: sheriffCard,
+  draw: drawCardSmall,
+  drink: drinkCardSmall,
+  stickem: stickemCardSmall,
+  lasso: lassoCardSmall,
+  ride: rideCardSmall,
+  pathway: pathwayCardSmall,
+  sheriff: sheriffCardSmall,
 };
 
 interface GameCardProps {
@@ -61,11 +62,11 @@ export const GameCard = memo(function GameCard({
         )}
       >
         {/* Card Back */}
-        <div className="card-back absolute inset-0 rounded-lg overflow-hidden shadow-lg">
+        <div className="card-back absolute inset-0 rounded-xl overflow-hidden shadow-lg">
           <img
-            src={cardBack}
+            src={cardBackSmall}
             alt="Card back"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover rounded-xl"
             draggable={false}
             loading="eager"
             decoding="async"
@@ -73,11 +74,11 @@ export const GameCard = memo(function GameCard({
         </div>
         
         {/* Card Front */}
-        <div className="card-front absolute inset-0 rounded-lg overflow-hidden shadow-lg">
+        <div className="card-front absolute inset-0 rounded-xl overflow-hidden shadow-lg">
           <img
             src={cardImages[card.type]}
             alt={card.type}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover rounded-xl"
             draggable={false}
             loading="eager"
             decoding="async"
