@@ -51,6 +51,18 @@ export const DEFAULT_DECK_CONFIG: DeckConfig = {
   ride: 3,
 };
 
+export const DRINKING_DECK_CONFIG: DeckConfig = {
+  pathway: 41,
+  sheriff: 7,
+  draw: 3,
+  drink: 8,
+  stickem: 3,
+  lasso: 0,
+  ride: 3,
+};
+
+export type GameMode = 'classic' | 'drinking' | 'custom';
+
 export const ACTION_CARDS: ActionCardType[] = ['draw', 'drink', 'stickem', 'lasso', 'ride'];
 
 export const CARD_DESCRIPTIONS: Record<CardType, { title: string; action: string }> = {

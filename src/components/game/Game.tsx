@@ -8,7 +8,7 @@ import { GameBoard } from './GameBoard';
 import { ActionReveal } from './ActionReveal';
 import { WinScreen } from './WinScreen';
 import { Button } from '@/components/ui/button';
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, Settings } from 'lucide-react';
 
 type GamePhase = 'title' | 'rules' | 'config' | 'playing' | 'rulesFromGame';
 
@@ -64,16 +64,30 @@ export function Game() {
 
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden relative">
-      {/* Rules Button */}
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setPhase('rulesFromGame')}
-        className="absolute top-2 left-2 z-10 text-muted-foreground hover:text-foreground"
-      >
-        <HelpCircle className="w-4 h-4 mr-1" />
-        Rules
-      </Button>
+      {/* Top Bar */}
+      <div className="flex items-center justify-between p-2 shrink-0">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setPhase('rulesFromGame')}
+          className="text-muted-foreground hover:text-foreground"
+        >
+          <HelpCircle className="w-4 h-4 mr-1" />
+          Rules
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            resetGame();
+            setPhase('config');
+          }}
+          className="text-muted-foreground hover:text-foreground"
+        >
+          <Settings className="w-4 h-4 mr-1" />
+          Edit Cards
+        </Button>
+      </div>
 
       {/* Game Board */}
       <div className="flex-1 overflow-hidden">
