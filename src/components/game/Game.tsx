@@ -1,0 +1,80 @@
+import { useState } from 'react';
+import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG } from '@/types/game';
+import { useGameState } from '@/hooks/useGameState';
+import { DeckConfig } from './DeckConfig';
+import { GameBoard } from './GameBoard';
+import { ActionReveal } from './ActionReveal';
+import { WinScreen } from './WinScreen';
+import { Button } from '@/components/ui/button';
+import { Settings } from 'lucide-react';
+
+type GamePhase = 'config' | 'playing';
+
+export function Game() {
+  const [phase, setPhase] = useState<GamePhase>('config');
+  const [deckConfig, setDeckConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
+  const { gameState, flipCard, claimAction, resetGame } = useGameState(deckConfig);
+
+  const handleStartGame = (config: DeckConfigType) => {
+    setDeckConfig(config);
+    setPhase('playing');
+  };
+
+  const handleNewGame = () => {
+    setPhase('config');
+  };
+
+  const handlePlayAgain = () => {
+    resetGame();
+  };
+
+  if (phase === 'config') {
+    return <DeckConfig onStartGame={handleStartGame} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between p-3 border-b border-border">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleNewGame}
+          className="text-muted-foreground hover:text-foreground"
+        >
+          <Settings className="w-5 h-5" />
+        </Button>
+        <h1 className="font-western text-xl text-gold">Trail Blazin'</h1>
+        <div className="w-10" /> {/* Spacer for centering */}
+      </div>
+
+      {/* Game Board */}
+      <div className="flex-1 overflow-hidden">
+        <GameBoard
+          cards={gameState.cards}
+          validMoves={gameState.validMoves}
+          currentPlayer={gameState.currentPlayer}
+          onCardClick={flipCard}
+        />
+      </div>
+
+      {/* Action Card Reveal */}
+      {gameState.revealedActionCard && (
+        <ActionReveal
+          card={gameState.revealedActionCard}
+          currentPlayer={gameState.currentPlayer}
+          onPlayerClaim={claimAction}
+        />
+      )}
+
+      {/* Win Screen */}
+      {gameState.gameOver && gameState.winner && (
+        <WinScreen
+          winner={gameState.winner}
+          onPlayAgain={handlePlayAgain}
+          onNewGame={handleNewGame}
+        />
+      )}
+    </div>
+  );
+}
