@@ -202,16 +202,43 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
       
       const flippedCard = newCards[cardIndex];
       
-      // Check for win (reached the other end)
+      // Check for reaching the end row
       const endRow = prev.currentPlayer === 1 ? 0 : 6;
       if (flippedCard.position.row === endRow) {
-        // Get all flipped cards for victory path
-        const victoryPathCards = newCards
+        // Get all flipped cards for path display
+        const pathCards = newCards
           .filter(c => c.isFlipped)
           .map(c => c.id);
         
-        // Trigger pending victory with delay
-        setPendingVictory({ winner: prev.currentPlayer, pathCards: victoryPathCards });
+        // If last card is a sheriff, you LOSE
+        if (flippedCard.type === 'sheriff') {
+          const nextPlayer = prev.currentPlayer === 1 ? 2 : 1;
+          const discardSheriff = gameMode === 'law';
+          setPendingLoss({ nextPlayer, pathCards, discardSheriff });
+          
+          return {
+            ...prev,
+            cards: newCards,
+            lastFlippedCardId: cardId,
+            validMoves: [],
+            showingLossPath: true,
+            lossPathCards: pathCards,
+          };
+        }
+        
+        // If last card is an action, must win the action to win the game
+        if (ACTION_CARDS.includes(flippedCard.type as any)) {
+          return {
+            ...prev,
+            cards: newCards,
+            revealedActionCard: flippedCard,
+            lastFlippedCardId: cardId,
+            validMoves: [],
+          };
+        }
+        
+        // Pathway card - normal win
+        setPendingVictory({ winner: prev.currentPlayer, pathCards });
         
         return {
           ...prev,
@@ -220,7 +247,7 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
           lastFlippedCardId: cardId,
           validMoves: [],
           showingVictoryPath: true,
-          victoryPathCards,
+          victoryPathCards: pathCards,
         };
       }
       
@@ -288,8 +315,31 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
         };
       }
       
+      // Check if this action was on the final row (potential win)
+      const endRow = prev.currentPlayer === 1 ? 0 : 6;
+      const isOnEndRow = prev.revealedActionCard.position.row === endRow;
+      
       if (player === prev.currentPlayer) {
-        // Winner continues - no path highlight needed
+        // Winner of the action
+        if (isOnEndRow) {
+          // Won the action on the final row = WIN THE GAME
+          const victoryPathCards = prev.cards
+            .filter(c => c.isFlipped)
+            .map(c => c.id);
+          
+          setPendingVictory({ winner: prev.currentPlayer, pathCards: victoryPathCards });
+          
+          return {
+            ...prev,
+            revealedActionCard: null,
+            winner: prev.currentPlayer,
+            validMoves: [],
+            showingVictoryPath: true,
+            victoryPathCards,
+          };
+        }
+        
+        // Not on end row - continue playing
         const newValidMoves = getValidMoves(prev.cards, prev.currentPlayer, prev.lastFlippedCardId);
         return {
           ...prev,
