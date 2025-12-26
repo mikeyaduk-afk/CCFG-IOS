@@ -210,19 +210,14 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
           .filter(c => c.isFlipped)
           .map(c => c.id);
         
-        // If last card is a sheriff, you LOSE
+        // If last card is a sheriff, show the popup first, then show loss path after tap
         if (flippedCard.type === 'sheriff') {
-          const nextPlayer = prev.currentPlayer === 1 ? 2 : 1;
-          const discardSheriff = gameMode === 'law';
-          setPendingLoss({ nextPlayer, pathCards, discardSheriff });
-          
           return {
             ...prev,
             cards: newCards,
+            revealedActionCard: flippedCard,
             lastFlippedCardId: cardId,
             validMoves: [],
-            showingLossPath: true,
-            lossPathCards: pathCards,
           };
         }
         
@@ -300,6 +295,10 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
         const lossPathCards = prev.cards
           .filter(c => c.isFlipped)
           .map(c => c.id);
+        
+        // Check if sheriff was on end row - this is a "didn't quite make it" loss
+        const endRow = prev.currentPlayer === 1 ? 0 : 6;
+        const isOnEndRow = prev.revealedActionCard.position.row === endRow;
         
         // In law mode, sheriff gets discarded
         const discardSheriff = gameMode === 'law';
