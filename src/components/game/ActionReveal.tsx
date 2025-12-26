@@ -1,7 +1,5 @@
-import { useEffect } from 'react';
 import { Card, CARD_DESCRIPTIONS } from '@/types/game';
 import { cn } from '@/lib/utils';
-import { useCowboyVoice } from '@/hooks/useCowboyVoice';
 
 import drawCard from '@/assets/cards/draw.jpg';
 import drinkCard from '@/assets/cards/drink.jpg';
@@ -28,12 +26,6 @@ interface ActionRevealProps {
 export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevealProps) {
   const description = CARD_DESCRIPTIONS[card.type];
   const isSheriff = card.type === 'sheriff';
-  const { speak } = useCowboyVoice();
-
-  // Speak the card name when revealed
-  useEffect(() => {
-    speak(card.type);
-  }, [card.type, speak]);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background/95 backdrop-blur-sm">
@@ -47,17 +39,17 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         )}
         style={{ transform: 'rotate(180deg)' }}
       >
-        <span className="font-western text-xl text-player2 mb-2">
+        <span className="font-western text-2xl text-player2 mb-2">
           {isSheriff ? 'TAP TO CONTINUE' : 'PLAYER 2'}
         </span>
-        <span className="text-muted-foreground text-sm">
+        <span className="text-muted-foreground text-base">
           {isSheriff ? 'Your turn begins' : 'Tap if you won!'}
         </span>
       </button>
 
       {/* Card Display (Center) */}
-      <div className="flex-[2] flex flex-col items-center justify-center p-4 bg-secondary/50">
-        <div className="w-48 h-64 sm:w-56 sm:h-80 rounded-xl overflow-hidden shadow-2xl border-4 border-gold mb-4">
+      <div className="flex-[3] flex flex-col items-center justify-center p-4 bg-secondary/50">
+        <div className="w-64 h-96 sm:w-80 sm:h-[28rem] rounded-xl overflow-hidden shadow-2xl border-4 border-gold mb-4">
           <img
             src={cardImages[card.type]}
             alt={card.type}
@@ -65,15 +57,15 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
           />
         </div>
         
-        <h2 className="font-western text-3xl sm:text-4xl text-gold mb-2 text-center">
+        <h2 className="font-western text-4xl sm:text-5xl text-gold mb-2 text-center">
           {description.title}
         </h2>
-        <p className="text-xl sm:text-2xl text-foreground/80 text-center">
+        <p className="text-2xl sm:text-3xl text-foreground/80 text-center">
           {description.action}
         </p>
         
         {isSheriff && (
-          <p className="mt-4 text-lg text-accent font-semibold">
+          <p className="mt-4 text-xl text-accent font-semibold">
             Player {currentPlayer === 1 ? 2 : 1}'s turn!
           </p>
         )}
@@ -88,10 +80,10 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
           "border-t-4 border-player1/50"
         )}
       >
-        <span className="font-western text-xl text-player1 mb-2">
+        <span className="font-western text-2xl text-player1 mb-2">
           {isSheriff ? 'TAP TO CONTINUE' : 'PLAYER 1'}
         </span>
-        <span className="text-muted-foreground text-sm">
+        <span className="text-muted-foreground text-base">
           {isSheriff ? 'Your turn begins' : 'Tap if you won!'}
         </span>
       </button>

@@ -24,26 +24,27 @@ export function GameBoard({ cards, validMoves, currentPlayer, onCardClick }: Gam
   });
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center gap-1 py-2">
+    <div className="relative w-full h-full flex flex-col items-center justify-center gap-2 py-4">
       {/* Player 2 Zone (Top) */}
       <div className="absolute top-0 left-0 right-0 h-1/4 player2-zone pointer-events-none" />
       
-      {/* Player 2 Label */}
-      <div 
-        className={cn(
-          "font-western text-base tracking-wide transition-all duration-300",
-          currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50"
-        )}
-      >
-        Player 2
-      </div>
-      
       {/* Diamond Board */}
-      <div className="flex flex-col items-center gap-1 flex-1 justify-center">
+      <div className="flex flex-col items-center gap-2 flex-1 justify-center relative">
+        {/* Player 2 Label - Top Right, Upside Down */}
+        <div 
+          className={cn(
+            "absolute -top-2 right-4 font-western text-lg tracking-wide transition-all duration-300",
+            currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50"
+          )}
+          style={{ transform: 'rotate(180deg)' }}
+        >
+          Player 2
+        </div>
+
         {cardsByRow.map((rowCards, rowIndex) => (
           <div 
             key={rowIndex} 
-            className="flex items-center justify-center gap-1"
+            className="flex items-center justify-center gap-2"
           >
             {rowCards.map(card => (
               <GameCard
@@ -55,16 +56,16 @@ export function GameBoard({ cards, validMoves, currentPlayer, onCardClick }: Gam
             ))}
           </div>
         ))}
-      </div>
-      
-      {/* Player 1 Label */}
-      <div 
-        className={cn(
-          "font-western text-base tracking-wide transition-all duration-300",
-          currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50"
-        )}
-      >
-        Player 1
+
+        {/* Player 1 Label - Bottom Left */}
+        <div 
+          className={cn(
+            "absolute -bottom-2 left-4 font-western text-lg tracking-wide transition-all duration-300",
+            currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50"
+          )}
+        >
+          Player 1
+        </div>
       </div>
       
       {/* Player 1 Zone (Bottom) */}

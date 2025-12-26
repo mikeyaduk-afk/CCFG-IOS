@@ -1,6 +1,14 @@
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Play } from 'lucide-react';
 
+import drawCard from '@/assets/cards/draw.jpg';
+import drinkCard from '@/assets/cards/drink.jpg';
+import stickemCard from '@/assets/cards/stickem.jpg';
+import lassoCard from '@/assets/cards/lasso.jpg';
+import rideCard from '@/assets/cards/ride.jpg';
+import sheriffCard from '@/assets/cards/sheriff.jpg';
+import pathwayCard from '@/assets/cards/pathway.jpg';
+
 interface RulesScreenProps {
   onBack: () => void;
   onPlay: () => void;
@@ -46,25 +54,107 @@ export function RulesScreen({ onBack, onPlay }: RulesScreenProps) {
 
         {/* Card Types */}
         <section className="bg-card rounded-lg p-4 border border-border">
-          <h2 className="font-western text-xl text-primary mb-2">🎴 CARDS</h2>
-          <ul className="text-foreground space-y-2 leading-relaxed">
-            <li><span className="text-gold font-bold">Pathway:</span> Keep moving!</li>
-            <li><span className="text-accent font-bold">Sheriff:</span> Your turn ends</li>
-            <li><span className="text-gold font-bold">Action Cards:</span> Do the action fast!</li>
-          </ul>
+          <h2 className="font-western text-xl text-primary mb-3">🎴 CARDS</h2>
+          <div className="space-y-4">
+            {/* Pathway Card */}
+            <div className="flex items-center gap-4">
+              <img 
+                src={pathwayCard} 
+                alt="Pathway" 
+                className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0"
+              />
+              <div>
+                <span className="text-gold font-bold text-lg">Pathway</span>
+                <p className="text-foreground/80 text-sm">Keep moving! Your turn continues.</p>
+              </div>
+            </div>
+            
+            {/* Sheriff Card */}
+            <div className="flex items-center gap-4">
+              <img 
+                src={sheriffCard} 
+                alt="Sheriff" 
+                className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0"
+              />
+              <div>
+                <span className="text-accent font-bold text-lg">Sheriff</span>
+                <p className="text-foreground/80 text-sm">Your turn ends. The other player goes next.</p>
+              </div>
+            </div>
+          </div>
         </section>
 
-        {/* Actions */}
+        {/* Action Cards */}
         <section className="bg-card rounded-lg p-4 border border-border">
-          <h2 className="font-western text-xl text-primary mb-2">⚡ ACTIONS</h2>
-          <p className="text-foreground mb-3">When an action card appears, both players race to do it:</p>
-          <ul className="text-foreground space-y-1 leading-relaxed">
-            <li>• <span className="font-bold">DRAW!</span> - Make finger guns</li>
-            <li>• <span className="font-bold">DRINK!</span> - Pretend to drink</li>
-            <li>• <span className="font-bold">STICK 'EM UP!</span> - Hands in the air</li>
-            <li>• <span className="font-bold">LASSO!</span> - Swing a rope</li>
-            <li>• <span className="font-bold">RIDE!</span> - Ride a horse</li>
-          </ul>
+          <h2 className="font-western text-xl text-primary mb-3">⚡ ACTION CARDS</h2>
+          <p className="text-foreground mb-4">When these appear, both players race to do the action first!</p>
+          
+          <div className="space-y-4">
+            {/* Draw */}
+            <div className="flex items-center gap-4">
+              <img 
+                src={drawCard} 
+                alt="Draw" 
+                className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0"
+              />
+              <div>
+                <span className="text-gold font-bold text-lg">DRAW!</span>
+                <p className="text-foreground/80 text-sm">Make finger guns!</p>
+              </div>
+            </div>
+
+            {/* Drink */}
+            <div className="flex items-center gap-4">
+              <img 
+                src={drinkCard} 
+                alt="Drink" 
+                className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0"
+              />
+              <div>
+                <span className="text-gold font-bold text-lg">DRINK!</span>
+                <p className="text-foreground/80 text-sm">Pretend to drink!</p>
+              </div>
+            </div>
+
+            {/* Stick 'Em Up */}
+            <div className="flex items-center gap-4">
+              <img 
+                src={stickemCard} 
+                alt="Stick 'Em Up" 
+                className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0"
+              />
+              <div>
+                <span className="text-gold font-bold text-lg">STICK 'EM UP!</span>
+                <p className="text-foreground/80 text-sm">Hands in the air!</p>
+              </div>
+            </div>
+
+            {/* Lasso */}
+            <div className="flex items-center gap-4">
+              <img 
+                src={lassoCard} 
+                alt="Lasso" 
+                className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0"
+              />
+              <div>
+                <span className="text-gold font-bold text-lg">LASSO!</span>
+                <p className="text-foreground/80 text-sm">Swing a rope!</p>
+              </div>
+            </div>
+
+            {/* Ride */}
+            <div className="flex items-center gap-4">
+              <img 
+                src={rideCard} 
+                alt="Ride" 
+                className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0"
+              />
+              <div>
+                <span className="text-gold font-bold text-lg">RIDE!</span>
+                <p className="text-foreground/80 text-sm">Ride a horse!</p>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Winning Actions */}

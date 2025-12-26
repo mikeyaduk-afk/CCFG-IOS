@@ -8,9 +8,9 @@ import { GameBoard } from './GameBoard';
 import { ActionReveal } from './ActionReveal';
 import { WinScreen } from './WinScreen';
 import { Button } from '@/components/ui/button';
-import { Settings } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
 
-type GamePhase = 'title' | 'rules' | 'config' | 'playing';
+type GamePhase = 'title' | 'rules' | 'config' | 'playing' | 'rulesFromGame';
 
 export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
@@ -49,25 +49,31 @@ export function Game() {
     );
   }
 
+  if (phase === 'rulesFromGame') {
+    return (
+      <RulesScreen
+        onBack={() => setPhase('playing')}
+        onPlay={() => setPhase('playing')}
+      />
+    );
+  }
+
   if (phase === 'config') {
     return <DeckConfig onStartGame={handleStartGame} />;
   }
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between p-2 border-b border-border shrink-0">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={handleGoToTitle}
-          className="text-muted-foreground hover:text-foreground h-8 w-8"
-        >
-          <Settings className="w-4 h-4" />
-        </Button>
-        <h1 className="font-western text-sm text-gold">Cardy Cardy Flip</h1>
-        <div className="w-8" />
-      </div>
+    <div className="h-screen bg-background flex flex-col overflow-hidden relative">
+      {/* Rules Button */}
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setPhase('rulesFromGame')}
+        className="absolute top-2 left-2 z-10 text-muted-foreground hover:text-foreground"
+      >
+        <HelpCircle className="w-4 h-4 mr-1" />
+        Rules
+      </Button>
 
       {/* Game Board */}
       <div className="flex-1 overflow-hidden">
