@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG, LAW_DECK_CONFIG, GameMode } from '@/types/game';
+import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG, LAW_DECK_CONFIG, LUCK_DECK_CONFIG, GameMode } from '@/types/game';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
@@ -46,6 +46,7 @@ const gameModes: GameModeOption[] = [
   { id: 'classic', name: 'Classic', description: 'The original wild west showdown' },
   { id: 'drinking', name: 'Drinking', description: 'Double the drinking action!' },
   { id: 'law', name: 'I Am The Law', description: 'Double Sheriffs but everytime you flip one they get discarded' },
+  { id: 'luck', name: 'Luck of the Draw', description: "No actions except Stick 'em Up!" },
   { id: 'custom', name: 'Custom', description: 'Build your own deck' },
 ];
 
@@ -53,6 +54,7 @@ const modeConfigs: Record<Exclude<GameMode, 'custom'>, DeckConfigType> = {
   classic: DEFAULT_DECK_CONFIG,
   drinking: DRINKING_DECK_CONFIG,
   law: LAW_DECK_CONFIG,
+  luck: LUCK_DECK_CONFIG,
 };
 
 function CardCountDisplay({ config, isDrinking = false }: { config: DeckConfigType; isDrinking?: boolean }) {

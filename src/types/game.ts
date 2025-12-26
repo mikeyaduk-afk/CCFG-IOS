@@ -65,14 +65,24 @@ export const DRINKING_DECK_CONFIG: DeckConfig = {
 export const LAW_DECK_CONFIG: DeckConfig = {
   pathway: 40,
   sheriff: 16,
-  draw: 2,
-  drink: 2,
-  stickem: 2,
-  lasso: 2,
-  ride: 2,
+  draw: 3,
+  drink: 3,
+  stickem: 3,
+  lasso: 3,
+  ride: 3,
 };
 
-export type GameMode = 'classic' | 'drinking' | 'law' | 'custom';
+export const LUCK_DECK_CONFIG: DeckConfig = {
+  pathway: 40,
+  sheriff: 8,
+  draw: 0,
+  drink: 0,
+  stickem: 8,
+  lasso: 0,
+  ride: 0,
+};
+
+export type GameMode = 'classic' | 'drinking' | 'law' | 'luck' | 'custom';
 
 export const ACTION_CARDS: ActionCardType[] = ['draw', 'drink', 'stickem', 'lasso', 'ride'];
 
