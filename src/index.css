@@ -209,38 +209,38 @@
   }
 
   .victory-path-glow {
-    animation: victory-pulse 0.5s ease-in-out infinite alternate;
+    animation: victory-pulse 3s ease-in-out infinite;
     z-index: 10;
   }
 
   @keyframes victory-pulse {
-    0% {
-      box-shadow: 0 0 15px 5px hsl(120 70% 40% / 0.7),
-                  0 0 30px 10px hsl(120 70% 40% / 0.5);
+    0%, 100% {
+      box-shadow: 0 0 6px 1px hsl(120 60% 45% / 0.3),
+                  0 0 12px 2px hsl(120 60% 45% / 0.2);
       transform: scale(1);
     }
-    100% {
-      box-shadow: 0 0 25px 8px hsl(120 70% 50% / 0.9),
-                  0 0 50px 15px hsl(120 70% 50% / 0.6);
-      transform: scale(1.05);
+    50% {
+      box-shadow: 0 0 10px 2px hsl(120 60% 45% / 0.5),
+                  0 0 20px 4px hsl(120 60% 45% / 0.3);
+      transform: scale(1.02);
     }
   }
 
   .loss-path-glow {
-    animation: loss-pulse 0.5s ease-in-out infinite alternate;
+    animation: loss-pulse 3s ease-in-out infinite;
     z-index: 10;
   }
 
   @keyframes loss-pulse {
-    0% {
-      box-shadow: 0 0 15px 5px hsl(0 70% 45% / 0.7),
-                  0 0 30px 10px hsl(0 70% 45% / 0.5);
+    0%, 100% {
+      box-shadow: 0 0 6px 1px hsl(0 60% 45% / 0.3),
+                  0 0 12px 2px hsl(0 60% 45% / 0.2);
       transform: scale(1);
     }
-    100% {
-      box-shadow: 0 0 25px 8px hsl(0 70% 55% / 0.9),
-                  0 0 50px 15px hsl(0 70% 55% / 0.6);
-      transform: scale(1.05);
+    50% {
+      box-shadow: 0 0 10px 2px hsl(0 60% 45% / 0.5),
+                  0 0 20px 4px hsl(0 60% 45% / 0.3);
+      transform: scale(1.02);
     }
   }
 
