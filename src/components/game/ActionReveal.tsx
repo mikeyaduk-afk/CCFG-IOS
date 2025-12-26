@@ -39,7 +39,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         )}
         style={{ transform: 'rotate(180deg)' }}
       >
-        <span className="font-western text-2xl text-player2 mb-2">
+        <span className={cn("font-western text-2xl mb-2", isSheriff ? "text-foreground" : "text-player2")}>
           {isSheriff ? 'TAP TO CONTINUE' : 'POSSE 2'}
         </span>
         <span className={cn("text-base", isSheriff ? (nextPlayer === 2 ? "text-player2" : "text-player1") : "text-muted-foreground")}>
@@ -72,7 +72,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
           "border-t-4 border-player1/50"
         )}
       >
-        <span className="font-western text-2xl text-player1 mb-2">
+        <span className={cn("font-western text-2xl mb-2", isSheriff ? "text-foreground" : "text-player1")}>
           {isSheriff ? 'TAP TO CONTINUE' : 'POSSE 1'}
         </span>
         <span className={cn("text-base", isSheriff ? (nextPlayer === 1 ? "text-player1" : "text-player2") : "text-muted-foreground")}>
