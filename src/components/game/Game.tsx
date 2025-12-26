@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode } from '@/types/game';
 import { useGameState } from '@/hooks/useGameState';
 import { TitleScreen } from './TitleScreen';
@@ -9,6 +9,7 @@ import { ActionReveal } from './ActionReveal';
 import { WinScreen } from './WinScreen';
 import { Button } from '@/components/ui/button';
 import { HelpCircle, Settings } from 'lucide-react';
+import sandTexture from '@/assets/sand-texture.jpg';
 
 type GamePhase = 'title' | 'rules' | 'config' | 'playing' | 'rulesFromGame';
 
@@ -16,17 +17,30 @@ export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
   const [deckConfig, setDeckConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
   const [gameMode, setGameMode] = useState<GameMode>('classic');
+  const [isDealing, setIsDealing] = useState(false);
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
 
   const handleStartGame = (config: DeckConfigType, mode: GameMode) => {
     setDeckConfig(config);
     setGameMode(mode);
+    setIsDealing(true);
     setPhase('playing');
   };
+
+  // Handle dealing animation completion
+  useEffect(() => {
+    if (isDealing) {
+      const timer = setTimeout(() => {
+        setIsDealing(false);
+      }, 1200); // Total dealing animation time
+      return () => clearTimeout(timer);
+    }
+  }, [isDealing]);
 
   const handlePlayAgain = () => {
     // Loser goes first on rematch - opposite of who won
     const loser = gameState.winner === 1 ? 2 : 1;
+    setIsDealing(true);
     resetGame(loser);
   };
 
@@ -67,7 +81,14 @@ export function Game() {
   }
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden relative">
+    <div 
+      className="h-screen flex flex-col overflow-hidden relative"
+      style={{ 
+        backgroundImage: `url(${sandTexture})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
+    >
       {/* Top Bar */}
       <div className="flex items-center justify-between p-2 shrink-0">
         <Button
@@ -111,6 +132,7 @@ export function Game() {
           victoryPathCards={gameState.victoryPathCards}
           lossPathCards={gameState.lossPathCards}
           showingPath={gameState.showingVictoryPath || gameState.showingLossPath}
+          isDealing={isDealing}
           onCardClick={flipCard}
         />
       </div>
