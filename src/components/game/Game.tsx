@@ -25,7 +25,9 @@ export function Game() {
   };
 
   const handlePlayAgain = () => {
-    resetGame();
+    // Loser goes first on rematch - opposite of who won
+    const loser = gameState.winner === 1 ? 2 : 1;
+    resetGame(loser);
   };
 
   const handleGoToTitle = () => {
