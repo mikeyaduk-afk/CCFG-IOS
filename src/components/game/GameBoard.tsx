@@ -7,10 +7,12 @@ interface GameBoardProps {
   validMoves: string[];
   currentPlayer: 1 | 2;
   victoryPathCards: string[];
+  lossPathCards: string[];
+  showingPath: boolean;
   onCardClick: (cardId: string) => void;
 }
 
-export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, onCardClick }: GameBoardProps) {
+export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, lossPathCards, showingPath, onCardClick }: GameBoardProps) {
   const cardsByRow: Card[][] = [];
   let cardIndex = 0;
   
@@ -53,6 +55,8 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
                 card={card}
                 isValidMove={validMoves.includes(card.id)}
                 isVictoryPath={victoryPathCards.includes(card.id)}
+                isLossPath={lossPathCards.includes(card.id)}
+                isDimmed={showingPath && !victoryPathCards.includes(card.id) && !lossPathCards.includes(card.id)}
                 onClick={() => onCardClick(card.id)}
               />
             ))}
