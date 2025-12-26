@@ -257,15 +257,20 @@ export function useGameState(deckConfig: DeckConfig) {
       
       if (isSheriff) {
         const nextPlayer = prev.currentPlayer === 1 ? 2 : 1;
-        const newValidMoves = getValidMoves(resetCards, nextPlayer, null);
+        
+        // Show red path for sheriff ending turn
+        const lossPathCards = prev.cards
+          .filter(c => c.isFlipped)
+          .map(c => c.id);
+        
+        setPendingLoss({ nextPlayer, pathCards: lossPathCards });
         
         return {
           ...prev,
-          cards: resetCards,
-          currentPlayer: nextPlayer,
           revealedActionCard: null,
-          validMoves: newValidMoves,
-          lastFlippedCardId: null,
+          validMoves: [],
+          showingLossPath: true,
+          lossPathCards,
         };
       }
       
