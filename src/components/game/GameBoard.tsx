@@ -45,6 +45,11 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
 
   // Determine which cards should be dimmed (50% opacity)
   const getDimmedState = (card: Card): boolean => {
+    // Never dim flipped cards (they are part of the path)
+    if (card.isFlipped) {
+      return false;
+    }
+    
     // If showing victory/loss path, use that logic
     if (showingPath) {
       return !victoryPathCards.includes(card.id) && !lossPathCards.includes(card.id);
@@ -68,12 +73,26 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
       }
     }
     
-    // Cards that are not valid moves and not flipped (unselectable cards ahead)
-    if (!card.isFlipped && !validMoves.includes(card.id)) {
+    // Cards that are not valid moves (unselectable cards ahead)
+    if (!validMoves.includes(card.id)) {
       return true;
     }
     
     return false;
+  };
+
+  // Get gap class based on row size
+  const getRowGapClass = (rowSize: number): string => {
+    switch (rowSize) {
+      case 2:
+        return 'gap-8 sm:gap-12 md:gap-16';
+      case 3:
+        return 'gap-5 sm:gap-8 md:gap-10';
+      case 4:
+        return 'gap-4 sm:gap-6 md:gap-8';
+      default:
+        return 'gap-2 sm:gap-3 md:gap-4';
+    }
   };
 
   // Check if card is part of current path (flipped and in progress)
@@ -102,7 +121,7 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
         {cardsByRow.map((rowCards, rowIndex) => (
           <div 
             key={rowIndex} 
-            className="flex items-center justify-center gap-2"
+            className={`flex items-center justify-center ${getRowGapClass(rowCards.length)}`}
           >
             {rowCards.map(card => (
               <GameCard
