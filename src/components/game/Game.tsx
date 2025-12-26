@@ -11,24 +11,22 @@ import { Button } from '@/components/ui/button';
 import { HelpCircle, Settings } from 'lucide-react';
 
 
-type GamePhase = 'title' | 'rules' | 'config' | 'playing' | 'rulesFromGame';
+type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | 'rulesFromGame';
 
 export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
   const [deckConfig, setDeckConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
   const [gameMode, setGameMode] = useState<GameMode>('classic');
   const [isDealing, setIsDealing] = useState(false);
-  const [hasStartedGame, setHasStartedGame] = useState(false);
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
 
-  // Check if there's an active game (has started and not game over)
-  const hasActiveGame = hasStartedGame && !gameState.gameOver;
+  // Only show resume button when coming from game screen (configFromGame phase)
+  const showResumeButton = phase === 'configFromGame' && !gameState.gameOver;
 
   const handleStartGame = (config: DeckConfigType, mode: GameMode) => {
     setDeckConfig(config);
     setGameMode(mode);
     setIsDealing(true);
-    setHasStartedGame(true);
     resetGame();
     setPhase('playing');
   };
@@ -86,12 +84,12 @@ export function Game() {
     );
   }
 
-  if (phase === 'config') {
+  if (phase === 'config' || phase === 'configFromGame') {
     return (
       <DeckConfig 
         onStartGame={handleStartGame} 
         onResumeGame={handleResumeGame}
-        hasActiveGame={hasActiveGame}
+        hasActiveGame={showResumeButton}
       />
     );
   }
@@ -125,8 +123,7 @@ export function Game() {
           variant="ghost"
           size="sm"
           onClick={() => {
-            resetGame();
-            setPhase('config');
+            setPhase('configFromGame');
           }}
           className="text-sand/70 hover:text-gold font-western"
         >
