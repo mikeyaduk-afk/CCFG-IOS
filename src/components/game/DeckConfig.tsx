@@ -45,7 +45,7 @@ interface GameModeOption {
 const gameModes: GameModeOption[] = [
   { id: 'classic', name: 'Classic', description: 'The original wild west showdown' },
   { id: 'drinking', name: 'Drinking', description: 'Double the drinking action!' },
-  { id: 'law', name: 'I Am The Law', description: 'Double sheriffs that get discarded once you flip them!' },
+  { id: 'law', name: 'I Am The Law', description: 'Double Sheriffs but everytime you flip one they get discarded' },
   { id: 'custom', name: 'Custom', description: 'Build your own deck' },
 ];
 
