@@ -28,6 +28,7 @@ interface GameCardProps {
   isVictoryPath: boolean;
   isLossPath: boolean;
   isDimmed: boolean;
+  isInPath?: boolean;
   onClick: () => void;
 }
 
@@ -36,7 +37,8 @@ export const GameCard = memo(function GameCard({
   isValidMove, 
   isVictoryPath, 
   isLossPath, 
-  isDimmed, 
+  isDimmed,
+  isInPath = false,
   onClick 
 }: GameCardProps) {
   return (
@@ -46,10 +48,10 @@ export const GameCard = memo(function GameCard({
         // Mobile-first sizing - bigger cards for touch
         'w-16 h-24 min-[400px]:w-20 min-[400px]:h-28 sm:w-24 sm:h-32 md:w-28 md:h-36',
         isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
-        !isValidMove && !card.isFlipped && !isDimmed && 'opacity-70',
         isVictoryPath && 'victory-path-glow',
         isLossPath && 'loss-path-glow',
-        isDimmed && 'opacity-25'
+        isInPath && 'current-path-glow',
+        isDimmed && 'opacity-50'
       )}
       onClick={onClick}
       style={{ perspective: '1000px' }}
