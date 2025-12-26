@@ -25,6 +25,7 @@ interface ActionRevealProps {
 
 export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevealProps) {
   const isSheriff = card.type === 'sheriff';
+  const nextPlayer = currentPlayer === 1 ? 2 : 1;
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background/95 backdrop-blur-sm">
@@ -34,7 +35,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         className={cn(
           "flex-1 flex flex-col items-center justify-center p-4 transition-colors",
           "hover:bg-player2/20 active:bg-player2/40",
-          "border-b-4 border-player2/50"
+          "border-t-4 border-player2/50"
         )}
         style={{ transform: 'rotate(180deg)' }}
       >
@@ -47,9 +48,19 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
       </button>
 
       {/* Card Display (Center) */}
-      <div className="flex-[2] flex flex-col items-center justify-center p-4 bg-secondary/50">
+      <div className="flex-[2] flex flex-col items-center justify-center p-4 bg-secondary/50 relative">
+        {/* Turn indicator for Posse 2 (when they flipped the sheriff) - at top, upside down */}
+        {isSheriff && currentPlayer === 2 && (
+          <p 
+            className="absolute top-4 text-xl text-player2 font-semibold animate-[fade-in_0.3s_ease-out_0.2s_both]"
+            style={{ transform: 'rotate(180deg)' }}
+          >
+            Posse {nextPlayer}'s turn!
+          </p>
+        )}
+
         <div 
-          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl overflow-hidden shadow-2xl border-4 border-gold animate-[scale-in_0.4s_ease-out]"
+          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl overflow-hidden shadow-2xl border-4 border-gold"
           style={{
             animation: 'card-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)'
           }}
@@ -61,9 +72,10 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
           />
         </div>
         
-        {isSheriff && (
-          <p className="mt-6 text-xl text-accent font-semibold animate-[fade-in_0.3s_ease-out_0.2s_both]">
-            Posse {currentPlayer === 1 ? 2 : 1}'s turn!
+        {/* Turn indicator for Posse 1 (when they flipped the sheriff) - at bottom */}
+        {isSheriff && currentPlayer === 1 && (
+          <p className="absolute bottom-4 text-xl text-player1 font-semibold animate-[fade-in_0.3s_ease-out_0.2s_both]">
+            Posse {nextPlayer}'s turn!
           </p>
         )}
       </div>
