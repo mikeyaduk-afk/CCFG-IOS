@@ -111,23 +111,29 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center p-4 overflow-auto">
-      <h1 className="font-western text-3xl sm:text-4xl text-gold mb-2 text-center">
+    <div className="min-h-screen bg-gradient-to-b from-background via-secondary/20 to-background flex flex-col items-center p-4 overflow-auto relative">
+      {/* Background effects */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-20 left-10 w-32 h-32 bg-gold/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-40 right-10 w-40 h-40 bg-primary/5 rounded-full blur-3xl" />
+      </div>
+
+      <h1 className="font-western text-4xl sm:text-5xl text-gold mb-2 text-center drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] relative z-10">
         Choose Your Mode
       </h1>
-      <p className="text-muted-foreground mb-6 text-center">Select how you want to play</p>
+      <p className="text-foreground/70 mb-6 text-center relative z-10">Select how you want to play 🎴</p>
 
       {/* Game Mode Selection */}
-      <div className="w-full max-w-md space-y-3 mb-6">
+      <div className="w-full max-w-md space-y-3 mb-6 relative z-10">
         {gameModes.map(mode => (
           <button
             key={mode.id}
             onClick={() => setSelectedMode(mode.id)}
             className={cn(
-              "w-full p-4 rounded-lg border-2 text-left transition-all",
+              "w-full p-4 rounded-xl border-2 text-left transition-all duration-200 hover:scale-[1.02]",
               selectedMode === mode.id
-                ? "border-gold bg-gold/10"
-                : "border-border bg-card hover:border-gold/50"
+                ? "border-gold bg-gradient-to-r from-gold/20 to-gold/10 shadow-lg shadow-gold/10"
+                : "border-border bg-card/80 hover:border-gold/50 hover:bg-card"
             )}
           >
             <div className="flex items-center gap-3">
@@ -218,10 +224,13 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
       <Button
         onClick={() => onStartGame(getConfigForMode(), selectedMode)}
         size="lg"
-        className="font-western text-xl py-6 px-12 bg-primary hover:bg-primary/90 text-primary-foreground"
+        className="font-western text-2xl py-8 px-16 bg-gradient-to-r from-primary to-rust hover:from-primary/90 hover:to-rust/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/30 transition-all hover:scale-105 relative z-10"
       >
-        Start Game
+        🎮 Start Game
       </Button>
+      
+      {/* Bottom decorative border */}
+      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold/50 to-transparent" />
     </div>
   );
 }

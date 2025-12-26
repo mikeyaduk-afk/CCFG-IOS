@@ -102,7 +102,11 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
   };
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center gap-2 py-4">
+    <div className="relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 bg-gradient-to-b from-secondary/20 via-transparent to-secondary/20">
+      {/* Ambient glow effects */}
+      <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-gold/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-40 h-40 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+      
       {/* Player 2 Zone (Top) */}
       <div className="absolute top-0 left-0 right-0 h-1/4 player2-zone pointer-events-none" />
       
@@ -111,12 +115,12 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
         {/* Player 2 Label - Top Right, Upside Down */}
         <div 
           className={cn(
-            "absolute -top-2 right-4 font-western text-lg tracking-wide transition-all duration-300",
+            "absolute -top-2 right-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
             currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50"
           )}
           style={{ transform: 'rotate(180deg)' }}
         >
-          Posse 2
+          {currentPlayer === 2 && "🎯 "}Posse 2
         </div>
 
         {cardsByRow.map((rowCards, rowIndex) => (
@@ -149,11 +153,11 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
         {/* Player 1 Label - Bottom Left */}
         <div 
           className={cn(
-            "absolute -bottom-2 left-4 font-western text-lg tracking-wide transition-all duration-300",
+            "absolute -bottom-2 left-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
             currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50"
           )}
         >
-          Posse 1
+          {currentPlayer === 1 && "🎯 "}Posse 1
         </div>
       </div>
       

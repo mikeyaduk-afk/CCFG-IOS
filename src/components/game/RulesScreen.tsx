@@ -15,13 +15,13 @@ export function RulesScreen({
   onBack,
   onPlay
 }: RulesScreenProps) {
-  return <div className="min-h-screen bg-background flex flex-col p-6">
+  return <div className="min-h-screen bg-gradient-to-b from-background via-secondary/20 to-background flex flex-col p-6 relative">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <Button variant="ghost" size="icon" onClick={onBack} className="text-muted-foreground hover:text-foreground">
+        <Button variant="ghost" size="icon" onClick={onBack} className="text-foreground hover:text-gold">
           <ArrowLeft className="w-6 h-6" />
         </Button>
-        <h1 className="font-title text-3xl text-gold tracking-wider">HOW TO PLAY</h1>
+        <h1 className="font-title text-4xl text-gold tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">HOW TO PLAY</h1>
         <div className="w-10" />
       </div>
 
