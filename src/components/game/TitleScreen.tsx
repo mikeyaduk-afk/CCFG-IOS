@@ -12,68 +12,94 @@ export function TitleScreen({ onPlay, onRules }: TitleScreenProps) {
   const { imagesLoaded, loadProgress } = useImagePreloader();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-secondary/30 to-background flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
-      {/* Background decorative elements */}
+    <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+      {/* Sunset gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,80%,15%,0.3)] via-transparent to-[hsl(35,80%,20%,0.2)] pointer-events-none" />
+      
+      {/* Dust particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-10 left-10 w-32 h-32 bg-gold/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-48 h-48 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute top-1/3 right-1/4 w-24 h-24 bg-accent/10 rounded-full blur-2xl" />
-      </div>
-
-      {/* Animated stars/sparkles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(6)].map((_, i) => (
+        {[...Array(20)].map((_, i) => (
           <div
             key={i}
-            className="absolute w-1 h-1 bg-gold rounded-full animate-pulse"
+            className="absolute w-1 h-1 bg-dust/40 rounded-full"
             style={{
-              top: `${15 + i * 15}%`,
-              left: `${10 + i * 15}%`,
-              animationDelay: `${i * 0.3}s`,
-              opacity: 0.6,
+              top: `${Math.random() * 100}%`,
+              left: `${Math.random() * 100}%`,
+              animation: `float ${3 + Math.random() * 4}s ease-in-out infinite`,
+              animationDelay: `${Math.random() * 2}s`,
             }}
           />
         ))}
       </div>
 
+      {/* Decorative rope border top */}
+      <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
+      
       {/* Game Title */}
-      <div className="mb-8 relative z-10">
-        <div className="relative">
-          <h1 className="font-title text-5xl md:text-7xl text-gold mb-2 tracking-wide drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)] animate-pulse" style={{ animationDuration: '3s' }}>
+      <div className="mb-6 relative z-10">
+        {/* Decorative wanted poster style frame */}
+        <div className="absolute -inset-8 border-4 border-gold/20 rounded-sm bg-gradient-to-b from-card/50 to-card/30 -z-10" 
+          style={{ 
+            boxShadow: 'inset 0 0 30px rgba(0,0,0,0.5)',
+            transform: 'rotate(-1deg)'
+          }} 
+        />
+        
+        <div className="relative py-4 px-8">
+          <p className="font-western text-sm text-dust/80 tracking-[0.3em] mb-2">★ THE ORIGINAL ★</p>
+          
+          <h1 
+            className="font-title text-6xl md:text-8xl text-gold mb-1 tracking-wide"
+            style={{ 
+              textShadow: '0 0 20px hsl(38 100% 50% / 0.5), 0 4px 8px rgba(0,0,0,0.8), 2px 2px 0 hsl(25,60%,20%)',
+            }}
+          >
             CARDY CARDY
           </h1>
-          <div className="absolute inset-0 text-5xl md:text-7xl font-title text-gold/20 blur-sm -z-10">
-            CARDY CARDY
-          </div>
+          <h2 
+            className="font-title text-4xl md:text-6xl text-primary"
+            style={{ 
+              textShadow: '0 0 15px hsl(18 90% 50% / 0.4), 0 3px 6px rgba(0,0,0,0.8)',
+            }}
+          >
+            FLIP GAME
+          </h2>
+          
+          <p className="font-western text-xs text-dust/60 tracking-[0.2em] mt-3">EST. MMXXIV</p>
         </div>
-        <h2 className="font-title text-4xl md:text-6xl text-primary drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">
-          FLIP GAME
-        </h2>
       </div>
 
-      {/* Decorative western divider */}
-      <div className="flex items-center gap-4 mb-10 relative z-10">
-        <div className="w-12 h-0.5 bg-gradient-to-r from-transparent to-gold" />
-        <div className="text-gold text-2xl">🤠</div>
-        <div className="w-12 h-0.5 bg-gradient-to-l from-transparent to-gold" />
+      {/* Western decorative divider */}
+      <div className="flex items-center gap-3 mb-8 relative z-10">
+        <div className="w-16 h-px bg-gradient-to-r from-transparent to-gold/60" />
+        <div className="text-3xl" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.8))' }}>🤠</div>
+        <div className="w-16 h-px bg-gradient-to-l from-transparent to-gold/60" />
       </div>
+
+      {/* Tagline */}
+      <p className="font-western text-lg text-sand/80 mb-8 tracking-wide relative z-10"
+        style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
+        The Fastest Hand in the West
+      </p>
 
       {/* Buttons */}
       <div className="flex flex-col gap-4 w-full max-w-xs relative z-10">
         <Button
           onClick={onPlay}
           size="lg"
-          className="font-western text-2xl py-8 bg-gradient-to-r from-primary via-primary to-rust hover:from-primary/90 hover:to-rust/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/30 transition-all hover:scale-105 hover:shadow-xl hover:shadow-primary/40"
+          className="font-western text-2xl py-8 bg-gradient-to-b from-primary via-primary to-rust text-primary-foreground shadow-[0_4px_0_hsl(8,75%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/30 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(8,75%,30%),0_4px_10px_rgba(0,0,0,0.5)] active:translate-y-2"
+          style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
         >
           <Play className="w-7 h-7 mr-3" />
-          PLAY
+          DRAW!
         </Button>
         
         <Button
           onClick={onRules}
           variant="outline"
           size="lg"
-          className="font-western text-2xl py-8 border-2 border-gold text-gold hover:bg-gold/20 hover:text-gold shadow-lg shadow-gold/10 transition-all hover:scale-105"
+          className="font-western text-2xl py-8 border-2 border-gold/60 text-gold bg-card/50 hover:bg-gold/20 hover:text-gold shadow-[0_4px_0_hsl(30,40%,15%),0_8px_20px_rgba(0,0,0,0.4)] transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(30,40%,15%),0_4px_10px_rgba(0,0,0,0.4)]"
+          style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
         >
           <BookOpen className="w-7 h-7 mr-3" />
           RULES
@@ -81,12 +107,18 @@ export function TitleScreen({ onPlay, onRules }: TitleScreenProps) {
       </div>
 
       {/* Footer */}
-      <p className="mt-12 text-muted-foreground text-sm text-center px-4 max-w-xs relative z-10">
-        The fast flipping card game that tests who has the fastest hand in the West!
+      <p className="mt-12 text-dust/50 text-xs text-center px-4 max-w-xs relative z-10 font-western tracking-wide">
+        A wild west showdown for 2+ players
       </p>
 
-      {/* Bottom decorative border */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold/50 to-transparent" />
+      {/* Decorative rope border bottom */}
+      <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
+      
+      {/* Corner decorations */}
+      <div className="absolute top-4 left-4 text-gold/30 text-2xl">✦</div>
+      <div className="absolute top-4 right-4 text-gold/30 text-2xl">✦</div>
+      <div className="absolute bottom-4 left-4 text-gold/30 text-2xl">✦</div>
+      <div className="absolute bottom-4 right-4 text-gold/30 text-2xl">✦</div>
     </div>
   );
 }

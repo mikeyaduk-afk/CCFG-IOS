@@ -81,14 +81,17 @@ export function Game() {
   }
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden relative">
+    <div className="h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col overflow-hidden relative">
+      {/* Sunset glow overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
+      
       {/* Top Bar */}
-      <div className="flex items-center justify-between p-2 shrink-0">
+      <div className="flex items-center justify-between p-2 shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent">
         <Button
           variant="ghost"
           size="sm"
           onClick={() => setPhase('rulesFromGame')}
-          className="text-muted-foreground hover:text-foreground"
+          className="text-sand/70 hover:text-gold font-western"
         >
           <HelpCircle className="w-4 h-4 mr-1" />
           Rules
@@ -109,7 +112,7 @@ export function Game() {
             resetGame();
             setPhase('config');
           }}
-          className="text-muted-foreground hover:text-foreground"
+          className="text-sand/70 hover:text-gold font-western"
         >
           <Settings className="w-4 h-4 mr-1" />
           Edit Cards

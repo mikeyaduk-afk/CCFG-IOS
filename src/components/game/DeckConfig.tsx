@@ -111,17 +111,33 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-secondary/20 to-background flex flex-col items-center p-4 overflow-auto relative">
-      {/* Background effects */}
+    <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center p-4 overflow-auto relative">
+      {/* Sunset overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
+      
+      {/* Dust particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-32 h-32 bg-gold/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-40 right-10 w-40 h-40 bg-primary/5 rounded-full blur-3xl" />
+        {[...Array(10)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-1 h-1 bg-dust/30 rounded-full"
+            style={{
+              top: `${Math.random() * 100}%`,
+              left: `${Math.random() * 100}%`,
+              animation: `float ${3 + Math.random() * 4}s ease-in-out infinite`,
+              animationDelay: `${Math.random() * 2}s`,
+            }}
+          />
+        ))}
       </div>
 
-      <h1 className="font-western text-4xl sm:text-5xl text-gold mb-2 text-center drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] relative z-10">
+      <h1 
+        className="font-western text-4xl sm:text-5xl text-gold mb-2 text-center relative z-10"
+        style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
+      >
         Choose Your Mode
       </h1>
-      <p className="text-foreground/70 mb-6 text-center relative z-10">Select how you want to play 🎴</p>
+      <p className="text-sand/70 mb-6 text-center relative z-10 font-western tracking-wide">Select how you want to play 🎴</p>
 
       {/* Game Mode Selection */}
       <div className="w-full max-w-md space-y-3 mb-6 relative z-10">

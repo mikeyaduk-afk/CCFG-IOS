@@ -56,6 +56,8 @@ export default {
         gold: "hsl(var(--gold))",
         rust: "hsl(var(--rust))",
         wood: "hsl(var(--wood))",
+        dust: "hsl(var(--dust))",
+        sepia: "hsl(var(--sepia))",
         player1: "hsl(var(--player1))",
         player2: "hsl(var(--player2))",
         highlight: "hsl(var(--highlight))",

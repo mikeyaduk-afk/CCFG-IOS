@@ -30,58 +30,60 @@
 
 @layer base {
   :root {
-    /* Bold Western Theme - Sunset & Saloon */
-    --background: 20 35% 12%;
-    --foreground: 45 50% 95%;
+    /* Spaghetti Western - Dusty Desert & Sunset */
+    --background: 25 40% 8%;
+    --foreground: 38 45% 92%;
 
-    --card: 25 40% 18%;
-    --card-foreground: 45 50% 95%;
+    --card: 28 45% 14%;
+    --card-foreground: 38 45% 92%;
 
-    --popover: 20 35% 15%;
-    --popover-foreground: 45 50% 95%;
+    --popover: 25 40% 12%;
+    --popover-foreground: 38 45% 92%;
 
-    --primary: 25 85% 55%;
-    --primary-foreground: 20 35% 8%;
+    --primary: 18 90% 50%;
+    --primary-foreground: 25 40% 5%;
 
-    --secondary: 30 45% 25%;
-    --secondary-foreground: 45 50% 95%;
+    --secondary: 30 50% 18%;
+    --secondary-foreground: 38 45% 92%;
 
-    --muted: 25 25% 20%;
-    --muted-foreground: 35 20% 55%;
+    --muted: 28 30% 16%;
+    --muted-foreground: 35 25% 50%;
 
-    --accent: 0 70% 50%;
-    --accent-foreground: 45 50% 95%;
+    --accent: 5 85% 45%;
+    --accent-foreground: 38 45% 95%;
 
-    --destructive: 0 80% 55%;
-    --destructive-foreground: 45 50% 95%;
+    --destructive: 0 85% 50%;
+    --destructive-foreground: 38 45% 95%;
 
-    --border: 30 35% 30%;
-    --input: 25 30% 22%;
-    --ring: 40 90% 55%;
+    --border: 30 40% 22%;
+    --input: 28 35% 18%;
+    --ring: 35 95% 50%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;
 
-    /* Game-specific colors - More vibrant */
-    --sand: 42 55% 70%;
-    --leather: 20 50% 25%;
-    --gold: 42 95% 55%;
-    --rust: 12 70% 45%;
-    --wood: 25 45% 20%;
+    /* Spaghetti Western colors */
+    --sand: 38 60% 65%;
+    --leather: 22 55% 22%;
+    --gold: 38 100% 50%;
+    --rust: 8 75% 40%;
+    --wood: 25 50% 15%;
+    --sepia: 30 60% 85%;
+    --dust: 35 30% 70%;
 
-    /* Player colors - More vivid */
-    --player1: 0 75% 55%;
-    --player2: 200 80% 55%;
+    /* Player colors - Warm western tones */
+    --player1: 5 80% 50%;
+    --player2: 195 75% 50%;
 
-    /* Card action colors - Brighter */
-    --action-draw: 0 70% 50%;
-    --action-drink: 30 85% 55%;
-    --action-stickem: 200 70% 55%;
-    --action-lasso: 100 50% 45%;
-    --action-ride: 280 50% 55%;
+    /* Card action colors */
+    --action-draw: 5 80% 50%;
+    --action-drink: 28 90% 50%;
+    --action-stickem: 195 70% 50%;
+    --action-lasso: 90 55% 40%;
+    --action-ride: 275 55% 50%;
 
     /* Highlight color for valid moves */
-    --highlight: 50 100% 55%;
-    --highlight-glow: 50 100% 65%;
+    --highlight: 45 100% 55%;
+    --highlight-glow: 45 100% 65%;
   }
 
   .dark {
@@ -132,6 +134,54 @@
   }
 }
 
+/* Film grain overlay */
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-5%, -10%); }
+  20% { transform: translate(-15%, 5%); }
+  30% { transform: translate(7%, -25%); }
+  40% { transform: translate(-5%, 25%); }
+  50% { transform: translate(-15%, 10%); }
+  60% { transform: translate(15%, 0%); }
+  70% { transform: translate(0%, 15%); }
+  80% { transform: translate(3%, 35%); }
+  90% { transform: translate(-10%, 10%); }
+}
+
+.film-grain::before {
+  content: '';
+  position: fixed;
+  top: -50%;
+  left: -50%;
+  right: -50%;
+  bottom: -50%;
+  width: 200%;
+  height: 200%;
+  background: transparent url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 9999;
+  animation: grain 0.5s steps(10) infinite;
+}
+
+/* Vignette effect */
+.vignette::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.5) 100%);
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* Sepia tint overlay */
+.sepia-tint {
+  filter: sepia(15%) saturate(110%);
+}
+
 @layer utilities {
   .font-western {
     font-family: 'Barley Aged', 'Wheat Aged', cursive;
@@ -139,6 +189,18 @@
 
   .font-title {
     font-family: 'Ace of Spades', cursive;
+  }
+
+  /* Floating dust animation */
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0) translateX(0);
+      opacity: 0.3;
+    }
+    50% {
+      transform: translateY(-20px) translateX(10px);
+      opacity: 0.6;
+    }
   }
 
   .card-flip {
