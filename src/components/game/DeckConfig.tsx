@@ -140,7 +140,7 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
                 )}
               </div>
               <div className="flex-1">
-                <h3 className="font-western text-xl text-foreground">{mode.name}</h3>
+                <h3 className="font-western text-xl text-gold">{mode.name}</h3>
                 <p className="text-sm text-muted-foreground">{mode.description}</p>
                 
                 {/* Show card counts when selected (except custom) */}
