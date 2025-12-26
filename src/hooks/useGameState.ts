@@ -163,46 +163,44 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
     const { nextPlayer, discardSheriff, pathCards } = pendingLoss;
     const currentDiscardCount = discardedCardTypes.length;
     
-    // Step 1: Show loss path for 1.5 seconds
+    // Step 1: Show loss path for 1.5 seconds, then start flipping cards back
     const step1Timer = setTimeout(() => {
       // Track discarded sheriffs
       if (discardSheriff) {
         setDiscardedCardTypes(prev => [...prev, 'sheriff']);
       }
       
-      // First, regenerate cards BUT keep them all face-down (isFlipped: false)
-      // This way new card types are hidden under the back
-      const modifiedConfig = { ...deckConfig };
-      const totalDiscards = currentDiscardCount + (discardSheriff ? 1 : 0);
-      modifiedConfig.sheriff = Math.max(0, deckConfig.sheriff - totalDiscards);
-      
-      // Generate new cards immediately (all face-down by default)
-      const newCards = generateBoardCards(modifiedConfig);
-      
+      // Flip all cards back - keep the SAME card types, just flip them face-down
       setGameState(prev => ({
         ...prev,
-        cards: newCards.map(card => ({ ...card, isFlipped: false })),
+        cards: prev.cards.map(card => ({ ...card, isFlipped: false })),
         showingLossPath: false,
         lossPathCards: [],
         isResetting: true,
       }));
     }, 1500);
 
-    // Step 2: After flip animation completes, just update player and valid moves
+    // Step 2: After flip animation fully completes (cards showing backs), swap in new cards
     const step2Timer = setTimeout(() => {
-      setGameState(prev => {
-        const newValidMoves = getValidMoves(prev.cards, nextPlayer, null);
-        
-        return {
-          ...prev,
-          currentPlayer: nextPlayer,
-          validMoves: newValidMoves,
-          lastFlippedCardId: null,
-          isResetting: false,
-        };
-      });
+      // Create modified config excluding discarded cards
+      const modifiedConfig = { ...deckConfig };
+      const totalDiscards = currentDiscardCount + (discardSheriff ? 1 : 0);
+      modifiedConfig.sheriff = Math.max(0, deckConfig.sheriff - totalDiscards);
+      
+      // Generate new cards (all face-down)
+      const newCards = generateBoardCards(modifiedConfig);
+      const newValidMoves = getValidMoves(newCards, nextPlayer, null);
+      
+      setGameState(prev => ({
+        ...prev,
+        cards: newCards,
+        currentPlayer: nextPlayer,
+        validMoves: newValidMoves,
+        lastFlippedCardId: null,
+        isResetting: false,
+      }));
       setPendingLoss(null);
-    }, 2100); // 1500ms for path + 600ms for flip animation
+    }, 2200); // 1500ms for path + 700ms for flip animation to fully complete
     
     return () => {
       clearTimeout(step1Timer);
