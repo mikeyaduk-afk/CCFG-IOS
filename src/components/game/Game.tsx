@@ -10,7 +10,7 @@ import { WinScreen } from './WinScreen';
 import { Button } from '@/components/ui/button';
 import { HelpCircle, Settings } from 'lucide-react';
 
-type GamePhase = 'title' | 'rules' | 'config' | 'playing' | 'rulesFromGame' | 'configFromGame';
+type GamePhase = 'title' | 'rules' | 'config' | 'playing' | 'rulesFromGame';
 
 export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
@@ -66,16 +66,6 @@ export function Game() {
     return <DeckConfig onStartGame={handleStartGame} />;
   }
 
-  if (phase === 'configFromGame') {
-    return (
-      <DeckConfig 
-        onStartGame={handleStartGame} 
-        onBack={() => setPhase('playing')}
-        hasActiveGame={true}
-      />
-    );
-  }
-
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden relative">
       {/* Top Bar */}
@@ -101,7 +91,10 @@ export function Game() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setPhase('configFromGame')}
+          onClick={() => {
+            resetGame();
+            setPhase('config');
+          }}
           className="text-muted-foreground hover:text-foreground"
         >
           <Settings className="w-4 h-4 mr-1" />
