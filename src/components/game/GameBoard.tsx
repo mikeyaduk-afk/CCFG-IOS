@@ -9,10 +9,11 @@ interface GameBoardProps {
   victoryPathCards: string[];
   lossPathCards: string[];
   showingPath: boolean;
+  isDealing?: boolean;
   onCardClick: (cardId: string) => void;
 }
 
-export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, lossPathCards, showingPath, onCardClick }: GameBoardProps) {
+export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, lossPathCards, showingPath, isDealing = false, onCardClick }: GameBoardProps) {
   const cardsByRow: Card[][] = [];
   let cardIndex = 0;
   
@@ -123,17 +124,25 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
             key={rowIndex} 
             className={`flex items-center justify-center ${getRowGapClass(rowCards.length)}`}
           >
-            {rowCards.map(card => (
-              <GameCard
-                key={card.id}
-                card={card}
-                isValidMove={validMoves.includes(card.id)}
-                isVictoryPath={victoryPathCards.includes(card.id)}
-                isLossPath={lossPathCards.includes(card.id)}
-                isDimmed={getDimmedState(card)}
-                onClick={() => onCardClick(card.id)}
-              />
-            ))}
+            {rowCards.map((card, cardIndexInRow) => {
+              // Calculate dealing delay based on card position
+              const totalCardIndex = cardsByRow.slice(0, rowIndex).reduce((sum, row) => sum + row.length, 0) + cardIndexInRow;
+              const dealDelay = totalCardIndex * 60; // 60ms stagger between cards
+              
+              return (
+                <GameCard
+                  key={card.id}
+                  card={card}
+                  isValidMove={validMoves.includes(card.id)}
+                  isVictoryPath={victoryPathCards.includes(card.id)}
+                  isLossPath={lossPathCards.includes(card.id)}
+                  isDimmed={getDimmedState(card)}
+                  isDealing={isDealing}
+                  dealDelay={dealDelay}
+                  onClick={() => onCardClick(card.id)}
+                />
+              );
+            })}
           </div>
         ))}
 

@@ -28,6 +28,8 @@ interface GameCardProps {
   isVictoryPath: boolean;
   isLossPath: boolean;
   isDimmed: boolean;
+  isDealing?: boolean;
+  dealDelay?: number;
   onClick: () => void;
 }
 
@@ -37,6 +39,8 @@ export const GameCard = memo(function GameCard({
   isVictoryPath, 
   isLossPath, 
   isDimmed,
+  isDealing = false,
+  dealDelay = 0,
   onClick 
 }: GameCardProps) {
   return (
@@ -48,10 +52,14 @@ export const GameCard = memo(function GameCard({
         isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
         isVictoryPath && 'victory-path-glow',
         isLossPath && 'loss-path-glow',
-        isDimmed && 'opacity-50'
+        isDimmed && 'opacity-50',
+        isDealing && 'animate-deal-in'
       )}
       onClick={onClick}
-      style={{ perspective: '1000px' }}
+      style={{ 
+        perspective: '1000px',
+        animationDelay: isDealing ? `${dealDelay}ms` : '0ms',
+      }}
     >
       <div
         className={cn(
