@@ -4,6 +4,7 @@ import {
   CardType, 
   DeckConfig, 
   GameState, 
+  GameMode,
   BOARD_LAYOUT, 
   ACTION_CARDS
 } from '@/types/game';
@@ -132,10 +133,11 @@ function createInitialState(deckConfig: DeckConfig): GameState {
   };
 }
 
-export function useGameState(deckConfig: DeckConfig) {
+export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'classic') {
   const [gameState, setGameState] = useState<GameState>(() => createInitialState(deckConfig));
   const [pendingVictory, setPendingVictory] = useState<{ winner: 1 | 2; pathCards: string[] } | null>(null);
-  const [pendingLoss, setPendingLoss] = useState<{ nextPlayer: 1 | 2; pathCards: string[] } | null>(null);
+  const [pendingLoss, setPendingLoss] = useState<{ nextPlayer: 1 | 2; pathCards: string[]; discardSheriff?: boolean } | null>(null);
+  const [discardedCardTypes, setDiscardedCardTypes] = useState<CardType[]>([]);
 
   // Handle victory path animation delay (2 seconds)
   useEffect(() => {
@@ -156,15 +158,24 @@ export function useGameState(deckConfig: DeckConfig) {
   useEffect(() => {
     if (pendingLoss) {
       const timer = setTimeout(() => {
+        // If in law mode and sheriff was flipped, discard one sheriff from future reshuffles
+        if (pendingLoss.discardSheriff) {
+          setDiscardedCardTypes(prev => [...prev, 'sheriff']);
+        }
+        
         setGameState(prev => {
-          const resetCards = prev.cards.map(card => ({
-            ...card,
-            isFlipped: false,
-          }));
-          const newValidMoves = getValidMoves(resetCards, pendingLoss.nextPlayer, null);
+          // Create a modified config that excludes discarded cards
+          const modifiedConfig = { ...deckConfig };
+          const sheriffDiscards = discardedCardTypes.filter(t => t === 'sheriff').length + (pendingLoss.discardSheriff ? 1 : 0);
+          modifiedConfig.sheriff = Math.max(0, deckConfig.sheriff - sheriffDiscards);
+          
+          // Regenerate cards with modified config
+          const newCards = generateBoardCards(modifiedConfig);
+          const newValidMoves = getValidMoves(newCards, pendingLoss.nextPlayer, null);
+          
           return {
             ...prev,
-            cards: resetCards,
+            cards: newCards,
             currentPlayer: pendingLoss.nextPlayer,
             showingLossPath: false,
             lossPathCards: [],
@@ -176,7 +187,7 @@ export function useGameState(deckConfig: DeckConfig) {
       }, 1500);
       return () => clearTimeout(timer);
     }
-  }, [pendingLoss]);
+  }, [pendingLoss, deckConfig, discardedCardTypes]);
 
   const flipCard = useCallback((cardId: string) => {
     setGameState(prev => {
@@ -263,7 +274,10 @@ export function useGameState(deckConfig: DeckConfig) {
           .filter(c => c.isFlipped)
           .map(c => c.id);
         
-        setPendingLoss({ nextPlayer, pathCards: lossPathCards });
+        // In law mode, sheriff gets discarded
+        const discardSheriff = gameMode === 'law';
+        
+        setPendingLoss({ nextPlayer, pathCards: lossPathCards, discardSheriff });
         
         return {
           ...prev,
@@ -299,10 +313,11 @@ export function useGameState(deckConfig: DeckConfig) {
         };
       }
     });
-  }, []);
+  }, [gameMode]);
 
   const resetGame = useCallback(() => {
     setGameState(createInitialState(deckConfig));
+    setDiscardedCardTypes([]);
   }, [deckConfig]);
 
   return {

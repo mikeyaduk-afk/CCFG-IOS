@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG } from '@/types/game';
+import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode } from '@/types/game';
 import { useGameState } from '@/hooks/useGameState';
 import { TitleScreen } from './TitleScreen';
 import { RulesScreen } from './RulesScreen';
@@ -15,10 +15,12 @@ type GamePhase = 'title' | 'rules' | 'config' | 'playing' | 'rulesFromGame';
 export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
   const [deckConfig, setDeckConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
-  const { gameState, flipCard, claimAction, resetGame } = useGameState(deckConfig);
+  const [gameMode, setGameMode] = useState<GameMode>('classic');
+  const { gameState, flipCard, claimAction, resetGame } = useGameState(deckConfig, gameMode);
 
-  const handleStartGame = (config: DeckConfigType) => {
+  const handleStartGame = (config: DeckConfigType, mode: GameMode) => {
     setDeckConfig(config);
+    setGameMode(mode);
     setPhase('playing');
   };
 

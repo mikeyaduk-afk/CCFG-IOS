@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG, GameMode } from '@/types/game';
+import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG, LAW_DECK_CONFIG, GameMode } from '@/types/game';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
@@ -33,7 +33,7 @@ const cardLabels: Record<keyof DeckConfigType, string> = {
 };
 
 interface DeckConfigProps {
-  onStartGame: (config: DeckConfigType) => void;
+  onStartGame: (config: DeckConfigType, mode: GameMode) => void;
 }
 
 interface GameModeOption {
@@ -45,22 +45,50 @@ interface GameModeOption {
 const gameModes: GameModeOption[] = [
   { id: 'classic', name: 'Classic', description: 'The original wild west showdown' },
   { id: 'drinking', name: 'Drinking', description: 'Double the drinking action!' },
+  { id: 'law', name: 'I Am The Law', description: 'Double sheriffs that get discarded!' },
   { id: 'custom', name: 'Custom', description: 'Build your own deck' },
 ];
+
+const modeConfigs: Record<Exclude<GameMode, 'custom'>, DeckConfigType> = {
+  classic: DEFAULT_DECK_CONFIG,
+  drinking: DRINKING_DECK_CONFIG,
+  law: LAW_DECK_CONFIG,
+};
+
+function CardCountDisplay({ config }: { config: DeckConfigType }) {
+  const cardTypes: (keyof DeckConfigType)[] = [
+    'pathway', 'sheriff', 'draw', 'drink', 'stickem', 'lasso', 'ride'
+  ];
+
+  const nonZeroCards = cardTypes.filter(type => config[type] > 0);
+
+  return (
+    <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-border/50">
+      {nonZeroCards.map(cardType => (
+        <div key={cardType} className="flex items-center gap-1">
+          <div className="w-6 h-8 rounded overflow-hidden border border-border/50">
+            <img
+              src={cardImages[cardType]}
+              alt={cardType}
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <span className="text-xs font-western text-gold">{config[cardType]}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function DeckConfig({ onStartGame }: DeckConfigProps) {
   const [selectedMode, setSelectedMode] = useState<GameMode>('classic');
   const [customConfig, setCustomConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
 
   const getConfigForMode = (): DeckConfigType => {
-    switch (selectedMode) {
-      case 'classic':
-        return DEFAULT_DECK_CONFIG;
-      case 'drinking':
-        return DRINKING_DECK_CONFIG;
-      case 'custom':
-        return customConfig;
+    if (selectedMode === 'custom') {
+      return customConfig;
     }
+    return modeConfigs[selectedMode];
   };
 
   const totalCards = Object.values(getConfigForMode()).reduce((a, b) => a + b, 0);
@@ -100,7 +128,7 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
             <div className="flex items-center gap-3">
               <div 
                 className={cn(
-                  "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors",
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0",
                   selectedMode === mode.id ? "border-gold" : "border-muted-foreground"
                 )}
               >
@@ -111,6 +139,11 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
               <div className="flex-1">
                 <h3 className="font-western text-xl text-foreground">{mode.name}</h3>
                 <p className="text-sm text-muted-foreground">{mode.description}</p>
+                
+                {/* Show card counts when selected (except custom) */}
+                {selectedMode === mode.id && mode.id !== 'custom' && (
+                  <CardCountDisplay config={modeConfigs[mode.id]} />
+                )}
               </div>
             </div>
           </button>
@@ -176,7 +209,7 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
       </div>
 
       <Button
-        onClick={() => onStartGame(getConfigForMode())}
+        onClick={() => onStartGame(getConfigForMode(), selectedMode)}
         size="lg"
         className="font-western text-xl py-6 px-12 bg-primary hover:bg-primary/90 text-primary-foreground"
       >

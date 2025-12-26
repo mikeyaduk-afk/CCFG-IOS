@@ -42,7 +42,7 @@ export interface GameState {
 }
 
 export const DEFAULT_DECK_CONFIG: DeckConfig = {
-  pathway: 41,
+  pathway: 40,
   sheriff: 8,
   draw: 3,
   drink: 3,
@@ -52,7 +52,7 @@ export const DEFAULT_DECK_CONFIG: DeckConfig = {
 };
 
 export const DRINKING_DECK_CONFIG: DeckConfig = {
-  pathway: 41,
+  pathway: 40,
   sheriff: 7,
   draw: 3,
   drink: 8,
@@ -61,7 +61,17 @@ export const DRINKING_DECK_CONFIG: DeckConfig = {
   ride: 3,
 };
 
-export type GameMode = 'classic' | 'drinking' | 'custom';
+export const LAW_DECK_CONFIG: DeckConfig = {
+  pathway: 40,
+  sheriff: 16,
+  draw: 2,
+  drink: 2,
+  stickem: 2,
+  lasso: 2,
+  ride: 2,
+};
+
+export type GameMode = 'classic' | 'drinking' | 'law' | 'custom';
 
 export const ACTION_CARDS: ActionCardType[] = ['draw', 'drink', 'stickem', 'lasso', 'ride'];
 
