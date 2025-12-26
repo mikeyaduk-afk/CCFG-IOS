@@ -78,9 +78,9 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
   const colors = cardColors[card.type] || cardColors.sheriff;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-gradient-to-b from-[hsl(25,50%,5%,0.98)] via-background/98 to-[hsl(15,60%,8%,0.98)] backdrop-blur-md">
+    <div className="fixed inset-0 z-[100] flex flex-col bg-background/60 backdrop-blur-xl">
       {/* Sunset overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,15%,0.3)] via-transparent to-[hsl(35,70%,20%,0.2)] pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,15%,0.4)] via-transparent to-[hsl(35,70%,20%,0.3)] pointer-events-none" />
       
       {/* Player 2 Tap Zone (Top) */}
       <button
@@ -88,7 +88,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         className={cn(
           "flex-1 flex flex-col items-center justify-center p-4 transition-all duration-200 relative",
           "active:bg-player2/40",
-          "border-b-4 border-player2/60"
+          "border-t-4 border-player2/60"
         )}
         style={{ transform: 'rotate(180deg)' }}
       >
