@@ -26,6 +26,61 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
     }
   });
 
+  // Find the current row (row of the last flipped card)
+  const flippedCards = cards.filter(c => c.isFlipped);
+  const lastFlippedCard = flippedCards.length > 0 
+    ? flippedCards.reduce((latest, card) => card.position.row > latest.position.row ? card : latest, flippedCards[0])
+    : null;
+  
+  // For player 1 (going up), get the minimum row they've reached
+  // For player 2 (going down), get the maximum row they've reached
+  let currentActiveRow: number | null = null;
+  if (flippedCards.length > 0) {
+    if (currentPlayer === 1) {
+      currentActiveRow = Math.min(...flippedCards.map(c => c.position.row));
+    } else {
+      currentActiveRow = Math.max(...flippedCards.map(c => c.position.row));
+    }
+  }
+
+  // Determine which cards should be dimmed (50% opacity)
+  const getDimmedState = (card: Card): boolean => {
+    // If showing victory/loss path, use that logic
+    if (showingPath) {
+      return !victoryPathCards.includes(card.id) && !lossPathCards.includes(card.id);
+    }
+    
+    // If no cards flipped yet, no dimming
+    if (currentActiveRow === null) {
+      return false;
+    }
+    
+    // Cards behind the current progress (rows already passed)
+    if (currentPlayer === 1) {
+      // Player 1 goes from row 6 to row 0 (up)
+      if (card.position.row > currentActiveRow) {
+        return true; // Behind us
+      }
+    } else {
+      // Player 2 goes from row 0 to row 6 (down)
+      if (card.position.row < currentActiveRow) {
+        return true; // Behind us
+      }
+    }
+    
+    // Cards that are not valid moves and not flipped (unselectable cards ahead)
+    if (!card.isFlipped && !validMoves.includes(card.id)) {
+      return true;
+    }
+    
+    return false;
+  };
+
+  // Check if card is part of current path (flipped and in progress)
+  const isInCurrentPath = (card: Card): boolean => {
+    return card.isFlipped && !showingPath;
+  };
+
   return (
     <div className="relative w-full h-full flex flex-col items-center justify-center gap-2 py-4">
       {/* Player 2 Zone (Top) */}
@@ -56,7 +111,8 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
                 isValidMove={validMoves.includes(card.id)}
                 isVictoryPath={victoryPathCards.includes(card.id)}
                 isLossPath={lossPathCards.includes(card.id)}
-                isDimmed={showingPath && !victoryPathCards.includes(card.id) && !lossPathCards.includes(card.id)}
+                isDimmed={getDimmedState(card)}
+                isInPath={isInCurrentPath(card)}
                 onClick={() => onCardClick(card.id)}
               />
             ))}
