@@ -40,7 +40,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         style={{ transform: 'rotate(180deg)' }}
       >
         <span className="font-western text-2xl text-player2 mb-2">
-          {isSheriff ? 'TAP TO CONTINUE' : 'PLAYER 2'}
+          {isSheriff ? 'TAP TO CONTINUE' : 'POSSE 2'}
         </span>
         <span className="text-muted-foreground text-base">
           {isSheriff ? 'Your turn begins' : 'Tap if you won!'}
@@ -66,7 +66,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         
         {isSheriff && (
           <p className="mt-4 text-xl text-accent font-semibold">
-            Player {currentPlayer === 1 ? 2 : 1}'s turn!
+            Posse {currentPlayer === 1 ? 2 : 1}'s turn!
           </p>
         )}
       </div>
@@ -81,7 +81,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         )}
       >
         <span className="font-western text-2xl text-player1 mb-2">
-          {isSheriff ? 'TAP TO CONTINUE' : 'PLAYER 1'}
+          {isSheriff ? 'TAP TO CONTINUE' : 'POSSE 1'}
         </span>
         <span className="text-muted-foreground text-base">
           {isSheriff ? 'Your turn begins' : 'Tap if you won!'}

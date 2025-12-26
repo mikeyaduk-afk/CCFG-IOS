@@ -21,7 +21,7 @@ export function WinScreen({ winner, onPlayAgain, onNewGame }: WinScreenProps) {
             winner === 1 ? "text-player1" : "text-player2"
           )}
         >
-          Player {winner} Wins!
+          Posse {winner} Wins!
         </div>
         
         <p className="text-xl text-muted-foreground mb-10">

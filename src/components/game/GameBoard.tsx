@@ -38,7 +38,7 @@ export function GameBoard({ cards, validMoves, currentPlayer, onCardClick }: Gam
           )}
           style={{ transform: 'rotate(180deg)' }}
         >
-          Player 2
+          Posse 2
         </div>
 
         {cardsByRow.map((rowCards, rowIndex) => (
@@ -64,7 +64,7 @@ export function GameBoard({ cards, validMoves, currentPlayer, onCardClick }: Gam
             currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50"
           )}
         >
-          Player 1
+          Posse 1
         </div>
       </div>
       
