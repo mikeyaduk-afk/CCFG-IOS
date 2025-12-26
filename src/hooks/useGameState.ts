@@ -217,7 +217,7 @@ export function useGameState(deckConfig: DeckConfig) {
       }));
       
       if (isSheriff) {
-        // Sheriff ends turn, switch to other player
+        // Sheriff ends turn, switch to other player, reset cards
         const nextPlayer = prev.currentPlayer === 1 ? 2 : 1;
         const newValidMoves = getValidMoves(resetCards, nextPlayer, null);
         
@@ -231,17 +231,27 @@ export function useGameState(deckConfig: DeckConfig) {
         };
       }
       
-      // Action card - winner continues or loser takes over
-      // Either way, reset cards and start fresh from their end
-      const newValidMoves = getValidMoves(resetCards, player, null);
-      return {
-        ...prev,
-        cards: resetCards,
-        currentPlayer: player,
-        revealedActionCard: null,
-        validMoves: newValidMoves,
-        lastFlippedCardId: null,
-      };
+      // Action card - check if current player won or lost
+      if (player === prev.currentPlayer) {
+        // Current player won the action - continue their path (don't reset cards)
+        const newValidMoves = getValidMoves(prev.cards, prev.currentPlayer, prev.lastFlippedCardId);
+        return {
+          ...prev,
+          revealedActionCard: null,
+          validMoves: newValidMoves,
+        };
+      } else {
+        // Current player lost - other player takes over, reset cards
+        const newValidMoves = getValidMoves(resetCards, player, null);
+        return {
+          ...prev,
+          cards: resetCards,
+          currentPlayer: player,
+          revealedActionCard: null,
+          validMoves: newValidMoves,
+          lastFlippedCardId: null,
+        };
+      }
     });
   }, []);
 
