@@ -1,4 +1,4 @@
-import { Card, CARD_DESCRIPTIONS } from '@/types/game';
+import { Card } from '@/types/game';
 import { cn } from '@/lib/utils';
 
 import drawCard from '@/assets/cards/draw.jpg';
@@ -24,7 +24,6 @@ interface ActionRevealProps {
 }
 
 export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevealProps) {
-  const description = CARD_DESCRIPTIONS[card.type];
   const isSheriff = card.type === 'sheriff';
 
   return (
@@ -48,8 +47,13 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
       </button>
 
       {/* Card Display (Center) */}
-      <div className="flex-[3] flex flex-col items-center justify-center p-4 bg-secondary/50">
-        <div className="w-64 h-96 sm:w-80 sm:h-[28rem] rounded-xl overflow-hidden shadow-2xl border-4 border-gold mb-4">
+      <div className="flex-[2] flex flex-col items-center justify-center p-4 bg-secondary/50">
+        <div 
+          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl overflow-hidden shadow-2xl border-4 border-gold animate-[scale-in_0.4s_ease-out]"
+          style={{
+            animation: 'card-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)'
+          }}
+        >
           <img
             src={cardImages[card.type]}
             alt={card.type}
@@ -57,15 +61,8 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
           />
         </div>
         
-        <h2 className="font-western text-4xl sm:text-5xl text-gold mb-2 text-center">
-          {description.title}
-        </h2>
-        <p className="text-2xl sm:text-3xl text-foreground/80 text-center">
-          {description.action}
-        </p>
-        
         {isSheriff && (
-          <p className="mt-4 text-xl text-accent font-semibold">
+          <p className="mt-6 text-xl text-accent font-semibold animate-[fade-in_0.3s_ease-out_0.2s_both]">
             Posse {currentPlayer === 1 ? 2 : 1}'s turn!
           </p>
         )}
