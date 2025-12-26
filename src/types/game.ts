@@ -36,7 +36,9 @@ export interface GameState {
   winner: 1 | 2 | null;
   lastFlippedCardId: string | null;
   showingVictoryPath: boolean;
+  showingLossPath: boolean;
   victoryPathCards: string[];
+  lossPathCards: string[];
 }
 
 export const DEFAULT_DECK_CONFIG: DeckConfig = {

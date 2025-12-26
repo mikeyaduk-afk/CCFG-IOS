@@ -24,10 +24,12 @@ interface GameCardProps {
   card: Card;
   isValidMove: boolean;
   isVictoryPath: boolean;
+  isLossPath: boolean;
+  isDimmed: boolean;
   onClick: () => void;
 }
 
-export function GameCard({ card, isValidMove, isVictoryPath, onClick }: GameCardProps) {
+export function GameCard({ card, isValidMove, isVictoryPath, isLossPath, isDimmed, onClick }: GameCardProps) {
   return (
     <div
       className={cn(
@@ -35,8 +37,10 @@ export function GameCard({ card, isValidMove, isVictoryPath, onClick }: GameCard
         // Mobile-first sizing - bigger cards for touch
         'w-16 h-24 min-[400px]:w-20 min-[400px]:h-28 sm:w-24 sm:h-32 md:w-28 md:h-36',
         isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
-        !isValidMove && !card.isFlipped && 'opacity-70',
-        isVictoryPath && 'victory-path-glow'
+        !isValidMove && !card.isFlipped && !isDimmed && 'opacity-70',
+        isVictoryPath && 'victory-path-glow',
+        isLossPath && 'loss-path-glow',
+        isDimmed && 'opacity-25'
       )}
       onClick={onClick}
       style={{ perspective: '1000px' }}

@@ -126,15 +126,18 @@ function createInitialState(deckConfig: DeckConfig): GameState {
     winner: null,
     lastFlippedCardId: null,
     showingVictoryPath: false,
+    showingLossPath: false,
     victoryPathCards: [],
+    lossPathCards: [],
   };
 }
 
 export function useGameState(deckConfig: DeckConfig) {
   const [gameState, setGameState] = useState<GameState>(() => createInitialState(deckConfig));
   const [pendingVictory, setPendingVictory] = useState<{ winner: 1 | 2; pathCards: string[] } | null>(null);
+  const [pendingLoss, setPendingLoss] = useState<{ nextPlayer: 1 | 2; pathCards: string[] } | null>(null);
 
-  // Handle victory path animation delay
+  // Handle victory path animation delay (2 seconds)
   useEffect(() => {
     if (pendingVictory) {
       const timer = setTimeout(() => {
@@ -144,14 +147,40 @@ export function useGameState(deckConfig: DeckConfig) {
           showingVictoryPath: false,
         }));
         setPendingVictory(null);
-      }, 1500);
+      }, 2000);
       return () => clearTimeout(timer);
     }
   }, [pendingVictory]);
 
+  // Handle loss path animation delay (1.5 seconds then reset)
+  useEffect(() => {
+    if (pendingLoss) {
+      const timer = setTimeout(() => {
+        setGameState(prev => {
+          const resetCards = prev.cards.map(card => ({
+            ...card,
+            isFlipped: false,
+          }));
+          const newValidMoves = getValidMoves(resetCards, pendingLoss.nextPlayer, null);
+          return {
+            ...prev,
+            cards: resetCards,
+            currentPlayer: pendingLoss.nextPlayer,
+            showingLossPath: false,
+            lossPathCards: [],
+            validMoves: newValidMoves,
+            lastFlippedCardId: null,
+          };
+        });
+        setPendingLoss(null);
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [pendingLoss]);
+
   const flipCard = useCallback((cardId: string) => {
     setGameState(prev => {
-      if (prev.gameOver || prev.revealedActionCard || prev.showingVictoryPath) return prev;
+      if (prev.gameOver || prev.revealedActionCard || prev.showingVictoryPath || prev.showingLossPath) return prev;
       if (!prev.validMoves.includes(cardId)) return prev;
       
       const cardIndex = prev.cards.findIndex(c => c.id === cardId);
@@ -241,6 +270,7 @@ export function useGameState(deckConfig: DeckConfig) {
       }
       
       if (player === prev.currentPlayer) {
+        // Winner continues - no path highlight needed
         const newValidMoves = getValidMoves(prev.cards, prev.currentPlayer, prev.lastFlippedCardId);
         return {
           ...prev,
@@ -248,14 +278,19 @@ export function useGameState(deckConfig: DeckConfig) {
           validMoves: newValidMoves,
         };
       } else {
-        const newValidMoves = getValidMoves(resetCards, player, null);
+        // Loser - show red path then reset
+        const lossPathCards = prev.cards
+          .filter(c => c.isFlipped)
+          .map(c => c.id);
+        
+        setPendingLoss({ nextPlayer: player, pathCards: lossPathCards });
+        
         return {
           ...prev,
-          cards: resetCards,
-          currentPlayer: player,
           revealedActionCard: null,
-          validMoves: newValidMoves,
-          lastFlippedCardId: null,
+          validMoves: [],
+          showingLossPath: true,
+          lossPathCards,
         };
       }
     });
