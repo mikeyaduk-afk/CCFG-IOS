@@ -21,7 +21,7 @@ export function RulesScreen({
         <Button variant="ghost" size="icon" onClick={onBack} className="text-muted-foreground hover:text-foreground">
           <ArrowLeft className="w-6 h-6" />
         </Button>
-        <h1 className="font-western text-2xl text-gold">HOW TO PLAY</h1>
+        <h1 className="font-body text-3xl text-gold tracking-wider">HOW TO PLAY</h1>
         <div className="w-10" />
       </div>
 
