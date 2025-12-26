@@ -157,54 +157,58 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
 
   // Handle loss path animation - show path, flip back, then regenerate
   useEffect(() => {
-    if (pendingLoss) {
-      // Step 1: Show loss path for 1.5 seconds
-      const step1Timer = setTimeout(() => {
-        // Track discarded sheriffs
-        if (pendingLoss.discardSheriff) {
-          setDiscardedCardTypes(prev => [...prev, 'sheriff']);
-        }
-        
-        // Flip all cards back (keeping same types visible during flip)
-        setGameState(prev => ({
-          ...prev,
-          cards: prev.cards.map(card => ({ ...card, isFlipped: false })),
-          showingLossPath: false,
-          lossPathCards: [],
-          isResetting: true,
-        }));
-      }, 1500);
-
-      // Step 2: After flip animation completes, regenerate cards
-      const step2Timer = setTimeout(() => {
-        setGameState(prev => {
-          // Create modified config excluding discarded cards
-          const modifiedConfig = { ...deckConfig };
-          const currentDiscards = discardedCardTypes.length + (pendingLoss.discardSheriff ? 1 : 0);
-          modifiedConfig.sheriff = Math.max(0, deckConfig.sheriff - currentDiscards);
-          
-          // Generate new cards
-          const newCards = generateBoardCards(modifiedConfig);
-          const newValidMoves = getValidMoves(newCards, pendingLoss.nextPlayer, null);
-          
-          return {
-            ...prev,
-            cards: newCards,
-            currentPlayer: pendingLoss.nextPlayer,
-            validMoves: newValidMoves,
-            lastFlippedCardId: null,
-            isResetting: false,
-          };
-        });
-        setPendingLoss(null);
-      }, 2100); // 1500ms for path + 600ms for flip animation
+    if (!pendingLoss) return;
+    
+    // Capture values at effect start to avoid stale closures
+    const { nextPlayer, discardSheriff, pathCards } = pendingLoss;
+    const currentDiscardCount = discardedCardTypes.length;
+    
+    // Step 1: Show loss path for 1.5 seconds
+    const step1Timer = setTimeout(() => {
+      // Track discarded sheriffs
+      if (discardSheriff) {
+        setDiscardedCardTypes(prev => [...prev, 'sheriff']);
+      }
       
-      return () => {
-        clearTimeout(step1Timer);
-        clearTimeout(step2Timer);
-      };
-    }
-  }, [pendingLoss, deckConfig, discardedCardTypes]);
+      // Flip all cards back (keeping same types visible during flip)
+      setGameState(prev => ({
+        ...prev,
+        cards: prev.cards.map(card => ({ ...card, isFlipped: false })),
+        showingLossPath: false,
+        lossPathCards: [],
+        isResetting: true,
+      }));
+    }, 1500);
+
+    // Step 2: After flip animation completes, regenerate cards
+    const step2Timer = setTimeout(() => {
+      setGameState(prev => {
+        // Create modified config excluding discarded cards
+        const modifiedConfig = { ...deckConfig };
+        const totalDiscards = currentDiscardCount + (discardSheriff ? 1 : 0);
+        modifiedConfig.sheriff = Math.max(0, deckConfig.sheriff - totalDiscards);
+        
+        // Generate new cards
+        const newCards = generateBoardCards(modifiedConfig);
+        const newValidMoves = getValidMoves(newCards, nextPlayer, null);
+        
+        return {
+          ...prev,
+          cards: newCards,
+          currentPlayer: nextPlayer,
+          validMoves: newValidMoves,
+          lastFlippedCardId: null,
+          isResetting: false,
+        };
+      });
+      setPendingLoss(null);
+    }, 2100); // 1500ms for path + 600ms for flip animation
+    
+    return () => {
+      clearTimeout(step1Timer);
+      clearTimeout(step2Timer);
+    };
+  }, [pendingLoss, deckConfig, discardedCardTypes.length]);
 
   const flipCard = useCallback((cardId: string) => {
     setGameState(prev => {
