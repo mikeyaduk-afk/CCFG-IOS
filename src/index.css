@@ -5,8 +5,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
 
 @font-face {
-  font-family: 'Ace of Spades';
-  src: url('/fonts/AceofSpades-Regular.ttf') format('truetype');
+  font-family: 'Barley Aged';
+  src: url('/fonts/BarleyAged-Regular.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Wheat Aged';
+  src: url('/fonts/WheatAged-Regular.otf') format('opentype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -112,13 +120,13 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Ace of Spades', cursive;
+    font-family: 'Barley Aged', 'Wheat Aged', cursive;
   }
 }
 
 @layer utilities {
   .font-western {
-    font-family: 'Ace of Spades', cursive;
+    font-family: 'Barley Aged', 'Wheat Aged', cursive;
   }
 
   .card-flip {

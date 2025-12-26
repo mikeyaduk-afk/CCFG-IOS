@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        western: ['Ace of Spades', 'cursive'],
+        western: ['Barley Aged', 'Wheat Aged', 'cursive'],
         body: ['Bebas Neue', 'cursive'],
       },
       colors: {
