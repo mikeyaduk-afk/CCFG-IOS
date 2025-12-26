@@ -44,9 +44,9 @@
     --rust: 15 60% 40%;
     --wood: 30 35% 25%;
 
-    /* Player colors */
-    --player1: 0 65% 50%;
-    --player2: 210 65% 50%;
+    /* Player colors - Chess style */
+    --player1: 0 0% 95%;
+    --player2: 0 0% 15%;
 
     /* Card action colors */
     --action-draw: 0 55% 40%;
