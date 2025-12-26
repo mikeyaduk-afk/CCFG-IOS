@@ -15,9 +15,9 @@ export function RulesScreen({
   onBack,
   onPlay
 }: RulesScreenProps) {
-  return <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col p-6 relative">
-      {/* Sunset overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
+  return <div className="min-h-screen bg-gradient-to-b from-[hsl(25,40%,12%)] via-background to-[hsl(20,45%,14%)] flex flex-col p-6 relative">
+      {/* Lighter overlay for readability */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(35,50%,20%,0.15)] via-transparent to-[hsl(30,50%,18%,0.15)] pointer-events-none" />
       
       {/* Header */}
       <div className="flex items-center justify-between mb-6 relative z-10">
