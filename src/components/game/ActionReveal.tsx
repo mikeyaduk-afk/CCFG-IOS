@@ -59,6 +59,8 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
             src={cardImages[card.type]}
             alt={card.type}
             className="w-full h-full object-cover"
+            loading="eager"
+            decoding="sync"
           />
         </div>
       </div>

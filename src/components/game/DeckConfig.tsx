@@ -74,6 +74,8 @@ function CardCountDisplay({ config, isDrinking = false }: { config: DeckConfigTy
               src={cardImages[cardType]}
               alt={cardType}
               className="w-full h-full object-cover"
+              loading="eager"
+              decoding="sync"
             />
           </div>
           <span className="text-xs font-western text-gold">{config[cardType]}</span>
@@ -179,6 +181,8 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
                     src={cardImages[cardType]}
                     alt={cardType}
                     className="w-full h-full object-cover"
+                    loading="eager"
+                    decoding="sync"
                   />
                 </div>
                 <div className="flex-1">
