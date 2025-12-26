@@ -170,31 +170,31 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
         setDiscardedCardTypes(prev => [...prev, 'sheriff']);
       }
       
-      // Flip all cards back (keeping same types visible during flip)
+      // First, regenerate cards BUT keep them all face-down (isFlipped: false)
+      // This way new card types are hidden under the back
+      const modifiedConfig = { ...deckConfig };
+      const totalDiscards = currentDiscardCount + (discardSheriff ? 1 : 0);
+      modifiedConfig.sheriff = Math.max(0, deckConfig.sheriff - totalDiscards);
+      
+      // Generate new cards immediately (all face-down by default)
+      const newCards = generateBoardCards(modifiedConfig);
+      
       setGameState(prev => ({
         ...prev,
-        cards: prev.cards.map(card => ({ ...card, isFlipped: false })),
+        cards: newCards.map(card => ({ ...card, isFlipped: false })),
         showingLossPath: false,
         lossPathCards: [],
         isResetting: true,
       }));
     }, 1500);
 
-    // Step 2: After flip animation completes, regenerate cards
+    // Step 2: After flip animation completes, just update player and valid moves
     const step2Timer = setTimeout(() => {
       setGameState(prev => {
-        // Create modified config excluding discarded cards
-        const modifiedConfig = { ...deckConfig };
-        const totalDiscards = currentDiscardCount + (discardSheriff ? 1 : 0);
-        modifiedConfig.sheriff = Math.max(0, deckConfig.sheriff - totalDiscards);
-        
-        // Generate new cards
-        const newCards = generateBoardCards(modifiedConfig);
-        const newValidMoves = getValidMoves(newCards, nextPlayer, null);
+        const newValidMoves = getValidMoves(prev.cards, nextPlayer, null);
         
         return {
           ...prev,
-          cards: newCards,
           currentPlayer: nextPlayer,
           validMoves: newValidMoves,
           lastFlippedCardId: null,
