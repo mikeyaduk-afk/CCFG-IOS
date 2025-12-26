@@ -31,7 +31,7 @@ export function RulesScreen({
         <section className="bg-card rounded-lg p-4 border border-border">
           <h2 className="font-western text-xl text-primary mb-2">🎯 GOAL</h2>
           <p className="text-foreground leading-relaxed">
-            Be the first cowboy to flip cards across the board to the other side!
+            Be the first posse to flip cards across the board to the other side!
           </p>
         </section>
 
