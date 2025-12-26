@@ -75,9 +75,9 @@ export const LAW_DECK_CONFIG: DeckConfig = {
 export const LUCK_DECK_CONFIG: DeckConfig = {
   pathway: 40,
   sheriff: 8,
-  draw: 0,
+  draw: 8,
   drink: 0,
-  stickem: 8,
+  stickem: 0,
   lasso: 0,
   ride: 0,
 };
