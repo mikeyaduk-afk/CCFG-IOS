@@ -65,7 +65,7 @@ export const GameCard = memo(function GameCard({
           <img
             src={cardBackSmall}
             alt="Card back"
-            className="w-full h-[115%] object-cover rounded-xl -mt-[7.5%]"
+            className="w-full h-full object-cover rounded-xl"
             draggable={false}
             loading="eager"
             decoding="async"
@@ -77,7 +77,7 @@ export const GameCard = memo(function GameCard({
           <img
             src={cardImages[card.type]}
             alt={card.type}
-            className="w-full h-[115%] object-cover rounded-xl -mt-[7.5%]"
+            className="w-full h-full object-cover rounded-xl"
             draggable={false}
             loading="eager"
             decoding="async"
