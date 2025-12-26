@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 
-import drawCard from '@/assets/cards/draw.png';
-import drinkCard from '@/assets/cards/drink.png';
-import stickemCard from '@/assets/cards/stickem.png';
-import lassoCard from '@/assets/cards/lasso.png';
-import rideCard from '@/assets/cards/ride.png';
-import pathwayCard from '@/assets/cards/pathway.png';
-import sheriffCard from '@/assets/cards/sheriff.png';
+import drawCard from '@/assets/cards/small/draw.png';
+import drinkCard from '@/assets/cards/small/drink.png';
+import stickemCard from '@/assets/cards/small/stickem.png';
+import lassoCard from '@/assets/cards/small/lasso.png';
+import rideCard from '@/assets/cards/small/ride.png';
+import pathwayCard from '@/assets/cards/small/pathway.png';
+import sheriffCard from '@/assets/cards/small/sheriff.png';
 
 const cardImages: Record<string, string> = {
   draw: drawCard,
