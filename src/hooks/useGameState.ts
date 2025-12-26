@@ -5,8 +5,7 @@ import {
   DeckConfig, 
   GameState, 
   BOARD_LAYOUT, 
-  ACTION_CARDS,
-  POINTS_TO_WIN
+  ACTION_CARDS
 } from '@/types/game';
 
 function shuffleArray<T>(array: T[]): T[] {
@@ -115,7 +114,7 @@ function getValidMoves(cards: Card[], currentPlayer: 1 | 2, lastFlippedCardId: s
   return [...new Set(validMoves)];
 }
 
-function createInitialState(deckConfig: DeckConfig, existingScores?: { player1: number; player2: number }): GameState {
+function createInitialState(deckConfig: DeckConfig): GameState {
   const cards = generateBoardCards(deckConfig);
   return {
     cards,
@@ -126,8 +125,6 @@ function createInitialState(deckConfig: DeckConfig, existingScores?: { player1: 
     gameOver: false,
     winner: null,
     lastFlippedCardId: null,
-    scores: existingScores || { player1: 0, player2: 0 },
-    roundWinner: null,
   };
 }
 
@@ -136,7 +133,7 @@ export function useGameState(deckConfig: DeckConfig) {
 
   const flipCard = useCallback((cardId: string) => {
     setGameState(prev => {
-      if (prev.gameOver || prev.revealedActionCard || prev.roundWinner) return prev;
+      if (prev.gameOver || prev.revealedActionCard) return prev;
       if (!prev.validMoves.includes(cardId)) return prev;
       
       const cardIndex = prev.cards.findIndex(c => c.id === cardId);
@@ -147,24 +144,14 @@ export function useGameState(deckConfig: DeckConfig) {
       
       const flippedCard = newCards[cardIndex];
       
-      // Check for round win (reached the other end)
+      // Check for win (reached the other end)
       const endRow = prev.currentPlayer === 1 ? 0 : 6;
       if (flippedCard.position.row === endRow) {
-        const newScores = {
-          player1: prev.scores.player1 + (prev.currentPlayer === 1 ? 1 : 0),
-          player2: prev.scores.player2 + (prev.currentPlayer === 2 ? 1 : 0),
-        };
-        
-        // Check if game is won (3 points)
-        const isGameOver = newScores.player1 >= POINTS_TO_WIN || newScores.player2 >= POINTS_TO_WIN;
-        
         return {
           ...prev,
           cards: newCards,
-          scores: newScores,
-          roundWinner: prev.currentPlayer,
-          gameOver: isGameOver,
-          winner: isGameOver ? prev.currentPlayer : null,
+          gameOver: true,
+          winner: prev.currentPlayer,
           lastFlippedCardId: cardId,
           validMoves: [],
         };
@@ -247,27 +234,6 @@ export function useGameState(deckConfig: DeckConfig) {
     });
   }, []);
 
-  const continueAfterRound = useCallback(() => {
-    setGameState(prev => {
-      if (!prev.roundWinner || prev.gameOver) return prev;
-      
-      // Start new round, keep scores
-      const cards = generateBoardCards(deckConfig);
-      return {
-        cards,
-        currentPlayer: 1,
-        validMoves: getValidMoves(cards, 1, null),
-        selectedCard: null,
-        revealedActionCard: null,
-        gameOver: false,
-        winner: null,
-        lastFlippedCardId: null,
-        scores: prev.scores,
-        roundWinner: null,
-      };
-    });
-  }, [deckConfig]);
-
   const resetGame = useCallback(() => {
     setGameState(createInitialState(deckConfig));
   }, [deckConfig]);
@@ -276,7 +242,6 @@ export function useGameState(deckConfig: DeckConfig) {
     gameState,
     flipCard,
     claimAction,
-    continueAfterRound,
     resetGame,
   };
 }
