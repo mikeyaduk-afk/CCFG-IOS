@@ -352,11 +352,14 @@
   @keyframes deal-in {
     0% {
       opacity: 0;
-      transform: translateY(-100px) rotateZ(-20deg) scale(0.5);
+      transform: translateY(-80px) rotateZ(-15deg) scale(0.6);
     }
-    60% {
+    70% {
       opacity: 1;
-      transform: translateY(10px) rotateZ(5deg) scale(1.05);
+      transform: translateY(4px) rotateZ(2deg) scale(1.02);
+    }
+    85% {
+      transform: translateY(-2px) rotateZ(-0.5deg) scale(1);
     }
     100% {
       opacity: 1;
