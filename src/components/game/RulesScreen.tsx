@@ -16,25 +16,32 @@ export function RulesScreen({
   onPlay
 }: RulesScreenProps) {
   return <div className="min-h-screen bg-gradient-to-b from-[hsl(25,40%,12%)] via-background to-[hsl(20,45%,14%)] flex flex-col p-6 relative">
+      {/* Background vignette - only affects background, not content */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        background: 'radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.5) 100%)'
+      }} />
+      
       {/* Lighter overlay for readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-[hsl(35,50%,20%,0.15)] via-transparent to-[hsl(30,50%,18%,0.15)] pointer-events-none" />
       
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6 relative z-10">
-        <Button variant="ghost" size="icon" onClick={onBack} className="text-sand/70 hover:text-gold">
-          <ArrowLeft className="w-6 h-6" />
-        </Button>
-        <h1 
-          className="font-title text-4xl text-gold tracking-wider"
-          style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
-        >
-          HOW TO PLAY
-        </h1>
-        <div className="w-10" />
-      </div>
+      {/* Content wrapper - sits above vignette */}
+      <div className="relative z-10 flex flex-col flex-1">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <Button variant="ghost" size="icon" onClick={onBack} className="text-sand/70 hover:text-gold">
+            <ArrowLeft className="w-6 h-6" />
+          </Button>
+          <h1 
+            className="font-title text-4xl text-gold tracking-wider"
+            style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
+          >
+            HOW TO PLAY
+          </h1>
+          <div className="w-10" />
+        </div>
 
-      {/* Rules Content */}
-      <div className="flex-1 overflow-y-auto space-y-6 max-w-lg mx-auto">
+        {/* Rules Content */}
+        <div className="flex-1 overflow-y-auto space-y-6 max-w-lg mx-auto">
         {/* Goal */}
         <section className="bg-card rounded-lg p-4 border border-border">
           <h2 className="font-western text-xl text-primary mb-2">🎯 GOAL</h2>
@@ -155,12 +162,13 @@ export function RulesScreen({
         </section>
       </div>
 
-      {/* Play Button */}
-      <div className="mt-6">
-        <Button onClick={onPlay} size="lg" className="w-full font-western text-xl py-6 bg-primary hover:bg-primary/90 text-primary-foreground">
-          <Play className="w-6 h-6 mr-3" />
-          LET'S PLAY!
-        </Button>
+        {/* Play Button */}
+        <div className="mt-6">
+          <Button onClick={onPlay} size="lg" className="w-full font-western text-xl py-6 bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Play className="w-6 h-6 mr-3" />
+            LET'S PLAY!
+          </Button>
+        </div>
       </div>
     </div>;
 }
