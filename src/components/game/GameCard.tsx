@@ -31,8 +31,8 @@ export function GameCard({ card, isValidMove, onClick }: GameCardProps) {
     <div
       className={cn(
         'relative cursor-pointer transition-all duration-300',
-        // Mobile-first sizing - larger cards for touch
-        'w-12 h-16 min-[400px]:w-14 min-[400px]:h-20 sm:w-16 sm:h-22 md:w-20 md:h-28',
+        // Mobile-first sizing - bigger cards for touch
+        'w-16 h-24 min-[400px]:w-20 min-[400px]:h-28 sm:w-24 sm:h-32 md:w-28 md:h-36',
         isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
         !isValidMove && !card.isFlipped && 'opacity-70'
       )}
