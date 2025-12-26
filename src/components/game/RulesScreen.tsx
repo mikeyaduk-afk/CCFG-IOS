@@ -64,7 +64,7 @@ export function RulesScreen({ onBack, onPlay }: RulesScreenProps) {
                 className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0"
               />
               <div>
-                <span className="text-gold font-bold text-lg">Pathway</span>
+                <span className="text-green-500 font-bold text-lg">Pathway</span>
                 <p className="text-foreground/80 text-sm">Keep moving! Your turn continues.</p>
               </div>
             </div>
