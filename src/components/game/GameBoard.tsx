@@ -131,7 +131,6 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
                 isVictoryPath={victoryPathCards.includes(card.id)}
                 isLossPath={lossPathCards.includes(card.id)}
                 isDimmed={getDimmedState(card)}
-                isInPath={isInCurrentPath(card)}
                 onClick={() => onCardClick(card.id)}
               />
             ))}
