@@ -39,6 +39,7 @@ export interface GameState {
   showingLossPath: boolean;
   victoryPathCards: string[];
   lossPathCards: string[];
+  isResetting: boolean;
 }
 
 export const DEFAULT_DECK_CONFIG: DeckConfig = {
