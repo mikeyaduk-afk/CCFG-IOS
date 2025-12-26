@@ -224,18 +224,11 @@
 
   @keyframes card-pop {
     0% {
-      transform: scale(0.3) rotateY(180deg);
+      transform: scale(0.5);
       opacity: 0;
     }
-    50% {
-      transform: scale(1.15) rotateY(0deg);
-      opacity: 1;
-    }
-    70% {
-      transform: scale(0.95) rotateY(0deg);
-    }
     100% {
-      transform: scale(1) rotateY(0deg);
+      transform: scale(1);
       opacity: 1;
     }
   }

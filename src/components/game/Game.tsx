@@ -18,12 +18,22 @@ export function Game() {
   const [deckConfig, setDeckConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
   const [gameMode, setGameMode] = useState<GameMode>('classic');
   const [isDealing, setIsDealing] = useState(false);
+  const [hasStartedGame, setHasStartedGame] = useState(false);
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
+
+  // Check if there's an active game (has started and not game over)
+  const hasActiveGame = hasStartedGame && !gameState.gameOver;
 
   const handleStartGame = (config: DeckConfigType, mode: GameMode) => {
     setDeckConfig(config);
     setGameMode(mode);
     setIsDealing(true);
+    setHasStartedGame(true);
+    resetGame();
+    setPhase('playing');
+  };
+
+  const handleResumeGame = () => {
     setPhase('playing');
   };
 
@@ -77,7 +87,13 @@ export function Game() {
   }
 
   if (phase === 'config') {
-    return <DeckConfig onStartGame={handleStartGame} />;
+    return (
+      <DeckConfig 
+        onStartGame={handleStartGame} 
+        onResumeGame={handleResumeGame}
+        hasActiveGame={hasActiveGame}
+      />
+    );
   }
 
   return (
