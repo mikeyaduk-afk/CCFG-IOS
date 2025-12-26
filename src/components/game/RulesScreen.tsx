@@ -15,13 +15,21 @@ export function RulesScreen({
   onBack,
   onPlay
 }: RulesScreenProps) {
-  return <div className="min-h-screen bg-gradient-to-b from-background via-secondary/20 to-background flex flex-col p-6 relative">
+  return <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col p-6 relative">
+      {/* Sunset overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
+      
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <Button variant="ghost" size="icon" onClick={onBack} className="text-foreground hover:text-gold">
+      <div className="flex items-center justify-between mb-6 relative z-10">
+        <Button variant="ghost" size="icon" onClick={onBack} className="text-sand/70 hover:text-gold">
           <ArrowLeft className="w-6 h-6" />
         </Button>
-        <h1 className="font-title text-4xl text-gold tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">HOW TO PLAY</h1>
+        <h1 
+          className="font-title text-4xl text-gold tracking-wider"
+          style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
+        >
+          HOW TO PLAY
+        </h1>
         <div className="w-10" />
       </div>
 
