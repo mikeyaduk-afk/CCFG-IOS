@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        western: ['Emblema One', 'cursive'],
+        western: ['Ace of Spades', 'cursive'],
         body: ['Bebas Neue', 'cursive'],
       },
       colors: {

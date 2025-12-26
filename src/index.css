@@ -2,7 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Emblema+One&family=Bebas+Neue&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+
+@font-face {
+  font-family: 'Ace of Spades';
+  src: url('/fonts/AceofSpades-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
 
 @layer base {
   :root {
@@ -104,13 +112,13 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Emblema One', cursive;
+    font-family: 'Ace of Spades', cursive;
   }
 }
 
 @layer utilities {
   .font-western {
-    font-family: 'Emblema One', cursive;
+    font-family: 'Ace of Spades', cursive;
   }
 
   .card-flip {
