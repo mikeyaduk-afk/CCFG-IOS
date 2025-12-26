@@ -161,10 +161,10 @@ export function RulesScreen({ onBack, onPlay }: RulesScreenProps) {
         <section className="bg-card rounded-lg p-4 border border-border">
           <h2 className="font-western text-xl text-primary mb-2">🏆 WINNING ACTIONS</h2>
           <p className="text-foreground leading-relaxed mb-2">
-            The player who does the action <span className="text-gold font-bold">FIRST</span> taps their side of the screen to continue!
+            The posse who does the action <span className="text-gold font-bold">QUICKEST</span> wins!
           </p>
           <p className="text-accent font-bold leading-relaxed">
-            If you're LAST or do the WRONG action, you lose that round!
+            If your posse has the slowest player to do the action or your posse does the wrong action, you lose that round!
           </p>
         </section>
 
