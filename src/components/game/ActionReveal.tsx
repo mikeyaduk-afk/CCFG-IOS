@@ -1,12 +1,12 @@
 import { Card } from '@/types/game';
 import { cn } from '@/lib/utils';
 
-import drawCard from '@/assets/cards/draw.jpg';
-import drinkCard from '@/assets/cards/drink.jpg';
-import stickemCard from '@/assets/cards/stickem.jpg';
-import lassoCard from '@/assets/cards/lasso.jpg';
-import rideCard from '@/assets/cards/ride.jpg';
-import sheriffCard from '@/assets/cards/sheriff.jpg';
+import drawCard from '@/assets/cards/draw.png';
+import drinkCard from '@/assets/cards/drink.png';
+import stickemCard from '@/assets/cards/stickem.png';
+import lassoCard from '@/assets/cards/lasso.png';
+import rideCard from '@/assets/cards/ride.png';
+import sheriffCard from '@/assets/cards/sheriff.png';
 
 const cardImages: Record<string, string> = {
   draw: drawCard,
@@ -50,7 +50,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
       {/* Card Display (Center) */}
       <div className="flex-[2] flex flex-col items-center justify-center p-4 bg-secondary/50">
         <div 
-          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl overflow-hidden shadow-2xl border-4 border-gold"
+          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl overflow-hidden shadow-2xl"
           style={{
             animation: 'card-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)'
           }}

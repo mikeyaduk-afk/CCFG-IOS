@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 
-import drawCard from '@/assets/cards/draw.jpg';
-import drinkCard from '@/assets/cards/drink.jpg';
-import stickemCard from '@/assets/cards/stickem.jpg';
-import lassoCard from '@/assets/cards/lasso.jpg';
-import rideCard from '@/assets/cards/ride.jpg';
-import pathwayCard from '@/assets/cards/pathway.jpg';
-import sheriffCard from '@/assets/cards/sheriff.jpg';
+import drawCard from '@/assets/cards/draw.png';
+import drinkCard from '@/assets/cards/drink.png';
+import stickemCard from '@/assets/cards/stickem.png';
+import lassoCard from '@/assets/cards/lasso.png';
+import rideCard from '@/assets/cards/ride.png';
+import pathwayCard from '@/assets/cards/pathway.png';
+import sheriffCard from '@/assets/cards/sheriff.png';
 
 const cardImages: Record<string, string> = {
   draw: drawCard,
@@ -69,7 +69,7 @@ function CardCountDisplay({ config, isDrinking = false }: { config: DeckConfigTy
     <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-border/50">
       {nonZeroCards.map(cardType => (
         <div key={cardType} className="flex items-center gap-1">
-          <div className="w-6 h-8 rounded overflow-hidden border border-border/50">
+          <div className="w-6 h-8 rounded overflow-hidden">
             <img
               src={cardImages[cardType]}
               alt={cardType}
@@ -176,7 +176,7 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
               className="bg-card rounded-lg p-4 border border-border"
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-14 rounded overflow-hidden border border-border flex-shrink-0">
+                <div className="w-10 h-14 rounded-md overflow-hidden flex-shrink-0">
                   <img
                     src={cardImages[cardType]}
                     alt={cardType}
