@@ -4,7 +4,7 @@ import drawCard from '@/assets/cards/draw.png';
 import drinkCard from '@/assets/cards/drink.png';
 import stickemCard from '@/assets/cards/stickem.png';
 import lassoCard from '@/assets/cards/lasso.png';
-import rideCard from '@/assets/cards/ride.png';
+import rideCard from '@/assets/cards/ride.jpg';
 import sheriffCard from '@/assets/cards/sheriff.png';
 import pathwayCard from '@/assets/cards/pathway.png';
 interface RulesScreenProps {
