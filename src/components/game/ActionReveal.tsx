@@ -82,11 +82,11 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
       {/* Sunset overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,15%,0.4)] via-transparent to-[hsl(35,70%,20%,0.3)] pointer-events-none" />
       
-      {/* Player 2 Tap Zone (Top) */}
+      {/* Player 2 Tap Zone (Top) - 70% size */}
       <button
         onClick={() => onPlayerClaim(2)}
         className={cn(
-          "flex-1 flex flex-col items-center justify-center p-4 transition-all duration-200 relative",
+          "flex-[0.7] flex flex-col items-center justify-center p-3 transition-all duration-200 relative",
           "active:bg-player2/40",
           "border-t-4 border-player2/60"
         )}
@@ -95,7 +95,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         <div className="absolute inset-0 bg-gradient-to-b from-player2/15 to-transparent" />
         <span 
           className={cn(
-            "font-western text-3xl mb-2 relative z-10",
+            "font-western text-2xl mb-1 relative z-10",
             isSheriff ? "text-sand" : "text-player2"
           )}
           style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}
@@ -104,7 +104,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         </span>
         <span 
           className={cn(
-            "text-lg font-western relative z-10",
+            "text-sm font-western relative z-10",
             isSheriff ? (nextPlayer === 2 ? "text-player2" : "text-player1") : "text-sand/60"
           )}
           style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
@@ -138,9 +138,9 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         />
         
         <div 
-          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl relative z-30"
+          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl relative z-30 overflow-hidden"
           style={{
-            animation: 'card-pop 0.4s ease-out, card-float 3s ease-in-out 0.4s infinite',
+            animation: 'card-pop 0.15s ease-out, card-float 3s ease-in-out 0.15s infinite',
             boxShadow: `0 0 60px ${colors.glow}50, 0 0 100px ${colors.glow}30, 0 20px 60px rgba(0,0,0,0.6)`,
             border: `3px solid ${colors.primary}80`,
           }}
@@ -156,14 +156,22 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
             loading="eager"
             decoding="sync"
           />
+          {/* Light reflection effect */}
+          <div 
+            className="absolute inset-0 pointer-events-none rounded-xl"
+            style={{
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.1) 100%)',
+              animation: 'shimmer 3s ease-in-out infinite',
+            }}
+          />
         </div>
       </div>
 
-      {/* Player 1 Tap Zone (Bottom) */}
+      {/* Player 1 Tap Zone (Bottom) - 70% size */}
       <button
         onClick={() => onPlayerClaim(1)}
         className={cn(
-          "flex-1 flex flex-col items-center justify-center p-4 transition-all duration-200 relative",
+          "flex-[0.7] flex flex-col items-center justify-center p-3 transition-all duration-200 relative",
           "active:bg-player1/40",
           "border-t-4 border-player1/60"
         )}
@@ -171,7 +179,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         <div className="absolute inset-0 bg-gradient-to-t from-player1/15 to-transparent" />
         <span 
           className={cn(
-            "font-western text-3xl mb-2 relative z-10",
+            "font-western text-2xl mb-1 relative z-10",
             isSheriff ? "text-sand" : "text-player1"
           )}
           style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}
@@ -180,7 +188,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         </span>
         <span 
           className={cn(
-            "text-lg font-western relative z-10",
+            "text-sm font-western relative z-10",
             isSheriff ? (nextPlayer === 1 ? "text-player1" : "text-player2") : "text-sand/60"
           )}
           style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}

@@ -224,12 +224,14 @@
 
   @keyframes card-pop {
     0% {
-      transform: scale(0.5);
+      transform: scale(0.3);
       opacity: 0;
+      filter: blur(8px);
     }
     100% {
       transform: scale(1);
       opacity: 1;
+      filter: blur(0);
     }
   }
 
