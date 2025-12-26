@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, CardType } from '@/types/game';
+import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG, GameMode } from '@/types/game';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
@@ -36,17 +36,41 @@ interface DeckConfigProps {
   onStartGame: (config: DeckConfigType) => void;
 }
 
-export function DeckConfig({ onStartGame }: DeckConfigProps) {
-  const [config, setConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
+interface GameModeOption {
+  id: GameMode;
+  name: string;
+  description: string;
+}
 
-  const totalCards = Object.values(config).reduce((a, b) => a + b, 0);
+const gameModes: GameModeOption[] = [
+  { id: 'classic', name: 'Classic', description: 'The original wild west showdown' },
+  { id: 'drinking', name: 'Drinking', description: 'Double the drinking action!' },
+  { id: 'custom', name: 'Custom', description: 'Build your own deck' },
+];
+
+export function DeckConfig({ onStartGame }: DeckConfigProps) {
+  const [selectedMode, setSelectedMode] = useState<GameMode>('classic');
+  const [customConfig, setCustomConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
+
+  const getConfigForMode = (): DeckConfigType => {
+    switch (selectedMode) {
+      case 'classic':
+        return DEFAULT_DECK_CONFIG;
+      case 'drinking':
+        return DRINKING_DECK_CONFIG;
+      case 'custom':
+        return customConfig;
+    }
+  };
+
+  const totalCards = Object.values(getConfigForMode()).reduce((a, b) => a + b, 0);
 
   const updateConfig = (key: keyof DeckConfigType, value: number) => {
-    setConfig(prev => ({ ...prev, [key]: value }));
+    setCustomConfig(prev => ({ ...prev, [key]: value }));
   };
 
   const resetToDefault = () => {
-    setConfig(DEFAULT_DECK_CONFIG);
+    setCustomConfig(DEFAULT_DECK_CONFIG);
   };
 
   const cardTypes: (keyof DeckConfigType)[] = [
@@ -55,47 +79,95 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center p-4 overflow-auto">
-      <h1 className="font-western text-4xl sm:text-5xl text-gold mb-2 text-center">
-        Trail Blazin'
+      <h1 className="font-western text-3xl sm:text-4xl text-gold mb-2 text-center">
+        Choose Your Mode
       </h1>
-      <p className="text-muted-foreground mb-6 text-center">Configure your deck</p>
+      <p className="text-muted-foreground mb-6 text-center">Select how you want to play</p>
 
-      <div className="w-full max-w-md space-y-4 mb-6">
-        {cardTypes.map(cardType => (
-          <div 
-            key={cardType}
-            className="bg-card rounded-lg p-4 border border-border"
+      {/* Game Mode Selection */}
+      <div className="w-full max-w-md space-y-3 mb-6">
+        {gameModes.map(mode => (
+          <button
+            key={mode.id}
+            onClick={() => setSelectedMode(mode.id)}
+            className={cn(
+              "w-full p-4 rounded-lg border-2 text-left transition-all",
+              selectedMode === mode.id
+                ? "border-gold bg-gold/10"
+                : "border-border bg-card hover:border-gold/50"
+            )}
           >
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-14 rounded overflow-hidden border border-border flex-shrink-0">
-                <img
-                  src={cardImages[cardType]}
-                  alt={cardType}
-                  className="w-full h-full object-cover"
-                />
+            <div className="flex items-center gap-3">
+              <div 
+                className={cn(
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors",
+                  selectedMode === mode.id ? "border-gold" : "border-muted-foreground"
+                )}
+              >
+                {selectedMode === mode.id && (
+                  <div className="w-3 h-3 rounded-full bg-gold" />
+                )}
               </div>
               <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-foreground">
-                    {cardLabels[cardType]}
-                  </span>
-                  <span className="text-lg font-western text-gold">
-                    {config[cardType]}
-                  </span>
-                </div>
+                <h3 className="font-western text-xl text-foreground">{mode.name}</h3>
+                <p className="text-sm text-muted-foreground">{mode.description}</p>
               </div>
             </div>
-            <Slider
-              value={[config[cardType]]}
-              onValueChange={([value]) => updateConfig(cardType, value)}
-              min={0}
-              max={cardType === 'pathway' ? 60 : 20}
-              step={1}
-              className="w-full"
-            />
-          </div>
+          </button>
         ))}
       </div>
+
+      {/* Custom Config Sliders - Only show for custom mode */}
+      {selectedMode === 'custom' && (
+        <div className="w-full max-w-md space-y-4 mb-6">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="font-western text-xl text-gold">Customize Deck</h2>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={resetToDefault}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              Reset
+            </Button>
+          </div>
+          
+          {cardTypes.map(cardType => (
+            <div 
+              key={cardType}
+              className="bg-card rounded-lg p-4 border border-border"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-14 rounded overflow-hidden border border-border flex-shrink-0">
+                  <img
+                    src={cardImages[cardType]}
+                    alt={cardType}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-foreground">
+                      {cardLabels[cardType]}
+                    </span>
+                    <span className="text-lg font-western text-gold">
+                      {customConfig[cardType]}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <Slider
+                value={[customConfig[cardType]]}
+                onValueChange={([value]) => updateConfig(cardType, value)}
+                min={0}
+                max={cardType === 'pathway' ? 60 : 20}
+                step={1}
+                className="w-full"
+              />
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="text-center mb-6">
         <p className="text-muted-foreground">
@@ -103,21 +175,13 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
         </p>
       </div>
 
-      <div className="flex gap-4">
-        <Button
-          variant="outline"
-          onClick={resetToDefault}
-          className="font-western"
-        >
-          Reset to Default
-        </Button>
-        <Button
-          onClick={() => onStartGame(config)}
-          className="font-western bg-primary hover:bg-primary/90 text-primary-foreground px-8"
-        >
-          Start Game
-        </Button>
-      </div>
+      <Button
+        onClick={() => onStartGame(getConfigForMode())}
+        size="lg"
+        className="font-western text-xl py-6 px-12 bg-primary hover:bg-primary/90 text-primary-foreground"
+      >
+        Start Game
+      </Button>
     </div>
   );
 }
