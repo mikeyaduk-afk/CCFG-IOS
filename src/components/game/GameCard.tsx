@@ -2,14 +2,14 @@ import { memo } from 'react';
 import { Card } from '@/types/game';
 import { cn } from '@/lib/utils';
 
-import cardBack from '@/assets/cards/back.jpg';
-import drawCard from '@/assets/cards/draw.jpg';
-import drinkCard from '@/assets/cards/drink.jpg';
-import stickemCard from '@/assets/cards/stickem.jpg';
-import lassoCard from '@/assets/cards/lasso.jpg';
-import rideCard from '@/assets/cards/ride.jpg';
-import pathwayCard from '@/assets/cards/pathway.jpg';
-import sheriffCard from '@/assets/cards/sheriff.jpg';
+import cardBack from '@/assets/cards/back.png';
+import drawCard from '@/assets/cards/draw.png';
+import drinkCard from '@/assets/cards/drink.png';
+import stickemCard from '@/assets/cards/stickem.png';
+import lassoCard from '@/assets/cards/lasso.png';
+import rideCard from '@/assets/cards/ride.png';
+import pathwayCard from '@/assets/cards/pathway.png';
+import sheriffCard from '@/assets/cards/sheriff.png';
 
 const cardImages: Record<string, string> = {
   draw: drawCard,
@@ -61,7 +61,7 @@ export const GameCard = memo(function GameCard({
         )}
       >
         {/* Card Back */}
-        <div className="card-back absolute inset-0 rounded-md overflow-hidden shadow-lg border-2 border-border">
+        <div className="card-back absolute inset-0 rounded-lg overflow-hidden shadow-lg">
           <img
             src={cardBack}
             alt="Card back"
@@ -73,7 +73,7 @@ export const GameCard = memo(function GameCard({
         </div>
         
         {/* Card Front */}
-        <div className="card-front absolute inset-0 rounded-md overflow-hidden shadow-lg border-2 border-border">
+        <div className="card-front absolute inset-0 rounded-lg overflow-hidden shadow-lg">
           <img
             src={cardImages[card.type]}
             alt={card.type}
