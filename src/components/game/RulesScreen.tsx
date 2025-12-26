@@ -21,7 +21,7 @@ export function RulesScreen({
         <Button variant="ghost" size="icon" onClick={onBack} className="text-muted-foreground hover:text-foreground">
           <ArrowLeft className="w-6 h-6" />
         </Button>
-        <h1 className="font-body text-3xl text-gold tracking-wider">HOW TO PLAY</h1>
+        <h1 className="font-title text-3xl text-gold tracking-wider">HOW TO PLAY</h1>
         <div className="w-10" />
       </div>
 
@@ -54,7 +54,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={pathwayCard} alt="Pathway" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
-                <span className="text-green-500 font-bold text-lg">Pathway</span>
+                <span className="text-green-500 font-title text-lg">Pathway</span>
                 <p className="text-foreground/80 text-sm">Keep moving! Your turn continues.</p>
               </div>
             </div>
@@ -63,7 +63,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={sheriffCard} alt="Sheriff" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
-                <span className="font-bold text-lg text-destructive">Sheriff</span>
+                <span className="font-title text-lg text-destructive">Sheriff</span>
                 <p className="text-foreground/80 text-sm">Your turn ends. The other player goes next.</p>
               </div>
             </div>
@@ -80,7 +80,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={drawCard} alt="Draw" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
-                <span className="text-gold font-bold text-lg">DRAW!</span>
+                <span className="text-gold font-title text-lg">DRAW!</span>
                 <p className="text-foreground/80 text-sm">Make finger guns!</p>
               </div>
             </div>
@@ -89,7 +89,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={drinkCard} alt="Drink" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
-                <span className="text-gold font-bold text-lg">DRINK!</span>
+                <span className="text-gold font-title text-lg">DRINK!</span>
                 <p className="text-foreground/80 text-sm">Pretend to drink!</p>
               </div>
             </div>
@@ -98,7 +98,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={stickemCard} alt="Stick 'Em Up" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
-                <span className="text-gold font-bold text-lg">STICK 'EM UP!</span>
+                <span className="text-gold font-title text-lg">STICK 'EM UP!</span>
                 <p className="text-foreground/80 text-sm">Hands in the air!</p>
               </div>
             </div>
@@ -107,7 +107,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={lassoCard} alt="Lasso" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
-                <span className="text-gold font-bold text-lg">LASSO!</span>
+                <span className="text-gold font-title text-lg">LASSO!</span>
                 <p className="text-foreground/80 text-sm">Swing a rope!</p>
               </div>
             </div>
@@ -116,7 +116,7 @@ export function RulesScreen({
             <div className="flex items-center gap-4">
               <img src={rideCard} alt="Ride" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
-                <span className="text-gold font-bold text-lg">RIDE!</span>
+                <span className="text-gold font-title text-lg">RIDE!</span>
                 <p className="text-foreground/80 text-sm">Ride a horse!</p>
               </div>
             </div>

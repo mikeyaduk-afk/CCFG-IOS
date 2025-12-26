@@ -20,6 +20,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Ace of Spades';
+  src: url('/fonts/AceofSpades-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     /* Western Theme - Desert Sand & Leather */
@@ -127,6 +135,10 @@
 @layer utilities {
   .font-western {
     font-family: 'Barley Aged', 'Wheat Aged', cursive;
+  }
+
+  .font-title {
+    font-family: 'Ace of Spades', cursive;
   }
 
   .card-flip {
