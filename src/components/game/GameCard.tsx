@@ -81,15 +81,42 @@ export const GameCard = memo(function GameCard({
         </div>
         
         {/* Card Front */}
-        <div className="card-front absolute inset-0 rounded-xl overflow-hidden shadow-lg">
+        <div 
+          className={cn(
+            "card-front absolute inset-0 rounded-xl overflow-hidden",
+            card.isFlipped && "flipped-card-glow"
+          )}
+        >
           <img
             src={cardImages[card.type]}
             alt={card.type}
-            className="w-full h-full object-cover rounded-xl"
+            className={cn(
+              "w-full h-full object-cover rounded-xl transition-transform",
+              card.isFlipped && "animate-card-sway"
+            )}
+            style={{
+              animationDelay: `${Math.random() * 2}s`,
+            }}
             draggable={false}
             loading="eager"
             decoding="async"
           />
+          
+          {/* Shimmer overlay on flipped cards */}
+          {card.isFlipped && (
+            <div 
+              className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl"
+            >
+              <div 
+                className="absolute inset-0 w-[200%]"
+                style={{
+                  background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%)',
+                  animation: 'shimmer 4s ease-in-out infinite',
+                  animationDelay: `${Math.random() * 2}s`,
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>
