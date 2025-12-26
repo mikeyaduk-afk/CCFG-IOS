@@ -90,7 +90,7 @@ export function RulesScreen({
               <img src={drinkCard} alt="Drink" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
                 <span className="text-gold font-title text-lg">DRINK!</span>
-                <p className="text-foreground/80 text-sm">Pretend to drink!</p>
+                <p className="text-foreground/80 text-sm">Pretend to drink (or actually drink)</p>
               </div>
             </div>
 
