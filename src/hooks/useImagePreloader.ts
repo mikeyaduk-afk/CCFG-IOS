@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react';
 
-import cardBack from '@/assets/cards/back.png';
-import drawCard from '@/assets/cards/draw.png';
-import drinkCard from '@/assets/cards/drink.png';
-import stickemCard from '@/assets/cards/stickem.png';
-import lassoCard from '@/assets/cards/lasso.png';
-import rideCard from '@/assets/cards/ride.png';
-import pathwayCard from '@/assets/cards/pathway.png';
-import sheriffCard from '@/assets/cards/sheriff.png';
+// JPG versions for game board
+import cardBack from '@/assets/cards/back.jpg';
+import drawCard from '@/assets/cards/draw.jpg';
+import drinkCard from '@/assets/cards/drink.jpg';
+import stickemCard from '@/assets/cards/stickem.jpg';
+import lassoCard from '@/assets/cards/lasso.jpg';
+import rideCard from '@/assets/cards/ride.jpg';
+import pathwayCard from '@/assets/cards/pathway.jpg';
+import sheriffCard from '@/assets/cards/sheriff.jpg';
+
+// PNG versions for fullscreen action reveal
+import drawCardPng from '@/assets/cards/draw.png';
+import drinkCardPng from '@/assets/cards/drink.png';
+import stickemCardPng from '@/assets/cards/stickem.png';
+import lassoCardPng from '@/assets/cards/lasso.png';
+import rideCardPng from '@/assets/cards/ride.png';
+import sheriffCardPng from '@/assets/cards/sheriff.png';
 
 const ALL_CARD_IMAGES = [
   cardBack,
@@ -18,6 +27,13 @@ const ALL_CARD_IMAGES = [
   rideCard,
   pathwayCard,
   sheriffCard,
+  // PNG versions for fullscreen
+  drawCardPng,
+  drinkCardPng,
+  stickemCardPng,
+  lassoCardPng,
+  rideCardPng,
+  sheriffCardPng,
 ];
 
 export function useImagePreloader() {

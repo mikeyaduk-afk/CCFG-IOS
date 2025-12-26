@@ -1,12 +1,12 @@
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Play } from 'lucide-react';
-import drawCard from '@/assets/cards/draw.png';
-import drinkCard from '@/assets/cards/drink.png';
-import stickemCard from '@/assets/cards/stickem.png';
-import lassoCard from '@/assets/cards/lasso.png';
-import rideCard from '@/assets/cards/ride.png';
-import sheriffCard from '@/assets/cards/sheriff.png';
-import pathwayCard from '@/assets/cards/pathway.png';
+import drawCard from '@/assets/cards/draw.jpg';
+import drinkCard from '@/assets/cards/drink.jpg';
+import stickemCard from '@/assets/cards/stickem.jpg';
+import lassoCard from '@/assets/cards/lasso.jpg';
+import rideCard from '@/assets/cards/ride.jpg';
+import sheriffCard from '@/assets/cards/sheriff.jpg';
+import pathwayCard from '@/assets/cards/pathway.jpg';
 interface RulesScreenProps {
   onBack: () => void;
   onPlay: () => void;
@@ -52,7 +52,7 @@ export function RulesScreen({
           <div className="space-y-4">
             {/* Pathway Card */}
             <div className="flex items-center gap-4">
-              <img src={pathwayCard} alt="Pathway" className="w-16 h-24 rounded-lg object-cover shrink-0" />
+              <img src={pathwayCard} alt="Pathway" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
                 <span className="text-green-500 font-title text-lg">PATHWAY</span>
                 <p className="text-foreground/80 text-sm">Keep moving! Your turn continues.</p>
@@ -61,7 +61,7 @@ export function RulesScreen({
             
             {/* Sheriff Card */}
             <div className="flex items-center gap-4">
-              <img src={sheriffCard} alt="Sheriff" className="w-16 h-24 rounded-lg object-cover shrink-0" />
+              <img src={sheriffCard} alt="Sheriff" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
                 <span className="font-title text-lg text-destructive">SHERIFF</span>
                 <p className="text-foreground/80 text-sm">Your turn ends. The other player goes next.</p>
@@ -78,7 +78,7 @@ export function RulesScreen({
           <div className="space-y-4">
             {/* Draw */}
             <div className="flex items-center gap-4">
-              <img src={drawCard} alt="Draw" className="w-16 h-24 rounded-lg object-cover shrink-0" />
+              <img src={drawCard} alt="Draw" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
                 <span className="text-gold font-title text-lg">DRAW!</span>
                 <p className="text-foreground/80 text-sm">Make finger guns!</p>
@@ -87,7 +87,7 @@ export function RulesScreen({
 
             {/* Drink */}
             <div className="flex items-center gap-4">
-              <img src={drinkCard} alt="Drink" className="w-16 h-24 rounded-lg object-cover shrink-0" />
+              <img src={drinkCard} alt="Drink" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
                 <span className="text-gold font-title text-lg">DRINK!</span>
                 <p className="text-foreground/80 text-sm">Take a shot or pretend to drink!</p>
@@ -96,7 +96,7 @@ export function RulesScreen({
 
             {/* Stick 'Em Up */}
             <div className="flex items-center gap-4">
-              <img src={stickemCard} alt="Stick 'Em Up" className="w-16 h-24 rounded-lg object-cover shrink-0" />
+              <img src={stickemCard} alt="Stick 'Em Up" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
                 <span className="text-gold font-title text-lg">STICK 'EM UP!</span>
                 <p className="text-foreground/80 text-sm">Hands in the air!</p>
@@ -105,7 +105,7 @@ export function RulesScreen({
 
             {/* Lasso */}
             <div className="flex items-center gap-4">
-              <img src={lassoCard} alt="Lasso" className="w-16 h-24 rounded-lg object-cover shrink-0" />
+              <img src={lassoCard} alt="Lasso" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
                 <span className="text-gold font-title text-lg">LASSO!</span>
                 <p className="text-foreground/80 text-sm">Swing a rope!</p>
@@ -114,7 +114,7 @@ export function RulesScreen({
 
             {/* Ride */}
             <div className="flex items-center gap-4">
-              <img src={rideCard} alt="Ride" className="w-16 h-24 rounded-lg object-cover shrink-0" />
+              <img src={rideCard} alt="Ride" className="w-16 h-24 rounded-md object-cover border-2 border-border shrink-0" />
               <div>
                 <span className="text-gold font-title text-lg">RIDE!</span>
                 <p className="text-foreground/80 text-sm">Ride a horse!</p>
