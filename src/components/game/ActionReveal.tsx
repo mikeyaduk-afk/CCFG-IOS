@@ -114,27 +114,9 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
       </button>
 
       {/* Card Display (Center) */}
-      <div className="flex-[2] flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <div className="flex-[2] flex flex-col items-center justify-center p-4 relative overflow-hidden z-20">
         {/* Explosion Effects */}
         <ExplosionParticles color={colors.primary} />
-        
-        {/* Expanding rings */}
-        <div 
-          className="absolute w-72 h-72 rounded-full border-4 pointer-events-none"
-          style={{
-            borderColor: colors.primary,
-            animation: 'ring-expand 0.8s ease-out forwards',
-            animationDelay: '0.1s',
-          }}
-        />
-        <div 
-          className="absolute w-72 h-72 rounded-full border-4 pointer-events-none"
-          style={{
-            borderColor: colors.secondary,
-            animation: 'ring-expand 0.8s ease-out forwards',
-            animationDelay: '0.25s',
-          }}
-        />
         
         {/* Central burst glow */}
         <div 
@@ -156,7 +138,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         />
         
         <div 
-          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl overflow-hidden relative z-10 animate-card-float"
+          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl overflow-hidden relative z-30 animate-card-float"
           style={{
             animation: 'card-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), card-float 3s ease-in-out 0.5s infinite',
             boxShadow: `0 0 60px ${colors.glow}50, 0 0 100px ${colors.glow}30, 0 20px 60px rgba(0,0,0,0.6), inset 0 0 20px rgba(0,0,0,0.3)`,
