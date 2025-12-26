@@ -44,7 +44,7 @@ export interface GameState {
 
 export const DEFAULT_DECK_CONFIG: DeckConfig = {
   pathway: 40,
-  sheriff: 8,
+  sheriff: 7,
   draw: 3,
   drink: 3,
   stickem: 3,
@@ -54,7 +54,7 @@ export const DEFAULT_DECK_CONFIG: DeckConfig = {
 
 export const DRINKING_DECK_CONFIG: DeckConfig = {
   pathway: 40,
-  sheriff: 7,
+  sheriff: 6,
   draw: 3,
   drink: 8,
   stickem: 3,

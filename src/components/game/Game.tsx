@@ -16,7 +16,7 @@ export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
   const [deckConfig, setDeckConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
   const [gameMode, setGameMode] = useState<GameMode>('classic');
-  const { gameState, flipCard, claimAction, resetGame } = useGameState(deckConfig, gameMode);
+  const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
 
   const handleStartGame = (config: DeckConfigType, mode: GameMode) => {
     setDeckConfig(config);
@@ -79,6 +79,15 @@ export function Game() {
           <HelpCircle className="w-4 h-4 mr-1" />
           Rules
         </Button>
+        
+        {/* Sheriff Tracker for Law mode */}
+        {gameMode === 'law' && (
+          <div className="flex items-center gap-2 px-3 py-1 bg-card rounded-lg border border-border">
+            <span className="text-xs text-muted-foreground">Sheriffs Left:</span>
+            <span className="font-western text-gold text-lg">{remainingSheriffs}</span>
+          </div>
+        )}
+        
         <Button
           variant="ghost"
           size="sm"
