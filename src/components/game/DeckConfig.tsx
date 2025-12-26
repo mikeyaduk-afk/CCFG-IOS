@@ -55,10 +55,11 @@ const modeConfigs: Record<Exclude<GameMode, 'custom'>, DeckConfigType> = {
   law: LAW_DECK_CONFIG,
 };
 
-function CardCountDisplay({ config }: { config: DeckConfigType }) {
-  const cardTypes: (keyof DeckConfigType)[] = [
-    'pathway', 'sheriff', 'draw', 'drink', 'stickem', 'lasso', 'ride'
-  ];
+function CardCountDisplay({ config, isDrinking = false }: { config: DeckConfigType; isDrinking?: boolean }) {
+  // For drinking mode, show drink first after sheriff
+  const cardTypes: (keyof DeckConfigType)[] = isDrinking
+    ? ['pathway', 'sheriff', 'drink', 'draw', 'stickem', 'lasso', 'ride']
+    : ['pathway', 'sheriff', 'draw', 'drink', 'stickem', 'lasso', 'ride'];
 
   const nonZeroCards = cardTypes.filter(type => config[type] > 0);
 
@@ -142,7 +143,7 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
                 
                 {/* Show card counts when selected (except custom) */}
                 {selectedMode === mode.id && mode.id !== 'custom' && (
-                  <CardCountDisplay config={modeConfigs[mode.id]} />
+                  <CardCountDisplay config={modeConfigs[mode.id]} isDrinking={mode.id === 'drinking'} />
                 )}
               </div>
             </div>

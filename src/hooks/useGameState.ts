@@ -390,10 +390,13 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
     setDiscardedCardTypes([]);
   }, [deckConfig]);
 
+  const remainingSheriffs = deckConfig.sheriff - discardedCardTypes.filter(t => t === 'sheriff').length;
+
   return {
     gameState,
     flipCard,
     claimAction,
     resetGame,
+    remainingSheriffs,
   };
 }
