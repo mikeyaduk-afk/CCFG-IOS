@@ -9,7 +9,7 @@ import { ActionReveal } from './ActionReveal';
 import { WinScreen } from './WinScreen';
 import { Button } from '@/components/ui/button';
 import { HelpCircle, Settings } from 'lucide-react';
-import sandTexture from '@/assets/sand-texture.jpg';
+
 
 type GamePhase = 'title' | 'rules' | 'config' | 'playing' | 'rulesFromGame';
 
@@ -81,21 +81,14 @@ export function Game() {
   }
 
   return (
-    <div 
-      className="h-screen flex flex-col overflow-hidden relative"
-      style={{ 
-        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url(${sandTexture})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
-    >
+    <div className="h-screen bg-background flex flex-col overflow-hidden relative">
       {/* Top Bar */}
-      <div className="flex items-center justify-between p-2 shrink-0 bg-background/90 backdrop-blur-sm border-b border-border/50">
+      <div className="flex items-center justify-between p-2 shrink-0">
         <Button
           variant="ghost"
           size="sm"
           onClick={() => setPhase('rulesFromGame')}
-          className="text-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground"
         >
           <HelpCircle className="w-4 h-4 mr-1" />
           Rules
@@ -116,7 +109,7 @@ export function Game() {
             resetGame();
             setPhase('config');
           }}
-          className="text-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground"
         >
           <Settings className="w-4 h-4 mr-1" />
           Edit Cards
