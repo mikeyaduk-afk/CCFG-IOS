@@ -42,23 +42,13 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         <span className="font-western text-2xl text-player2 mb-2">
           {isSheriff ? 'TAP TO CONTINUE' : 'POSSE 2'}
         </span>
-        <span className="text-muted-foreground text-base">
-          {isSheriff ? 'Your turn begins' : 'Tap if you won!'}
+        <span className={cn("text-base", isSheriff ? (nextPlayer === 2 ? "text-player2" : "text-player1") : "text-muted-foreground")}>
+          {isSheriff ? `Posse ${nextPlayer}'s turn` : 'Tap if you won!'}
         </span>
       </button>
 
       {/* Card Display (Center) */}
-      <div className="flex-[2] flex flex-col items-center justify-center p-4 bg-secondary/50 relative">
-        {/* Turn indicator for Posse 2 (when they flipped the sheriff) - at top, upside down */}
-        {isSheriff && currentPlayer === 2 && (
-          <p 
-            className="absolute top-4 text-xl text-player2 font-semibold animate-[fade-in_0.3s_ease-out_0.2s_both]"
-            style={{ transform: 'rotate(180deg)' }}
-          >
-            Posse {nextPlayer}'s turn!
-          </p>
-        )}
-
+      <div className="flex-[2] flex flex-col items-center justify-center p-4 bg-secondary/50">
         <div 
           className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl overflow-hidden shadow-2xl border-4 border-gold"
           style={{
@@ -71,13 +61,6 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
             className="w-full h-full object-cover"
           />
         </div>
-        
-        {/* Turn indicator for Posse 1 (when they flipped the sheriff) - at bottom */}
-        {isSheriff && currentPlayer === 1 && (
-          <p className="absolute bottom-4 text-xl text-player1 font-semibold animate-[fade-in_0.3s_ease-out_0.2s_both]">
-            Posse {nextPlayer}'s turn!
-          </p>
-        )}
       </div>
 
       {/* Player 1 Tap Zone (Bottom) */}
@@ -92,8 +75,8 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         <span className="font-western text-2xl text-player1 mb-2">
           {isSheriff ? 'TAP TO CONTINUE' : 'POSSE 1'}
         </span>
-        <span className="text-muted-foreground text-base">
-          {isSheriff ? 'Your turn begins' : 'Tap if you won!'}
+        <span className={cn("text-base", isSheriff ? (nextPlayer === 1 ? "text-player1" : "text-player2") : "text-muted-foreground")}>
+          {isSheriff ? `Posse ${nextPlayer}'s turn` : 'Tap if you won!'}
         </span>
       </button>
     </div>
