@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { 
   Card, 
   CardType, 
@@ -125,15 +125,33 @@ function createInitialState(deckConfig: DeckConfig): GameState {
     gameOver: false,
     winner: null,
     lastFlippedCardId: null,
+    showingVictoryPath: false,
+    victoryPathCards: [],
   };
 }
 
 export function useGameState(deckConfig: DeckConfig) {
   const [gameState, setGameState] = useState<GameState>(() => createInitialState(deckConfig));
+  const [pendingVictory, setPendingVictory] = useState<{ winner: 1 | 2; pathCards: string[] } | null>(null);
+
+  // Handle victory path animation delay
+  useEffect(() => {
+    if (pendingVictory) {
+      const timer = setTimeout(() => {
+        setGameState(prev => ({
+          ...prev,
+          gameOver: true,
+          showingVictoryPath: false,
+        }));
+        setPendingVictory(null);
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [pendingVictory]);
 
   const flipCard = useCallback((cardId: string) => {
     setGameState(prev => {
-      if (prev.gameOver || prev.revealedActionCard) return prev;
+      if (prev.gameOver || prev.revealedActionCard || prev.showingVictoryPath) return prev;
       if (!prev.validMoves.includes(cardId)) return prev;
       
       const cardIndex = prev.cards.findIndex(c => c.id === cardId);
@@ -147,13 +165,22 @@ export function useGameState(deckConfig: DeckConfig) {
       // Check for win (reached the other end)
       const endRow = prev.currentPlayer === 1 ? 0 : 6;
       if (flippedCard.position.row === endRow) {
+        // Get all flipped cards for victory path
+        const victoryPathCards = newCards
+          .filter(c => c.isFlipped)
+          .map(c => c.id);
+        
+        // Trigger pending victory with delay
+        setPendingVictory({ winner: prev.currentPlayer, pathCards: victoryPathCards });
+        
         return {
           ...prev,
           cards: newCards,
-          gameOver: true,
           winner: prev.currentPlayer,
           lastFlippedCardId: cardId,
           validMoves: [],
+          showingVictoryPath: true,
+          victoryPathCards,
         };
       }
       

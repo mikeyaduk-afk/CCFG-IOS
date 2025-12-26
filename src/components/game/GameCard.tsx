@@ -23,10 +23,11 @@ const cardImages: Record<string, string> = {
 interface GameCardProps {
   card: Card;
   isValidMove: boolean;
+  isVictoryPath: boolean;
   onClick: () => void;
 }
 
-export function GameCard({ card, isValidMove, onClick }: GameCardProps) {
+export function GameCard({ card, isValidMove, isVictoryPath, onClick }: GameCardProps) {
   return (
     <div
       className={cn(
@@ -34,7 +35,8 @@ export function GameCard({ card, isValidMove, onClick }: GameCardProps) {
         // Mobile-first sizing - bigger cards for touch
         'w-16 h-24 min-[400px]:w-20 min-[400px]:h-28 sm:w-24 sm:h-32 md:w-28 md:h-36',
         isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
-        !isValidMove && !card.isFlipped && 'opacity-70'
+        !isValidMove && !card.isFlipped && 'opacity-70',
+        isVictoryPath && 'victory-path-glow'
       )}
       onClick={onClick}
       style={{ perspective: '1000px' }}

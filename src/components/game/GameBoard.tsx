@@ -6,10 +6,11 @@ interface GameBoardProps {
   cards: Card[];
   validMoves: string[];
   currentPlayer: 1 | 2;
+  victoryPathCards: string[];
   onCardClick: (cardId: string) => void;
 }
 
-export function GameBoard({ cards, validMoves, currentPlayer, onCardClick }: GameBoardProps) {
+export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, onCardClick }: GameBoardProps) {
   const cardsByRow: Card[][] = [];
   let cardIndex = 0;
   
@@ -51,6 +52,7 @@ export function GameBoard({ cards, validMoves, currentPlayer, onCardClick }: Gam
                 key={card.id}
                 card={card}
                 isValidMove={validMoves.includes(card.id)}
+                isVictoryPath={victoryPathCards.includes(card.id)}
                 onClick={() => onCardClick(card.id)}
               />
             ))}
