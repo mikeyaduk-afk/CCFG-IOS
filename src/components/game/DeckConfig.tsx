@@ -34,6 +34,8 @@ const cardLabels: Record<keyof DeckConfigType, string> = {
 
 interface DeckConfigProps {
   onStartGame: (config: DeckConfigType, mode: GameMode) => void;
+  onBack?: () => void;
+  hasActiveGame?: boolean;
 }
 
 interface GameModeOption {
@@ -85,7 +87,7 @@ function CardCountDisplay({ config, isDrinking = false }: { config: DeckConfigTy
   );
 }
 
-export function DeckConfig({ onStartGame }: DeckConfigProps) {
+export function DeckConfig({ onStartGame, onBack, hasActiveGame }: DeckConfigProps) {
   const [selectedMode, setSelectedMode] = useState<GameMode>('classic');
   const [customConfig, setCustomConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
 
@@ -215,13 +217,26 @@ export function DeckConfig({ onStartGame }: DeckConfigProps) {
         </p>
       </div>
 
-      <Button
-        onClick={() => onStartGame(getConfigForMode(), selectedMode)}
-        size="lg"
-        className="font-western text-xl py-6 px-12 bg-primary hover:bg-primary/90 text-primary-foreground"
-      >
-        Start Game
-      </Button>
+      <div className="flex flex-col gap-3 w-full max-w-md">
+        <Button
+          onClick={() => onStartGame(getConfigForMode(), selectedMode)}
+          size="lg"
+          className="font-western text-xl py-6 bg-primary hover:bg-primary/90 text-primary-foreground"
+        >
+          Start New Game
+        </Button>
+        
+        {hasActiveGame && onBack && (
+          <Button
+            onClick={onBack}
+            variant="outline"
+            size="lg"
+            className="font-western text-xl py-6 border-gold/50 text-gold hover:bg-gold/10"
+          >
+            Back to Current Game
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

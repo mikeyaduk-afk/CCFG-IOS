@@ -61,11 +61,11 @@ export const GameCard = memo(function GameCard({
         )}
       >
         {/* Card Back */}
-        <div className="card-back absolute inset-0 rounded-lg overflow-hidden shadow-lg">
+        <div className="card-back absolute inset-0 overflow-hidden">
           <img
             src={cardBack}
             alt="Card back"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain rounded-lg"
             draggable={false}
             loading="eager"
             decoding="async"
@@ -73,11 +73,11 @@ export const GameCard = memo(function GameCard({
         </div>
         
         {/* Card Front */}
-        <div className="card-front absolute inset-0 rounded-lg overflow-hidden shadow-lg">
+        <div className="card-front absolute inset-0 overflow-hidden">
           <img
             src={cardImages[card.type]}
             alt={card.type}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain rounded-lg"
             draggable={false}
             loading="eager"
             decoding="async"
