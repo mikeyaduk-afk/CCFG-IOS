@@ -81,6 +81,7 @@ export function Game() {
           cards={gameState.cards}
           validMoves={gameState.validMoves}
           currentPlayer={gameState.currentPlayer}
+          victoryPathCards={gameState.victoryPathCards}
           onCardClick={flipCard}
         />
       </div>
