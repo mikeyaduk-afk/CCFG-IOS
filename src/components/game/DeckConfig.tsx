@@ -40,6 +40,8 @@ interface DeckConfigProps {
   onResumeGame?: () => void;
   hasActiveGame?: boolean;
   initialAudioSettings?: AudioSettings;
+  initialMode?: GameMode;
+  initialConfig?: DeckConfigType;
 }
 
 interface GameModeOption {
@@ -183,18 +185,24 @@ export const DeckConfig = memo(function DeckConfig({
   onStartGame, 
   onResumeGame, 
   hasActiveGame = false,
-  initialAudioSettings = DEFAULT_AUDIO_SETTINGS 
+  initialAudioSettings = DEFAULT_AUDIO_SETTINGS,
+  initialMode = 'classic',
+  initialConfig
 }: DeckConfigProps) {
-  const [selectedMode, setSelectedMode] = useState<GameMode>('classic');
-  const [customConfig, setCustomConfig] = useState<DeckConfigType>({
-    pathway: 16,
-    sheriff: 0,
-    draw: 0,
-    drink: 0,
-    stickem: 0,
-    lasso: 0,
-    ride: 0,
-  });
+  const [selectedMode, setSelectedMode] = useState<GameMode>(initialMode);
+  const [customConfig, setCustomConfig] = useState<DeckConfigType>(
+    initialConfig && initialMode === 'custom' 
+      ? initialConfig 
+      : {
+          pathway: 16,
+          sheriff: 0,
+          draw: 0,
+          drink: 0,
+          stickem: 0,
+          lasso: 0,
+          ride: 0,
+        }
+  );
   const [audioSettings, setAudioSettings] = useState<AudioSettings>(initialAudioSettings);
   const { playSound } = useSoundEffects(audioSettings);
 

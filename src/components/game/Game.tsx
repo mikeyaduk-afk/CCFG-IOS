@@ -160,6 +160,8 @@ export function Game() {
         onResumeGame={handleResumeGame}
         hasActiveGame={showResumeButton}
         initialAudioSettings={audioSettings}
+        initialMode={gameMode}
+        initialConfig={deckConfig}
       />
     );
   }
