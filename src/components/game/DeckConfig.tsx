@@ -5,7 +5,7 @@ import { Slider } from '@/components/ui/slider';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
-import { Volume2 } from 'lucide-react';
+import { Volume2, ArrowLeft } from 'lucide-react';
 
 import drawCard from '@/assets/cards/small/draw.png';
 import drinkCard from '@/assets/cards/small/drink.png';
@@ -38,6 +38,7 @@ const cardLabels: Record<keyof DeckConfigType, string> = {
 interface DeckConfigProps {
   onStartGame: (config: DeckConfigType, mode: GameMode, audioSettings: AudioSettings) => void;
   onResumeGame?: () => void;
+  onBack?: () => void;
   hasActiveGame?: boolean;
   initialAudioSettings?: AudioSettings;
   initialMode?: GameMode;
@@ -183,7 +184,8 @@ const AudioPreviewCards = memo(function AudioPreviewCards({
 
 export const DeckConfig = memo(function DeckConfig({ 
   onStartGame, 
-  onResumeGame, 
+  onResumeGame,
+  onBack,
   hasActiveGame = false,
   initialAudioSettings = DEFAULT_AUDIO_SETTINGS,
   initialMode = 'classic',
@@ -280,10 +282,26 @@ export const DeckConfig = memo(function DeckConfig({
     'pathway', 'sheriff', 'draw', 'drink', 'stickem', 'lasso', 'ride'
   ];
 
+  const handleBack = () => {
+    playSound('menu');
+    onBack?.();
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center p-4 overflow-auto relative animate-[fade-in_0.4s_ease-out]">
       {/* Sunset overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
+      
+      {/* Back button */}
+      {onBack && (
+        <button
+          onClick={handleBack}
+          className="absolute top-4 left-4 z-20 flex items-center gap-1 text-sand/70 hover:text-gold transition-colors font-western"
+        >
+          <ArrowLeft className="w-5 h-5" />
+          <span className="text-sm">Back</span>
+        </button>
+      )}
       
       {/* Dust particles - memoized */}
       <DustParticles />

@@ -265,6 +265,7 @@ export function Game() {
       <DeckConfig 
         onStartGame={handleStartGame} 
         onResumeGame={handleResumeGame}
+        onBack={phase === 'config' ? () => setPhase('title') : undefined}
         hasActiveGame={showResumeButton}
         initialAudioSettings={audioSettings}
         initialMode={gameMode}
