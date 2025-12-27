@@ -179,13 +179,15 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
               alt={currentCard.name}
               className="w-56 h-80 sm:w-64 sm:h-96 rounded-xl object-cover shadow-2xl shadow-black/50 border-4 border-gold/30"
             />
-            {/* Audio indicator overlay */}
-            <div className="absolute bottom-4 left-0 right-0 flex justify-center">
-              <div className="bg-black/70 px-4 py-2 rounded-full flex items-center gap-2 group-hover:bg-black/90 transition-colors">
-                <Volume2 className="w-5 h-5 text-gold animate-pulse" />
-                <span className="text-sm text-sand/80">Tap to hear</span>
+            {/* Audio indicator overlay - only show for trail card when voice audio is enabled, or always for other cards */}
+            {(currentCard.id !== 'pathway' || useVoiceAudio) && (
+              <div className="absolute bottom-4 left-0 right-0 flex justify-center">
+                <div className="bg-black/70 px-4 py-2 rounded-full flex items-center gap-2 group-hover:bg-black/90 transition-colors">
+                  <Volume2 className="w-5 h-5 text-gold animate-pulse" />
+                  <span className="text-sm text-sand/80">Tap to hear</span>
+                </div>
               </div>
-            </div>
+            )}
           </button>
         </div>
 
