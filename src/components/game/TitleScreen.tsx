@@ -101,7 +101,7 @@ export const TitleScreen = memo(function TitleScreen({ onPlay, onRules, onMultip
             FLIP GAME
           </h2>
           
-          <p className="font-western text-xs text-dust/60 tracking-[0.2em] mt-3">EST. MMXXIV</p>
+          <p className="font-western text-xs text-dust/60 tracking-[0.2em] mt-3">EST. MMXXV</p>
         </div>
       </div>
 
