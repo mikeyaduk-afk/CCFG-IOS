@@ -6,6 +6,8 @@ interface WinScreenProps {
   winner: 1 | 2;
   onPlayAgain: () => void;
   onNewGame: () => void;
+  isMultiplayer?: boolean;
+  isHost?: boolean;
 }
 
 // Memoized celebration particles
@@ -43,7 +45,8 @@ const CelebrationParticles = memo(function CelebrationParticles({ winner }: { wi
   );
 });
 
-export const WinScreen = memo(function WinScreen({ winner, onPlayAgain, onNewGame }: WinScreenProps) {
+export const WinScreen = memo(function WinScreen({ winner, onPlayAgain, onNewGame, isMultiplayer = false, isHost = false }: WinScreenProps) {
+  const canPlayAgain = !isMultiplayer || isHost;
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[hsl(25,50%,5%,0.98)] via-background/98 to-[hsl(15,60%,8%,0.98)] backdrop-blur-md p-4 overflow-hidden animate-[fade-in_0.5s_ease-out]">
@@ -125,20 +128,26 @@ export const WinScreen = memo(function WinScreen({ winner, onPlayAgain, onNewGam
           className="flex flex-col gap-4 justify-center opacity-0"
           style={{ animation: 'fade-in 0.5s ease-out 1.2s forwards' }}
         >
-          <Button
-            onClick={onPlayAgain}
-            className="font-western text-xl px-12 py-7 bg-gradient-to-b from-primary to-rust text-primary-foreground shadow-[0_4px_0_hsl(8,75%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/30 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(8,75%,30%),0_4px_10px_rgba(0,0,0,0.5)]"
-            style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
-          >
-            🔄 Play Again
-          </Button>
+          {canPlayAgain ? (
+            <Button
+              onClick={onPlayAgain}
+              className="font-western text-xl px-12 py-7 bg-gradient-to-b from-primary to-rust text-primary-foreground shadow-[0_4px_0_hsl(8,75%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/30 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(8,75%,30%),0_4px_10px_rgba(0,0,0,0.5)]"
+              style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
+            >
+              🔄 Play Again
+            </Button>
+          ) : (
+            <div className="font-western text-lg text-sand/70 text-center py-4">
+              Waiting for host to start rematch...
+            </div>
+          )}
           <Button
             variant="outline"
             onClick={onNewGame}
             className="font-western text-xl px-12 py-7 border-2 border-gold/50 text-gold bg-card/50 hover:bg-gold/20 shadow-[0_4px_0_hsl(30,40%,12%),0_8px_20px_rgba(0,0,0,0.4)] transition-all hover:translate-y-1"
             style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
           >
-            🏠 Main Menu
+            🏠 {isMultiplayer ? 'Leave Game' : 'Main Menu'}
           </Button>
         </div>
       </div>
