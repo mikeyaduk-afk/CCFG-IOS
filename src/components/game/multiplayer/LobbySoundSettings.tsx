@@ -1,6 +1,9 @@
-import { memo } from 'react';
+import { memo, useRef } from 'react';
 import { SoundMode, AudioSettings } from '@/types/game';
 import { cn } from '@/lib/utils';
+
+import selectmodeSfx from '@/assets/sfx/selectmode.wav';
+import audioDescSelectSfx from '@/assets/sfx/audiodesc-select.mp3';
 
 interface LobbySoundSettingsProps {
   audioSettings: AudioSettings;
@@ -11,7 +14,34 @@ export const LobbySoundSettings = memo(function LobbySoundSettings({
   audioSettings,
   onAudioSettingsChange,
 }: LobbySoundSettingsProps) {
+  const selectAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioDescAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const playSelectSound = () => {
+    if (!selectAudioRef.current) {
+      selectAudioRef.current = new Audio(selectmodeSfx);
+    }
+    selectAudioRef.current.currentTime = 0;
+    selectAudioRef.current.play().catch(() => {});
+  };
+
+  const playAudioDescSound = () => {
+    if (!audioDescAudioRef.current) {
+      audioDescAudioRef.current = new Audio(audioDescSelectSfx);
+    }
+    audioDescAudioRef.current.currentTime = 0;
+    audioDescAudioRef.current.play().catch(() => {});
+  };
+
   const handleSoundModeChange = (mode: SoundMode) => {
+    // Play appropriate sound based on selection
+    if (mode === 'game') {
+      playSelectSound();
+    } else if (mode === 'audioDescription') {
+      playAudioDescSound();
+    }
+    // No sound for mute
+    
     onAudioSettingsChange({ ...audioSettings, soundMode: mode });
   };
 
