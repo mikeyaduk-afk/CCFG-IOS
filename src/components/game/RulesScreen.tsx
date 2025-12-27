@@ -7,6 +7,7 @@ import lassoCard from '@/assets/cards/small/lasso.png';
 import rideCard from '@/assets/cards/small/ride.png';
 import sheriffCard from '@/assets/cards/small/sheriff.png';
 import pathwayCard from '@/assets/cards/small/pathway.png';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 interface RulesScreenProps {
   onBack: () => void;
   onPlay: () => void;
@@ -15,6 +16,18 @@ export function RulesScreen({
   onBack,
   onPlay
 }: RulesScreenProps) {
+  const { playSound } = useSoundEffects();
+
+  const handleBack = () => {
+    playSound('menu');
+    onBack();
+  };
+
+  const handlePlay = () => {
+    playSound('menu');
+    onPlay();
+  };
+
   return <div className="min-h-screen bg-gradient-to-b from-[hsl(25,40%,12%)] via-background to-[hsl(20,45%,14%)] flex flex-col p-6 relative animate-[fade-in_0.4s_ease-out]">
       {/* Background vignette - only affects background, not content */}
       <div className="absolute inset-0 pointer-events-none" style={{
@@ -28,7 +41,7 @@ export function RulesScreen({
       <div className="relative z-10 flex flex-col flex-1">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <Button variant="ghost" size="icon" onClick={onBack} className="text-sand/70 hover:text-gold">
+          <Button variant="ghost" size="icon" onClick={handleBack} className="text-sand/70 hover:text-gold">
             <ArrowLeft className="w-6 h-6" />
           </Button>
           <h1 
@@ -164,7 +177,7 @@ export function RulesScreen({
 
         {/* Play Button */}
         <div className="mt-6">
-          <Button onClick={onPlay} size="lg" className="w-full font-western text-xl py-6 bg-primary hover:bg-primary/90 text-primary-foreground">
+          <Button onClick={handlePlay} size="lg" className="w-full font-western text-xl py-6 bg-primary hover:bg-primary/90 text-primary-foreground">
             <Play className="w-6 h-6 mr-3" />
             LET'S PLAY!
           </Button>

@@ -3,6 +3,7 @@ import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 import drawCard from '@/assets/cards/small/draw.png';
 import drinkCard from '@/assets/cards/small/drink.png';
@@ -119,6 +120,22 @@ const DustParticles = memo(function DustParticles() {
 export const DeckConfig = memo(function DeckConfig({ onStartGame, onResumeGame, hasActiveGame = false }: DeckConfigProps) {
   const [selectedMode, setSelectedMode] = useState<GameMode>('classic');
   const [customConfig, setCustomConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
+  const { playSound } = useSoundEffects();
+
+  const handleSelectMode = (mode: GameMode) => {
+    playSound('selectmode');
+    setSelectedMode(mode);
+  };
+
+  const handleStartGame = () => {
+    playSound('startgame');
+    onStartGame(getConfigForMode(), selectedMode);
+  };
+
+  const handleResumeGame = () => {
+    playSound('menu');
+    onResumeGame?.();
+  };
 
   const getConfigForMode = (): DeckConfigType => {
     if (selectedMode === 'custom') {
@@ -162,7 +179,7 @@ export const DeckConfig = memo(function DeckConfig({ onStartGame, onResumeGame, 
         {gameModes.map(mode => (
           <button
             key={mode.id}
-            onClick={() => setSelectedMode(mode.id)}
+            onClick={() => handleSelectMode(mode.id)}
             className={cn(
               "w-full p-4 rounded-xl border-2 text-left transition-all duration-200 hover:scale-[1.02]",
               selectedMode === mode.id
@@ -258,7 +275,7 @@ export const DeckConfig = memo(function DeckConfig({ onStartGame, onResumeGame, 
       <div className="flex flex-col sm:flex-row gap-4 relative z-10">
         {hasActiveGame && onResumeGame && (
           <Button
-            onClick={onResumeGame}
+            onClick={handleResumeGame}
             size="lg"
             variant="outline"
             className="font-western text-xl py-8 px-12 border-2 border-gold text-gold hover:bg-gold/20 shadow-lg shadow-gold/10 transition-all hover:scale-105"
@@ -267,7 +284,7 @@ export const DeckConfig = memo(function DeckConfig({ onStartGame, onResumeGame, 
           </Button>
         )}
         <Button
-          onClick={() => onStartGame(getConfigForMode(), selectedMode)}
+          onClick={handleStartGame}
           size="lg"
           className="font-western text-2xl py-8 px-16 bg-gradient-to-r from-primary to-rust hover:from-primary/90 hover:to-rust/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/30 transition-all hover:scale-105"
         >

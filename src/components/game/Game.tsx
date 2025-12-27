@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode } from '@/types/game';
 import { useGameState } from '@/hooks/useGameState';
 import { useImagePreloader } from '@/hooks/useImagePreloader';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { TitleScreen } from './TitleScreen';
 import { RulesScreen } from './RulesScreen';
 import { DeckConfig } from './DeckConfig';
@@ -21,6 +22,24 @@ export function Game() {
   const [isDealing, setIsDealing] = useState(false);
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
   const { imagesLoaded, loadProgress } = useImagePreloader();
+  const { playSound, playCardSound } = useSoundEffects();
+
+  // Wrapper for flipCard that plays sounds
+  const handleFlipCard = (cardId: string) => {
+    const card = gameState.cards.find(c => c.id === cardId);
+    if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
+      // Play sound based on card type when it's flipped
+      setTimeout(() => {
+        playCardSound(card.type);
+      }, 300); // Delay to sync with flip animation
+    }
+    flipCard(cardId);
+  };
+
+  const handleRulesClick = () => {
+    playSound('rules');
+    setPhase('rulesFromGame');
+  };
 
   // Handle dealing animation completion - must be before any conditional returns
   useEffect(() => {
@@ -124,7 +143,7 @@ export function Game() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setPhase('rulesFromGame')}
+          onClick={handleRulesClick}
           className="text-sand/70 hover:text-gold font-western"
         >
           <HelpCircle className="w-4 h-4 mr-1" />
@@ -162,7 +181,7 @@ export function Game() {
           lossPathCards={gameState.lossPathCards}
           showingPath={gameState.showingVictoryPath || gameState.showingLossPath}
           isDealing={isDealing}
-          onCardClick={flipCard}
+          onCardClick={handleFlipCard}
         />
       </div>
 
