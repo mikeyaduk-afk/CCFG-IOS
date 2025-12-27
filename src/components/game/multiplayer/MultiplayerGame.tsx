@@ -1,15 +1,16 @@
 import { memo, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Home, Users, Star, ArrowRight, Settings, BookOpen } from 'lucide-react';
+import { Home, Users, Star, ArrowRight, Settings, BookOpen, Volume2 } from 'lucide-react';
 import { GameBoard } from '../GameBoard';
 import { ActionReveal } from '../ActionReveal';
 import { RulesScreen } from '../RulesScreen';
 import { GamePlayer } from '@/types/multiplayer';
-import { Card, GameState, DeckConfig, GameMode } from '@/types/game';
+import { Card, GameState, DeckConfig, GameMode, AudioSettings } from '@/types/game';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { HostControlsModal } from './HostControlsModal';
 import { DeckConfigModal } from './DeckConfigModal';
 import { MultiplayerWinScreen } from './MultiplayerWinScreen';
+import { LobbySoundSettings } from './LobbySoundSettings';
 
 interface MultiplayerGameProps {
   gameState: GameState;
@@ -22,6 +23,8 @@ interface MultiplayerGameProps {
   isDeputy: boolean;
   myTeam: 1 | 2 | null;
   isHost: boolean;
+  audioSettings: AudioSettings;
+  onAudioSettingsChange: (settings: AudioSettings) => void;
   onFlipCard: (cardId: string) => void;
   onDeclareWinner: (winningTeam: 1 | 2) => void;
   onBoardReset: () => void;
@@ -48,6 +51,8 @@ export const MultiplayerGame = memo(function MultiplayerGame({
   isDeputy,
   myTeam,
   isHost,
+  audioSettings,
+  onAudioSettingsChange,
   onFlipCard,
   onDeclareWinner,
   onBoardReset,
@@ -66,7 +71,8 @@ export const MultiplayerGame = memo(function MultiplayerGame({
   const [showRules, setShowRules] = useState(false);
   const [showHostControls, setShowHostControls] = useState(false);
   const [showDeckConfig, setShowDeckConfig] = useState(false);
-  const { playSound, playCardSound, playWinSound } = useSoundEffects();
+  const [showSoundSettings, setShowSoundSettings] = useState(false);
+  const { playSound, playCardSound, playWinSound } = useSoundEffects(audioSettings);
   
   // Find current active player's name
   const activePlayer = players.find(p => p.player_id === currentTurnPlayerId);
@@ -207,6 +213,17 @@ export const MultiplayerGame = memo(function MultiplayerGame({
           >
             <BookOpen className="w-4 h-4" />
           </Button>
+          
+          {/* Sound settings button - all players */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowSoundSettings(!showSoundSettings)}
+            className="text-sand/70 hover:text-gold"
+            title="Sound Settings"
+          >
+            <Volume2 className="w-4 h-4" />
+          </Button>
         </div>
         
         {/* Current turn indicator */}
@@ -265,6 +282,16 @@ export const MultiplayerGame = memo(function MultiplayerGame({
           )}
         </div>
       </div>
+
+      {/* Sound Settings Dropdown */}
+      {showSoundSettings && (
+        <div className="absolute top-14 left-2 z-30 w-64">
+          <LobbySoundSettings
+            audioSettings={audioSettings}
+            onAudioSettingsChange={onAudioSettingsChange}
+          />
+        </div>
+      )}
 
       {/* Team indicators on sides */}
       <div className="absolute left-2 top-1/2 -translate-y-1/2 z-10">

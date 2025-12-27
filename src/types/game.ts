@@ -26,8 +26,10 @@ export interface DeckConfig {
   ride: number;
 }
 
+export type SoundMode = 'game' | 'audioDescription' | 'mute';
+
 export interface AudioSettings {
-  audioDescription: boolean;
+  soundMode: SoundMode;
   pathwayAudio: boolean;
 }
 
@@ -106,6 +108,6 @@ export const BOARD_LAYOUT = [1, 2, 3, 4, 3, 2, 1];
 export const TOTAL_CARDS = BOARD_LAYOUT.reduce((a, b) => a + b, 0); // 16 cards
 
 export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
-  audioDescription: false,
+  soundMode: 'game',
   pathwayAudio: true,
 };
