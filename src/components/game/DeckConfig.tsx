@@ -53,7 +53,7 @@ const gameModes: GameModeOption[] = [
   { id: 'drinking', name: 'Drinking', description: 'Double the drinking action!' },
   { id: 'law', name: 'I Am The Law', description: 'Double Sheriffs but everytime you flip one they get discarded' },
   { id: 'luck', name: 'Luck of the Draw', description: 'No actions except Draw!' },
-  { id: 'custom', name: 'Custom', description: 'Build your own deck' },
+  { id: 'custom', name: 'Custom', description: 'Build your own deck (must be at least 16 cards)' },
 ];
 
 const modeConfigs: Record<Exclude<GameMode, 'custom'>, DeckConfigType> = {
@@ -213,6 +213,7 @@ export const DeckConfig = memo(function DeckConfig({
   };
 
   const totalCards = Object.values(getConfigForMode()).reduce((a, b) => a + b, 0);
+  const isValidDeck = totalCards >= 16;
 
   const updateConfig = (key: keyof DeckConfigType, value: number) => {
     setCustomConfig(prev => ({ ...prev, [key]: value }));
@@ -407,7 +408,10 @@ export const DeckConfig = memo(function DeckConfig({
 
       <div className="text-center mb-6">
         <p className="text-muted-foreground">
-          Total cards in deck: <span className="font-western text-gold text-xl">{totalCards}</span>
+          Total cards in deck: <span className={cn("font-western text-xl", isValidDeck ? "text-gold" : "text-red-400")}>{totalCards}</span>
+          {!isValidDeck && selectedMode === 'custom' && (
+            <span className="block text-red-400 text-sm mt-1">Need at least 16 cards to play</span>
+          )}
         </p>
       </div>
 
@@ -425,7 +429,8 @@ export const DeckConfig = memo(function DeckConfig({
         <Button
           onClick={handleStartGame}
           size="lg"
-          className="font-western text-2xl py-8 px-16 bg-gradient-to-r from-primary to-rust hover:from-primary/90 hover:to-rust/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/30 transition-all hover:scale-105"
+          disabled={!isValidDeck}
+          className="font-western text-2xl py-8 px-16 bg-gradient-to-r from-primary to-rust hover:from-primary/90 hover:to-rust/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/30 transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
           🎮 {hasActiveGame ? 'New Game' : 'Start Game'}
         </Button>
