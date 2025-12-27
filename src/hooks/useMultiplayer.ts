@@ -339,40 +339,42 @@ export function useMultiplayer() {
     }
   }, [room?.id, playerId, isHost]);
 
-  // Update game mode and config (host only)
+  // Update game mode and config (host only) - uses RPC for server-side validation
   const updateGameConfig = useCallback(async (mode: GameMode, config: DeckConfig) => {
     if (!room?.id || !isHost) return;
 
     try {
-      console.log('[Multiplayer] Updating game config');
-      await supabase
-        .from('game_rooms')
-        .update({
-          game_mode: mode,
-          deck_config: toJsonDeckConfig(config),
-        })
-        .eq('id', room.id);
+      console.log('[Multiplayer] Updating game config via RPC');
+      const { error } = await supabase.rpc('update_game_room_host', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_game_mode: mode,
+        p_deck_config: toJsonDeckConfig(config),
+      });
+      if (error) throw error;
     } catch (err) {
       console.error('[Multiplayer] Error updating config:', err);
     }
-  }, [room?.id, isHost]);
+  }, [room?.id, isHost, playerId]);
 
-  // Move to team selection (host only)
+  // Move to team selection (host only) - uses RPC for server-side validation
   const startTeamSelection = useCallback(async () => {
     if (!room?.id || !isHost) return;
 
     try {
-      console.log('[Multiplayer] Starting team selection');
-      await supabase
-        .from('game_rooms')
-        .update({ status: 'team_select' })
-        .eq('id', room.id);
+      console.log('[Multiplayer] Starting team selection via RPC');
+      const { error } = await supabase.rpc('update_game_room_host', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_status: 'team_select',
+      });
+      if (error) throw error;
     } catch (err) {
       console.error('[Multiplayer] Error starting team selection:', err);
     }
-  }, [room?.id, isHost]);
+  }, [room?.id, isHost, playerId]);
 
-  // Select team
+  // Select team - uses RPC for server-side validation
   const selectTeam = useCallback(async (team: 1 | 2 | 'random') => {
     if (!room?.id || !currentPlayer) return;
 
@@ -381,22 +383,24 @@ export function useMultiplayer() {
       : team;
 
     try {
-      console.log('[Multiplayer] Selecting team:', actualTeam);
-      await supabase
-        .from('game_players')
-        .update({ team: actualTeam })
-        .eq('id', currentPlayer.id);
+      console.log('[Multiplayer] Selecting team via RPC:', actualTeam);
+      const { error } = await supabase.rpc('update_player_self', {
+        p_player_record_id: currentPlayer.id,
+        p_player_id: playerId,
+        p_team: actualTeam,
+      });
+      if (error) throw error;
     } catch (err) {
       console.error('[Multiplayer] Error selecting team:', err);
     }
-  }, [room?.id, currentPlayer]);
+  }, [room?.id, currentPlayer, playerId]);
 
-  // Start the game (host only)
+  // Start the game (host only) - uses RPC for server-side validation
   const startGame = useCallback(async () => {
     if (!room?.id || !isHost) return;
 
     try {
-      console.log('[Multiplayer] Starting game');
+      console.log('[Multiplayer] Starting game via RPC');
       
       // Get all players who have selected a team
       const teamPlayers = players.filter(p => p.team !== null);
@@ -405,10 +409,13 @@ export function useMultiplayer() {
       if (teamPlayers.length % 2 !== 0) {
         // Pick the last joined player as deputy
         const deputyPlayer = teamPlayers[teamPlayers.length - 1];
-        await supabase
-          .from('game_players')
-          .update({ is_deputy: true, team: null })
-          .eq('id', deputyPlayer.id);
+        const { error: deputyError } = await supabase.rpc('update_player_host', {
+          p_player_record_id: deputyPlayer.id,
+          p_host_player_id: playerId,
+          p_is_deputy: true,
+          p_team: null,
+        });
+        if (deputyError) throw deputyError;
         console.log('[Multiplayer] Assigned deputy:', deputyPlayer.player_name);
       }
 
@@ -419,77 +426,77 @@ export function useMultiplayer() {
       const team1Players = players.filter(p => p.team === 1);
       const firstPlayer = team1Players[0];
 
-      await supabase
-        .from('game_rooms')
-        .update({
-          status: 'playing',
-          game_state: toJsonGameState(initialState),
-          current_player_id: firstPlayer?.player_id || null,
-          started_at: new Date().toISOString(),
-        })
-        .eq('id', room.id);
+      const { error } = await supabase.rpc('update_game_room_host', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_status: 'playing',
+        p_game_state: toJsonGameState(initialState),
+        p_current_player_id: firstPlayer?.player_id || null,
+        p_started_at: new Date().toISOString(),
+      });
+      if (error) throw error;
         
       console.log('[Multiplayer] Game started successfully');
     } catch (err) {
       console.error('[Multiplayer] Error starting game:', err);
     }
-  }, [room?.id, room?.deck_config, isHost, players]);
+  }, [room?.id, room?.deck_config, isHost, players, playerId]);
 
-  // Flip a card (current turn player only)
+  // Flip a card (current turn player only) - uses RPC for server-side validation
   const flipCard = useCallback(async (cardId: string) => {
     if (!room?.id || !gameState || !isMyTurn || pendingUpdateRef.current) return;
 
     try {
       pendingUpdateRef.current = true;
-      console.log('[Multiplayer] Flipping card:', cardId);
+      console.log('[Multiplayer] Flipping card via RPC:', cardId);
       
       const newState = processCardFlip(gameState, cardId);
       
       if (newState !== gameState) {
-        await supabase
-          .from('game_rooms')
-          .update({
-            game_state: toJsonGameState(newState),
-          })
-          .eq('id', room.id);
+        const { error } = await supabase.rpc('update_game_state', {
+          p_room_id: room.id,
+          p_player_id: playerId,
+          p_game_state: toJsonGameState(newState),
+        });
+        if (error) throw error;
       }
     } catch (err) {
       console.error('[Multiplayer] Error flipping card:', err);
     } finally {
       pendingUpdateRef.current = false;
     }
-  }, [room?.id, gameState, isMyTurn]);
+  }, [room?.id, gameState, isMyTurn, playerId]);
 
-  // Deputy declares winner for action card (deputy only)
+  // Deputy declares winner for action card (deputy only) - uses RPC for server-side validation
   const declareActionWinner = useCallback(async (winningTeam: 1 | 2) => {
     if (!room?.id || !gameState || !isDeputy || pendingUpdateRef.current) return;
 
     try {
       pendingUpdateRef.current = true;
-      console.log('[Multiplayer] Deputy declaring winner:', winningTeam);
+      console.log('[Multiplayer] Deputy declaring winner via RPC:', winningTeam);
       
       const newState = processActionClaim(gameState, winningTeam, room.deck_config);
       
-      await supabase
-        .from('game_rooms')
-        .update({
-          game_state: toJsonGameState(newState),
-        })
-        .eq('id', room.id);
+      const { error } = await supabase.rpc('update_game_state', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_game_state: toJsonGameState(newState),
+      });
+      if (error) throw error;
     } catch (err) {
       console.error('[Multiplayer] Error declaring winner:', err);
     } finally {
       pendingUpdateRef.current = false;
     }
-  }, [room?.id, room?.deck_config, gameState, isDeputy]);
+  }, [room?.id, room?.deck_config, gameState, isDeputy, playerId]);
 
-  // Handle board reset after loss path animation
+  // Handle board reset after loss path animation - uses RPC for server-side validation
   const handleBoardReset = useCallback(async () => {
     if (!room?.id || !gameState || !isHost || pendingUpdateRef.current) return;
 
     try {
       pendingUpdateRef.current = true;
-      console.log('[Multiplayer] Resetting board after loss');
+      console.log('[Multiplayer] Resetting board after loss via RPC');
       
       // Switch to other team
       const nextTeam = gameState.currentPlayer === 1 ? 2 : 1;
@@ -499,53 +506,53 @@ export function useMultiplayer() {
       const nextTeamPlayers = players.filter(p => p.team === nextTeam);
       const nextPlayer = nextTeamPlayers[0];
 
-      await supabase
-        .from('game_rooms')
-        .update({
-          game_state: toJsonGameState(newState),
-          current_player_id: nextPlayer?.player_id || null,
-        })
-        .eq('id', room.id);
+      const { error } = await supabase.rpc('update_game_room_host', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_game_state: toJsonGameState(newState),
+        p_current_player_id: nextPlayer?.player_id || null,
+      });
+      if (error) throw error;
     } catch (err) {
       console.error('[Multiplayer] Error resetting board:', err);
     } finally {
       pendingUpdateRef.current = false;
     }
-  }, [room?.id, room?.deck_config, gameState, isHost, players]);
+  }, [room?.id, room?.deck_config, gameState, isHost, players, playerId]);
 
-  // Handle victory finalization
+  // Handle victory finalization - uses RPC for server-side validation
   const handleVictoryFinalize = useCallback(async () => {
     if (!room?.id || !gameState || !isHost || pendingUpdateRef.current) return;
 
     try {
       pendingUpdateRef.current = true;
-      console.log('[Multiplayer] Finalizing victory');
+      console.log('[Multiplayer] Finalizing victory via RPC');
       
-      await supabase
-        .from('game_rooms')
-        .update({
-          game_state: toJsonGameState({
-            ...gameState,
-            gameOver: true,
-            showingVictoryPath: false,
-          }),
-          status: 'finished',
-          ended_at: new Date().toISOString(),
-        })
-        .eq('id', room.id);
+      const { error } = await supabase.rpc('update_game_room_host', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_game_state: toJsonGameState({
+          ...gameState,
+          gameOver: true,
+          showingVictoryPath: false,
+        }),
+        p_status: 'finished',
+        p_ended_at: new Date().toISOString(),
+      });
+      if (error) throw error;
     } catch (err) {
       console.error('[Multiplayer] Error finalizing victory:', err);
     } finally {
       pendingUpdateRef.current = false;
     }
-  }, [room?.id, gameState, isHost]);
+  }, [room?.id, gameState, isHost, playerId]);
 
-  // Play again (host only)
+  // Play again (host only) - uses RPC for server-side validation
   const playAgain = useCallback(async () => {
     if (!room?.id || !gameState || !isHost) return;
 
     try {
-      console.log('[Multiplayer] Playing again');
+      console.log('[Multiplayer] Playing again via RPC');
       
       // Loser goes first on rematch
       const loserTeam = gameState.winner === 1 ? 2 : 1;
@@ -555,26 +562,25 @@ export function useMultiplayer() {
       const startingTeamPlayers = players.filter(p => p.team === loserTeam);
       const firstPlayer = startingTeamPlayers[0];
 
-      await supabase
-        .from('game_rooms')
-        .update({
-          status: 'playing',
-          game_state: toJsonGameState(initialState),
-          current_player_id: firstPlayer?.player_id || null,
-          ended_at: null,
-        })
-        .eq('id', room.id);
+      const { error } = await supabase.rpc('update_game_room_host', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_status: 'playing',
+        p_game_state: toJsonGameState(initialState),
+        p_current_player_id: firstPlayer?.player_id || null,
+      });
+      if (error) throw error;
     } catch (err) {
       console.error('[Multiplayer] Error playing again:', err);
     }
-  }, [room?.id, room?.deck_config, gameState, isHost, players]);
+  }, [room?.id, room?.deck_config, gameState, isHost, players, playerId]);
 
-  // Pass turn to next player on the same team
+  // Pass turn to next player on the same team - uses RPC for server-side validation
   const passTurn = useCallback(async () => {
     if (!room?.id || !gameState) return;
 
     try {
-      console.log('[Multiplayer] Passing turn');
+      console.log('[Multiplayer] Passing turn via RPC');
       
       const currentTeam = gameState.currentPlayer;
       const teamPlayers = players.filter(p => p.team === currentTeam && !p.is_deputy);
@@ -585,16 +591,26 @@ export function useMultiplayer() {
       const nextIndex = (currentIndex + 1) % teamPlayers.length;
       const nextPlayer = teamPlayers[nextIndex];
 
-      await supabase
-        .from('game_rooms')
-        .update({
-          current_player_id: nextPlayer.player_id,
-        })
-        .eq('id', room.id);
+      // Use update_game_state for turn passing (player on current team can do this)
+      const { error } = await supabase.rpc('update_game_state', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_game_state: toJsonGameState(gameState), // Keep same game state
+      });
+      
+      // Also update current_player_id via host RPC if host, otherwise just the game state
+      if (isHost) {
+        await supabase.rpc('update_game_room_host', {
+          p_room_id: room.id,
+          p_player_id: playerId,
+          p_current_player_id: nextPlayer.player_id,
+        });
+      }
+      if (error) throw error;
     } catch (err) {
       console.error('[Multiplayer] Error passing turn:', err);
     }
-  }, [room, gameState, players]);
+  }, [room, gameState, players, playerId, isHost]);
 
   return {
     // State

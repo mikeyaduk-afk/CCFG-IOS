@@ -102,7 +102,41 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      update_game_room_host: {
+        Args: {
+          p_current_player_id?: string
+          p_deck_config?: Json
+          p_ended_at?: string
+          p_game_mode?: string
+          p_game_state?: Json
+          p_player_id: string
+          p_room_id: string
+          p_started_at?: string
+          p_status?: string
+        }
+        Returns: boolean
+      }
+      update_game_state: {
+        Args: { p_game_state: Json; p_player_id: string; p_room_id: string }
+        Returns: boolean
+      }
+      update_player_host: {
+        Args: {
+          p_host_player_id: string
+          p_is_deputy?: boolean
+          p_player_record_id: string
+          p_team?: number
+        }
+        Returns: boolean
+      }
+      update_player_self: {
+        Args: {
+          p_player_id: string
+          p_player_record_id: string
+          p_team?: number
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
