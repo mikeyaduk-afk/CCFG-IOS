@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Play, BookOpen } from 'lucide-react';
 import { useImagePreloader } from '@/hooks/useImagePreloader';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 interface TitleScreenProps {
   onPlay: () => void;
@@ -41,6 +42,17 @@ const DustParticles = memo(function DustParticles() {
 export const TitleScreen = memo(function TitleScreen({ onPlay, onRules }: TitleScreenProps) {
   // Preload card images while on title screen
   useImagePreloader();
+  const { playSound } = useSoundEffects();
+
+  const handlePlay = () => {
+    playSound('menu');
+    onPlay();
+  };
+
+  const handleRules = () => {
+    playSound('rules');
+    onRules();
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden animate-[fade-in_0.4s_ease-out]">
@@ -103,7 +115,7 @@ export const TitleScreen = memo(function TitleScreen({ onPlay, onRules }: TitleS
       {/* Buttons */}
       <div className="flex flex-col gap-4 w-full max-w-xs relative z-10">
         <Button
-          onClick={onPlay}
+          onClick={handlePlay}
           size="lg"
           className="font-western text-2xl py-8 bg-gradient-to-b from-primary via-primary to-rust text-primary-foreground shadow-[0_4px_0_hsl(8,75%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/30 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(8,75%,30%),0_4px_10px_rgba(0,0,0,0.5)] active:translate-y-2"
           style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
@@ -113,7 +125,7 @@ export const TitleScreen = memo(function TitleScreen({ onPlay, onRules }: TitleS
         </Button>
         
         <Button
-          onClick={onRules}
+          onClick={handleRules}
           variant="outline"
           size="lg"
           className="font-western text-2xl py-8 border-2 border-gold/60 text-gold bg-card/50 hover:bg-gold/20 hover:text-gold shadow-[0_4px_0_hsl(30,40%,15%),0_8px_20px_rgba(0,0,0,0.4)] transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(30,40%,15%),0_4px_10px_rgba(0,0,0,0.4)]"
