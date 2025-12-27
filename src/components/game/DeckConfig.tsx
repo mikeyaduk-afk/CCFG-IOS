@@ -26,7 +26,7 @@ const cardImages: Record<string, string> = {
 };
 
 const cardLabels: Record<keyof DeckConfigType, string> = {
-  pathway: 'Pathway',
+  pathway: 'Trail',
   sheriff: 'Sheriff',
   draw: 'Draw!',
   drink: 'Drink!',

@@ -109,11 +109,11 @@ export function RulesScreen({
           <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
             <h2 className="font-western text-xl text-primary mb-3">🎴 CARDS</h2>
             <div className="space-y-4">
-              {/* Pathway Card */}
+              {/* Trail Card */}
               <div className="flex items-center gap-4">
-                <img src={pathwayCard} alt="Pathway" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
+                <img src={pathwayCard} alt="Trail" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
                 <div>
-                  <span className="text-gold font-title text-lg drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">PATHWAY</span>
+                  <span className="text-gold font-title text-lg drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">TRAIL</span>
                   <p className="text-white/90 text-sm">Keep moving! Your turn continues.</p>
                 </div>
               </div>
