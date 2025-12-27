@@ -173,12 +173,12 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
               loading="eager"
               decoding="sync"
             />
-            {/* Dynamic light reflection that follows card movement */}
+            {/* Light reflection effect */}
             <div 
-              className="absolute inset-0 pointer-events-none animate-light-follow"
+              className="absolute inset-0 pointer-events-none"
               style={{
-                background: 'radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 30%, transparent 60%)',
-                backgroundSize: '200% 200%',
+                background: 'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.1) 100%)',
+                animation: 'shimmer 3s ease-in-out infinite',
               }}
             />
           </div>

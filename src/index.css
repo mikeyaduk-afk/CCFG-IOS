@@ -345,30 +345,6 @@
     }
   }
 
-  /* Dynamic lighting that follows card sway */
-  @keyframes light-follow {
-    0%, 100% {
-      background-position: 30% 60%;
-      opacity: 0.4;
-    }
-    25% {
-      background-position: 60% 40%;
-      opacity: 0.5;
-    }
-    50% {
-      background-position: 70% 30%;
-      opacity: 0.6;
-    }
-    75% {
-      background-position: 40% 50%;
-      opacity: 0.5;
-    }
-  }
-
-  .animate-light-follow {
-    animation: light-follow 4s ease-in-out infinite;
-  }
-
   /* Subtle card hover glow for flipped cards */
   @keyframes flipped-glow {
     0%, 100% {
