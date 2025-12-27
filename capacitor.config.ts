@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.lovable.84712ca6a9bc4bc48416fb515a167a43',
+  appId: 'com.cardycardy.flipgame',
   appName: 'Cardy Cardy Flip Game',
   webDir: 'dist',
   server: {
