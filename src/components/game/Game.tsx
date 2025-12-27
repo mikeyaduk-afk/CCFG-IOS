@@ -3,17 +3,18 @@ import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode, AudioSetti
 import { useGameState } from '@/hooks/useGameState';
 import { useImagePreloader } from '@/hooks/useImagePreloader';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { useMultiplayer } from '@/hooks/useMultiplayer';
 import { TitleScreen } from './TitleScreen';
 import { RulesScreen } from './RulesScreen';
 import { DeckConfig } from './DeckConfig';
 import { GameBoard } from './GameBoard';
 import { ActionReveal } from './ActionReveal';
 import { WinScreen } from './WinScreen';
+import { MultiplayerMenu, MultiplayerLobby, TeamSelection, MultiplayerGame } from './multiplayer';
 import { Button } from '@/components/ui/button';
 import { HelpCircle, Settings, Home } from 'lucide-react';
 
-
-type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | 'rulesFromGame';
+type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | 'rulesFromGame' | 'multiplayer';
 
 export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
@@ -24,6 +25,9 @@ export function Game() {
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
   const { imagesLoaded, loadProgress } = useImagePreloader();
   const { playSound, playCardSound, playWinSound } = useSoundEffects(audioSettings);
+  
+  // Multiplayer state
+  const multiplayer = useMultiplayer();
 
   // Wrapper for flipCard that plays sounds
   const handleFlipCard = (cardId: string) => {
@@ -122,6 +126,27 @@ export function Game() {
 
   const handleGoToTitle = () => {
     resetGame();
+    multiplayer.leaveRoom();
+    setPhase('title');
+  };
+
+  // Multiplayer handlers
+  const handleHostGame = async (name: string) => {
+    await multiplayer.createRoom(name);
+  };
+
+  const handleJoinGame = async (code: string, name: string) => {
+    await multiplayer.joinRoom(code, name);
+  };
+
+  const handleStartMultiplayerGame = async () => {
+    // Create initial game state
+    const initialState = gameState;
+    await multiplayer.startGame(initialState);
+  };
+
+  const handleBackFromMultiplayer = () => {
+    multiplayer.leaveRoom();
     setPhase('title');
   };
 
@@ -131,13 +156,81 @@ export function Game() {
         onPlay={() => setPhase('config')}
         onRules={() => setPhase('rules')}
         onMultiplayer={() => {
-          // For now, just show a toast - full implementation needs more work
-          import('sonner').then(({ toast }) => {
-            toast.info('Multiplayer coming soon! Database is ready.');
-          });
+          playSound('menu');
+          setPhase('multiplayer');
         }}
       />
     );
+  }
+
+  // Multiplayer flow
+  if (phase === 'multiplayer') {
+    // Show multiplayer menu if no room
+    if (!multiplayer.room) {
+      return (
+        <MultiplayerMenu
+          onHostGame={handleHostGame}
+          onJoinGame={handleJoinGame}
+          onBack={() => setPhase('title')}
+          isLoading={multiplayer.isLoading}
+          error={multiplayer.error}
+        />
+      );
+    }
+
+    // Use room status to determine phase
+    const roomStatus = multiplayer.room.status;
+
+    // Show lobby while waiting for players
+    if (roomStatus === 'waiting') {
+      return (
+        <MultiplayerLobby
+          room={multiplayer.room}
+          players={multiplayer.players}
+          isHost={multiplayer.isHost}
+          onStartTeamSelection={multiplayer.startTeamSelection}
+          onLeave={handleBackFromMultiplayer}
+          onEditConfig={() => {/* TODO: implement config editing */}}
+        />
+      );
+    }
+
+    // Show team selection
+    if (roomStatus === 'team_select') {
+      return (
+        <TeamSelection
+          room={multiplayer.room}
+          players={multiplayer.players}
+          currentPlayerId={multiplayer.currentPlayerId}
+          isHost={multiplayer.isHost}
+          onSelectTeam={multiplayer.selectTeam}
+          onStartGame={handleStartMultiplayerGame}
+        />
+      );
+    }
+
+    // Show multiplayer game
+    if (roomStatus === 'playing' && multiplayer.room.game_state) {
+      return (
+        <MultiplayerGame
+          room={multiplayer.room}
+          players={multiplayer.players}
+          currentPlayerId={multiplayer.currentPlayerId}
+          isMyTurn={multiplayer.isMyTurn}
+          isDeputy={multiplayer.isDeputy}
+          myTeam={multiplayer.myTeam}
+          onUpdateGameState={multiplayer.updateGameState}
+          onPassTurn={multiplayer.passTurn}
+          onLeave={handleBackFromMultiplayer}
+          onPlayAgain={() => {
+            // Reset game for rematch
+            const loser = multiplayer.room!.game_state!.winner === 1 ? 2 : 1;
+            resetGame(loser);
+            multiplayer.updateGameState(gameState);
+          }}
+        />
+      );
+    }
   }
 
   if (phase === 'rules') {
