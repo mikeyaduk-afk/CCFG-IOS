@@ -113,7 +113,7 @@ export function DeckConfig({ onStartGame, onResumeGame, hasActiveGame = false }:
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center p-4 overflow-auto relative">
+    <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center p-4 overflow-auto relative animate-[fade-in_0.4s_ease-out]">
       {/* Sunset overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
       

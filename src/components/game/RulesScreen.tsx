@@ -15,7 +15,7 @@ export function RulesScreen({
   onBack,
   onPlay
 }: RulesScreenProps) {
-  return <div className="min-h-screen bg-gradient-to-b from-[hsl(25,40%,12%)] via-background to-[hsl(20,45%,14%)] flex flex-col p-6 relative">
+  return <div className="min-h-screen bg-gradient-to-b from-[hsl(25,40%,12%)] via-background to-[hsl(20,45%,14%)] flex flex-col p-6 relative animate-[fade-in_0.4s_ease-out]">
       {/* Background vignette - only affects background, not content */}
       <div className="absolute inset-0 pointer-events-none" style={{
         background: 'radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.5) 100%)'
