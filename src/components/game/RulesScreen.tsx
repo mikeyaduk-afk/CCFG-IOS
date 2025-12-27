@@ -14,11 +14,13 @@ import { CardExplainer } from './CardExplainer';
 interface RulesScreenProps {
   onBack: () => void;
   onPlay: () => void;
+  isFromGame?: boolean;
 }
 
 export function RulesScreen({
   onBack,
-  onPlay
+  onPlay,
+  isFromGame = false
 }: RulesScreenProps) {
   const { playSound } = useSoundEffects();
   const [showCardExplainer, setShowCardExplainer] = useState(false);
@@ -208,7 +210,7 @@ export function RulesScreen({
         <div className="mt-6">
           <Button onClick={handlePlay} size="lg" className="w-full font-western text-xl py-6 bg-primary hover:bg-primary/90 text-primary-foreground">
             <Play className="w-6 h-6 mr-3" />
-            LET'S PLAY!
+            {isFromGame ? 'RESUME GAME' : "LET'S PLAY!"}
           </Button>
         </div>
       </div>
