@@ -152,7 +152,7 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
       <div className="pt-12 pb-4 px-6 text-center">
         <p className="text-sand/60 text-lg font-western mb-2">If you flip a...</p>
         <div className="flex items-center justify-center gap-2">
-          <span className="text-gold font-title text-2xl">{typeInfo.prefix}</span>
+          <span className="text-gold font-western text-2xl">{typeInfo.prefix}</span>
           <span className="text-sand/80 text-xl">,</span>
           <span className="text-white text-xl">{typeInfo.instruction}</span>
         </div>
