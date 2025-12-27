@@ -177,7 +177,7 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
             <img
               src={currentCard.image}
               alt={currentCard.name}
-              className="w-56 h-80 sm:w-64 sm:h-96 rounded-xl object-cover shadow-2xl shadow-black/50 border-4 border-gold/30"
+              className="w-56 h-80 sm:w-52 sm:h-[19rem] md:w-56 md:h-80 lg:w-64 lg:h-96 rounded-xl object-cover shadow-2xl shadow-black/50 border-4 border-gold/30"
             />
             {/* Audio indicator overlay - only show for trail card when voice audio is enabled, or always for other cards */}
             {(currentCard.id !== 'pathway' || useVoiceAudio) && (
