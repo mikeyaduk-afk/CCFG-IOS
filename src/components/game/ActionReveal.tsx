@@ -81,8 +81,12 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
   const colors = cardColors[card.type] || cardColors.sheriff;
 
   const handleClaim = (player: 1 | 2) => {
-    // Play claimgold sound unless this is the game-winning card
-    if (!isGameWinningCard) {
+    // Only play claimgold sound if:
+    // - Not a game-winning card (victory sound will play instead)
+    // - Not a sheriff card (turn ends, no celebration)
+    // - The claiming player is the current player (they won the action and continue)
+    const playerWonAction = player === currentPlayer;
+    if (!isGameWinningCard && !isSheriff && playerWonAction) {
       playSound('claimgold');
     }
     onPlayerClaim(player);
