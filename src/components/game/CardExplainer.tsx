@@ -169,26 +169,22 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
         </button>
 
         {/* Card */}
-        <div className="flex flex-col items-center">
-          <button
-            onClick={playCardAudio}
-            className="relative group transition-transform hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <img
-              src={currentCard.image}
-              alt={currentCard.name}
-              className="w-56 h-80 sm:w-52 sm:h-[19rem] md:w-56 md:h-80 lg:w-64 lg:h-96 rounded-xl object-cover shadow-2xl shadow-black/50 border-4 border-gold/30"
-            />
-            {/* Audio indicator overlay - only show for trail card when voice audio is enabled, or always for other cards */}
-            {(currentCard.id !== 'pathway' || useVoiceAudio) && (
-              <div className="absolute bottom-4 left-0 right-0 flex justify-center">
-                <div className="bg-black/70 px-4 py-2 rounded-full flex items-center gap-2 group-hover:bg-black/90 transition-colors">
-                  <Volume2 className="w-5 h-5 text-gold animate-pulse" />
-                  <span className="text-sm text-sand/80">Tap to hear</span>
-                </div>
-              </div>
-            )}
-          </button>
+        <div className="flex flex-col items-center gap-4">
+          <img
+            src={currentCard.image}
+            alt={currentCard.name}
+            className="w-56 h-80 sm:w-52 sm:h-[19rem] md:w-56 md:h-80 lg:w-64 lg:h-96 rounded-xl object-cover shadow-2xl shadow-black/50 border-4 border-gold/30"
+          />
+          {/* Audio button below card - only show for trail card when voice audio is enabled, or always for other cards */}
+          {(currentCard.id !== 'pathway' || useVoiceAudio) && (
+            <button
+              onClick={playCardAudio}
+              className="bg-black/70 px-6 py-3 rounded-full flex items-center gap-2 hover:bg-black/90 transition-colors active:scale-95"
+            >
+              <Volume2 className="w-5 h-5 text-gold animate-pulse" />
+              <span className="text-sm text-sand/80">Tap to hear</span>
+            </button>
+          )}
         </div>
 
         {/* Right arrow */}
@@ -217,7 +213,7 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
       </div>
 
       {/* Bottom info */}
-      <div className="pb-8 px-6 text-center space-y-4">
+      <div className="pb-6 px-6 text-center space-y-3">
         <div>
           <h2 className={cn("font-title text-3xl mb-1", currentCard.color)}>
             {currentCard.name}
@@ -226,7 +222,7 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
         </div>
 
         {/* Audio description toggle */}
-        <div className="flex items-center justify-center gap-3 pt-2">
+        <div className="flex items-center justify-center gap-3">
           <div 
             className={cn(
               "flex items-center gap-2 px-4 py-2 rounded-lg border transition-all",
@@ -249,6 +245,16 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
               Cowboy Audio Description
             </label>
           </div>
+        </div>
+
+        {/* Back to Rules button */}
+        <div className="pt-4">
+          <Button
+            onClick={onClose}
+            className="w-full max-w-sm py-6 text-xl font-title bg-gold hover:bg-gold/90 text-background"
+          >
+            Back to Rules
+          </Button>
         </div>
       </div>
     </div>
