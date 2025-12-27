@@ -145,6 +145,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      validate_deck_config: { Args: { config: Json }; Returns: boolean }
+      validate_game_state: { Args: { state: Json }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
