@@ -102,6 +102,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      delete_game_room: {
+        Args: { p_player_id: string; p_room_id: string }
+        Returns: boolean
+      }
+      leave_game: {
+        Args: { p_player_id: string; p_room_id: string }
+        Returns: boolean
+      }
       update_game_room_host: {
         Args: {
           p_current_player_id?: string

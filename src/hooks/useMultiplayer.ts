@@ -311,25 +311,33 @@ export function useMultiplayer() {
     }
   }, [playerId]);
 
-  // Leave room
+  // Leave room - uses RPC for server-side validation
   const leaveRoom = useCallback(async () => {
     if (!room?.id) return;
 
     try {
-      console.log('[Multiplayer] Leaving room');
+      console.log('[Multiplayer] Leaving room via RPC');
       
-      await supabase
-        .from('game_players')
-        .delete()
-        .eq('room_id', room.id)
-        .eq('player_id', playerId);
+      // Use RPC to leave the game (validates player can only remove themselves)
+      const { error: leaveError } = await supabase.rpc('leave_game', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+      });
+      
+      if (leaveError) {
+        console.error('[Multiplayer] Error leaving game:', leaveError);
+      }
 
-      // If host leaves, delete the room
+      // If host leaves, delete the room via RPC
       if (isHost) {
-        await supabase
-          .from('game_rooms')
-          .delete()
-          .eq('id', room.id);
+        const { error: deleteError } = await supabase.rpc('delete_game_room', {
+          p_room_id: room.id,
+          p_player_id: playerId,
+        });
+        
+        if (deleteError) {
+          console.error('[Multiplayer] Error deleting room:', deleteError);
+        }
       }
 
       setRoom(null);
