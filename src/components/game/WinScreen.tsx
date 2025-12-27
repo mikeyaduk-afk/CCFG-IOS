@@ -9,9 +9,9 @@ interface WinScreenProps {
 
 export function WinScreen({ winner, onPlayAgain, onNewGame }: WinScreenProps) {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[hsl(25,50%,5%,0.98)] via-background/98 to-[hsl(15,60%,8%,0.98)] backdrop-blur-md p-4 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[hsl(25,50%,5%,0.98)] via-background/98 to-[hsl(15,60%,8%,0.98)] backdrop-blur-md p-4 overflow-hidden animate-[fade-in_0.5s_ease-out]">
       {/* Sunset glow effect */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,80%,20%,0.3)] via-transparent to-[hsl(35,80%,25%,0.2)] pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,80%,20%,0.3)] via-transparent to-[hsl(35,80%,25%,0.2)] pointer-events-none animate-[fade-in_1s_ease-out]" />
       
       {/* Celebration dust particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -26,8 +26,9 @@ export function WinScreen({ winner, onPlayAgain, onNewGame }: WinScreenProps) {
               top: `${Math.random() * 100}%`,
               left: `${Math.random() * 100}%`,
               animation: `float ${2 + Math.random() * 3}s ease-in-out infinite`,
-              animationDelay: `${Math.random() * 2}s`,
-              opacity: 0.4 + Math.random() * 0.3,
+              animationDelay: `${0.5 + Math.random() * 2}s`,
+              opacity: 0,
+              animationFillMode: 'forwards',
             }}
           />
         ))}
@@ -36,30 +37,43 @@ export function WinScreen({ winner, onPlayAgain, onNewGame }: WinScreenProps) {
       {/* Glowing background effect */}
       <div 
         className={cn(
-          "absolute w-[500px] h-[500px] rounded-full blur-[100px] opacity-30",
+          "absolute w-[500px] h-[500px] rounded-full blur-[100px] opacity-0",
           winner === 1 ? "bg-player1" : "bg-player2"
         )}
+        style={{
+          animation: 'scale-in 0.8s ease-out 0.2s forwards',
+        }}
       />
 
       <div className="text-center relative z-10">
         {/* Decorative frame */}
-        <div className="absolute -inset-12 border-4 border-gold/30 rounded-sm bg-gradient-to-b from-card/30 to-transparent -z-10"
-          style={{ boxShadow: 'inset 0 0 40px rgba(0,0,0,0.6)' }}
+        <div 
+          className="absolute -inset-12 border-4 border-gold/30 rounded-sm bg-gradient-to-b from-card/30 to-transparent -z-10 opacity-0"
+          style={{ 
+            boxShadow: 'inset 0 0 40px rgba(0,0,0,0.6)',
+            animation: 'fade-in 0.6s ease-out 0.3s forwards',
+          }}
         />
         
         {/* Trophy */}
-        <div className="text-7xl mb-4" style={{ 
-          filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.8))',
-          animation: 'bounce 1s ease-in-out infinite'
-        }}>🏆</div>
+        <div 
+          className="text-7xl mb-4 opacity-0" 
+          style={{ 
+            filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.8))',
+            animation: 'scale-in 0.5s ease-out 0.4s forwards, bounce 1s ease-in-out 0.9s infinite'
+          }}
+        >🏆</div>
         
-        <p className="font-western text-sm text-dust/60 tracking-[0.3em] mb-2">★ WINNER ★</p>
+        <p 
+          className="font-western text-sm text-dust/60 tracking-[0.3em] mb-2 opacity-0"
+          style={{ animation: 'fade-in 0.4s ease-out 0.5s forwards' }}
+        >★ WINNER ★</p>
         
         <h1 
-          className="font-western text-7xl sm:text-9xl text-gold mb-4"
+          className="font-western text-7xl sm:text-9xl text-gold mb-4 opacity-0"
           style={{ 
             textShadow: '0 0 30px hsl(38 100% 50% / 0.6), 0 6px 12px rgba(0,0,0,0.9), 3px 3px 0 hsl(25,60%,20%)',
-            animation: 'pulse 2s ease-in-out infinite'
+            animation: 'scale-in 0.6s ease-out 0.6s forwards, pulse 2s ease-in-out 1.2s infinite'
           }}
         >
           VICTORY!
@@ -67,20 +81,31 @@ export function WinScreen({ winner, onPlayAgain, onNewGame }: WinScreenProps) {
         
         <div 
           className={cn(
-            "text-5xl sm:text-7xl font-western mb-6",
+            "text-5xl sm:text-7xl font-western mb-6 opacity-0",
             winner === 1 ? "text-player1" : "text-player2"
           )}
-          style={{ textShadow: '0 4px 8px rgba(0,0,0,0.8)' }}
+          style={{ 
+            textShadow: '0 4px 8px rgba(0,0,0,0.8)',
+            animation: 'fade-in 0.5s ease-out 0.8s forwards'
+          }}
         >
           Posse {winner} Wins!
         </div>
         
-        <p className="text-xl text-sand/70 mb-10 font-western tracking-wide"
-          style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
+        <p 
+          className="text-xl text-sand/70 mb-10 font-western tracking-wide opacity-0"
+          style={{ 
+            textShadow: '0 2px 4px rgba(0,0,0,0.8)',
+            animation: 'fade-in 0.5s ease-out 1s forwards'
+          }}
+        >
           The fastest hand in the West! 🤠
         </p>
         
-        <div className="flex flex-col gap-4 justify-center">
+        <div 
+          className="flex flex-col gap-4 justify-center opacity-0"
+          style={{ animation: 'fade-in 0.5s ease-out 1.2s forwards' }}
+        >
           <Button
             onClick={onPlayAgain}
             className="font-western text-xl px-12 py-7 bg-gradient-to-b from-primary to-rust text-primary-foreground shadow-[0_4px_0_hsl(8,75%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/30 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(8,75%,30%),0_4px_10px_rgba(0,0,0,0.5)]"
