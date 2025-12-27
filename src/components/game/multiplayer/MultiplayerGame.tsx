@@ -1,118 +1,124 @@
-import { memo, useState, useEffect, useCallback } from 'react';
+import { memo, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Home, Users, Star } from 'lucide-react';
+import { Home, Users, Star, ArrowRight } from 'lucide-react';
 import { GameBoard } from '../GameBoard';
 import { ActionReveal } from '../ActionReveal';
 import { WinScreen } from '../WinScreen';
-import { GameRoom, GamePlayer } from '@/types/multiplayer';
-import { Card, GameState, DeckConfig } from '@/types/game';
+import { GamePlayer } from '@/types/multiplayer';
+import { Card, GameState, DeckConfig, GameMode } from '@/types/game';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
-import { useGameState } from '@/hooks/useGameState';
 
 interface MultiplayerGameProps {
-  room: GameRoom;
+  gameState: GameState;
+  deckConfig: DeckConfig;
+  gameMode: GameMode;
   players: GamePlayer[];
   currentPlayerId: string;
+  currentTurnPlayerId: string | null;
   isMyTurn: boolean;
   isDeputy: boolean;
   myTeam: 1 | 2 | null;
-  onUpdateGameState: (state: GameState) => void;
+  isHost: boolean;
+  onFlipCard: (cardId: string) => void;
+  onDeclareWinner: (winningTeam: 1 | 2) => void;
+  onBoardReset: () => void;
+  onVictoryFinalize: () => void;
   onPassTurn: () => void;
-  onLeave: () => void;
   onPlayAgain: () => void;
+  onLeave: () => void;
 }
 
 export const MultiplayerGame = memo(function MultiplayerGame({
-  room,
+  gameState,
+  deckConfig,
+  gameMode,
   players,
   currentPlayerId,
+  currentTurnPlayerId,
   isMyTurn,
   isDeputy,
   myTeam,
-  onUpdateGameState,
+  isHost,
+  onFlipCard,
+  onDeclareWinner,
+  onBoardReset,
+  onVictoryFinalize,
   onPassTurn,
-  onLeave,
   onPlayAgain,
+  onLeave,
 }: MultiplayerGameProps) {
   const [isDealing, setIsDealing] = useState(true);
-  const [deputyChoice, setDeputyChoice] = useState<{ card: Card; } | null>(null);
   const { playSound, playCardSound, playWinSound } = useSoundEffects();
   
-  const gameState = room.game_state as GameState | null;
-  const deckConfig = room.deck_config as DeckConfig;
-  
-  // Local game state for this player's actions
-  const { gameState: localGameState, flipCard, claimAction, resetGame } = useGameState(deckConfig, room.game_mode);
-
   // Find current active player's name
-  const activePlayer = players.find(p => p.player_id === room.current_player_id);
-  const activeTeam = gameState?.currentPlayer;
+  const activePlayer = players.find(p => p.player_id === currentTurnPlayerId);
+  const activeTeam = gameState.currentPlayer;
 
+  // Dealing animation
   useEffect(() => {
     const timer = setTimeout(() => setIsDealing(false), 1200);
     return () => clearTimeout(timer);
   }, []);
 
+  // Reset dealing animation when board resets
+  useEffect(() => {
+    if (gameState.isResetting) {
+      setIsDealing(true);
+      const timer = setTimeout(() => setIsDealing(false), 1200);
+      return () => clearTimeout(timer);
+    }
+  }, [gameState.isResetting]);
+
   // Play victory sound when game ends
   useEffect(() => {
-    if (gameState?.showingVictoryPath) {
-      playWinSound(gameState.winner!);
+    if (gameState.showingVictoryPath && gameState.winner) {
+      playWinSound(gameState.winner);
+      
+      // Host finalizes victory after animation
+      if (isHost) {
+        const timer = setTimeout(() => {
+          onVictoryFinalize();
+        }, 2000);
+        return () => clearTimeout(timer);
+      }
     }
-  }, [gameState?.showingVictoryPath, playWinSound, gameState?.winner]);
+  }, [gameState.showingVictoryPath, gameState.winner, playWinSound, isHost, onVictoryFinalize]);
 
-  // Play loss sound
+  // Play loss sound and handle board reset
   useEffect(() => {
-    if (gameState?.showingLossPath) {
+    if (gameState.showingLossPath) {
       playSound('losepath');
+      
+      // Host triggers board reset after animation
+      if (isHost) {
+        const timer = setTimeout(() => {
+          onBoardReset();
+        }, 2000);
+        return () => clearTimeout(timer);
+      }
     }
-  }, [gameState?.showingLossPath, playSound]);
+  }, [gameState.showingLossPath, playSound, isHost, onBoardReset]);
 
-  const handleFlipCard = useCallback((cardId: string) => {
-    if (!isMyTurn || !gameState) return;
+  // Handle card flip with sound
+  const handleFlipCard = (cardId: string) => {
+    if (!isMyTurn) return;
     
     const card = gameState.cards.find(c => c.id === cardId);
     if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
-      // Play sound
+      // Play sound at 90 degrees (halfway through flip animation)
       setTimeout(() => {
         playCardSound(card.type);
       }, 200);
       
-      // Update local state and sync to server
-      flipCard(cardId);
-      // The useGameState will update and we sync that to server
+      onFlipCard(cardId);
     }
-  }, [isMyTurn, gameState, flipCard, playCardSound]);
+  };
 
-  // Sync local state changes to server
-  useEffect(() => {
-    if (isMyTurn && localGameState) {
-      onUpdateGameState(localGameState);
-    }
-  }, [localGameState, isMyTurn, onUpdateGameState]);
-
+  // Handle deputy choice
   const handleDeputyChoice = (team: 1 | 2) => {
     playSound('claimgold');
-    claimAction(team);
-    setDeputyChoice(null);
+    onDeclareWinner(team);
   };
-
-  const handleActionClaim = (team: 1 | 2) => {
-    if (isDeputy) {
-      // Deputy is judging
-      handleDeputyChoice(team);
-    } else {
-      // Regular player claiming
-      claimAction(team);
-    }
-  };
-
-  if (!gameState) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex items-center justify-center">
-        <p className="font-western text-gold text-xl animate-pulse">Loading game...</p>
-      </div>
-    );
-  }
 
   return (
     <div className="h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col overflow-hidden relative animate-[fade-in_0.4s_ease-out]">
@@ -128,7 +134,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
           className="text-sand/70 hover:text-gold font-western"
         >
           <Home className="w-4 h-4 mr-1" />
-          Menu
+          Leave
         </Button>
         
         {/* Current turn indicator */}
@@ -146,7 +152,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
             <>
               <Users className="w-4 h-4 text-sand/70" />
               <span className={`font-western text-sm ${isMyTurn ? 'text-primary' : 'text-sand/70'}`}>
-                {isMyTurn ? 'YOUR TURN!' : `${activePlayer?.player_name || 'Unknown'}'s turn`}
+                {isMyTurn ? 'YOUR TURN!' : `${activePlayer?.player_name || 'Waiting...'}'s turn`}
               </span>
             </>
           )}
@@ -194,8 +200,23 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         />
       </div>
 
+      {/* Pass turn button for team players with multiple members */}
+      {isMyTurn && !gameState.revealedActionCard && !gameState.gameOver && (
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onPassTurn}
+            className="font-western text-sand/70 hover:text-gold border-gold/30"
+          >
+            <ArrowRight className="w-4 h-4 mr-1" />
+            Pass to Teammate
+          </Button>
+        </div>
+      )}
+
       {/* Not your turn overlay */}
-      {!isMyTurn && !isDeputy && !gameState.revealedActionCard && !gameState.gameOver && (
+      {!isMyTurn && !isDeputy && !gameState.revealedActionCard && !gameState.gameOver && !gameState.showingLossPath && !gameState.showingVictoryPath && (
         <div className="absolute inset-0 bg-black/20 z-30 flex items-center justify-center pointer-events-none">
           <div className="bg-card/90 border border-border rounded-lg px-6 py-3">
             <p className="font-western text-sand text-lg">
@@ -232,12 +253,12 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         </div>
       )}
 
-      {/* Action Card Reveal (for non-deputy players) */}
+      {/* Action Card Reveal (for non-deputy players - they just watch) */}
       {gameState.revealedActionCard && !isDeputy && (
         <ActionReveal
           card={gameState.revealedActionCard}
           currentPlayer={gameState.currentPlayer}
-          onPlayerClaim={handleActionClaim}
+          onPlayerClaim={() => {/* Deputy handles this in multiplayer */}}
           isGameWinningCard={
             gameState.revealedActionCard.position.row === (gameState.currentPlayer === 1 ? 0 : 6)
           }
@@ -248,7 +269,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
       {gameState.gameOver && gameState.winner && (
         <WinScreen
           winner={gameState.winner}
-          onPlayAgain={onPlayAgain}
+          onPlayAgain={isHost ? onPlayAgain : () => {}}
           onNewGame={onLeave}
         />
       )}
