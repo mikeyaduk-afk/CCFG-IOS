@@ -106,6 +106,15 @@ export type Database = {
         Args: { p_player_id: string; p_room_id: string }
         Returns: boolean
       }
+      join_game: {
+        Args: {
+          p_is_host?: boolean
+          p_player_id: string
+          p_player_name: string
+          p_room_id: string
+        }
+        Returns: string
+      }
       leave_game: {
         Args: { p_player_id: string; p_room_id: string }
         Returns: boolean
