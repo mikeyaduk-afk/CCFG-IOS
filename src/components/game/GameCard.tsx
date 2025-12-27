@@ -83,7 +83,7 @@ export const GameCard = memo(function GameCard({
         {/* Card Front */}
         <div 
           className={cn(
-            "card-front absolute inset-0 rounded-xl overflow-hidden",
+            "card-front absolute inset-0 rounded-xl",
             card.isFlipped && "flipped-card-glow"
           )}
         >
