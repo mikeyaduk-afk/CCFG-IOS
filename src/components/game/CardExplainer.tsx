@@ -213,7 +213,7 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
       </div>
 
       {/* Bottom info */}
-      <div className="pb-6 px-6 text-center space-y-3">
+      <div className="px-6 text-center space-y-3">
         {/* Only show card name/description for action cards */}
         {currentCard.type === 'action' && (
           <div>
@@ -223,9 +223,6 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
             <p className="text-white/80 text-lg">{currentCard.description}</p>
           </div>
         )}
-
-        {/* Spacer to keep button position consistent when no text shown */}
-        {currentCard.type !== 'action' && <div className="h-16" />}
 
         {/* Audio description toggle */}
         <div className="flex items-center justify-center gap-3">
@@ -252,16 +249,16 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
             </label>
           </div>
         </div>
+      </div>
 
-        {/* Back to Rules button */}
-        <div className="pt-4">
-          <Button
-            onClick={onClose}
-            className="w-full max-w-sm py-6 text-xl font-western bg-gold hover:bg-gold/90 text-background"
-          >
-            Back to Rules
-          </Button>
-        </div>
+      {/* Fixed Back to Rules button at bottom */}
+      <div className="px-6 pb-6 pt-4">
+        <Button
+          onClick={onClose}
+          className="w-full max-w-sm mx-auto block py-6 text-xl font-western bg-gold hover:bg-gold/90 text-background"
+        >
+          Back to Rules
+        </Button>
       </div>
     </div>
   );
