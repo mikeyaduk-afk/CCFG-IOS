@@ -362,7 +362,24 @@ export function useMultiplayer() {
     }
   }, [room?.id, isHost, playerId]);
 
-  // Move to team selection (host only) - uses RPC for server-side validation
+  // Kick a player (host only) - uses RPC for server-side validation
+  const kickPlayer = useCallback(async (playerRecordId: string) => {
+    if (!room?.id || !isHost) return;
+
+    try {
+      console.log('[Multiplayer] Kicking player via RPC:', playerRecordId);
+      const { error } = await supabase.rpc('kick_player', {
+        p_room_id: room.id,
+        p_host_player_id: playerId,
+        p_player_record_id: playerRecordId,
+      });
+      if (error) throw error;
+      console.log('[Multiplayer] Player kicked successfully');
+    } catch (err) {
+      console.error('[Multiplayer] Error kicking player:', err);
+    }
+  }, [room?.id, isHost, playerId]);
+
   const startTeamSelection = useCallback(async () => {
     if (!room?.id || !isHost) return;
 
@@ -636,6 +653,7 @@ export function useMultiplayer() {
     joinRoom,
     leaveRoom,
     updateGameConfig,
+    kickPlayer,
     
     // Game flow actions
     startTeamSelection,
