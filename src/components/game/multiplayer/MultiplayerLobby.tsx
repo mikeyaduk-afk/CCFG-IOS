@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Crown, LogOut, Users, Settings, Play } from 'lucide-react';
+import { Crown, LogOut, Users, Play } from 'lucide-react';
 import { GamePlayer, GameRoom } from '@/types/multiplayer';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 
@@ -10,7 +10,6 @@ interface MultiplayerLobbyProps {
   isHost: boolean;
   onLeave: () => void;
   onStartTeamSelection: () => void;
-  onEditConfig: () => void;
 }
 
 export const MultiplayerLobby = memo(function MultiplayerLobby({
@@ -19,7 +18,6 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
   isHost,
   onLeave,
   onStartTeamSelection,
-  onEditConfig,
 }: MultiplayerLobbyProps) {
   const { playSound } = useSoundEffects();
 
@@ -33,10 +31,6 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
     onStartTeamSelection();
   };
 
-  const handleConfig = () => {
-    playSound('menu');
-    onEditConfig();
-  };
 
   const minPlayersReached = players.length >= 2;
 
@@ -56,16 +50,6 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
           Leave
         </Button>
         
-        {isHost && (
-          <Button
-            variant="ghost"
-            onClick={handleConfig}
-            className="text-sand/70 hover:text-gold font-western"
-          >
-            <Settings className="w-5 h-5 mr-2" />
-            Settings
-          </Button>
-        )}
       </div>
 
       {/* Room code display */}

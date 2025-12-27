@@ -185,7 +185,6 @@ export function Game() {
           isHost={multiplayer.isHost}
           onStartTeamSelection={multiplayer.startTeamSelection}
           onLeave={handleBackFromMultiplayer}
-          onEditConfig={() => {/* TODO: implement config editing */}}
         />
       );
     }
