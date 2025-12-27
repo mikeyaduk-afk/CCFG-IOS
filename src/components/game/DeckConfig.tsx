@@ -286,7 +286,7 @@ export const DeckConfig = memo(function DeckConfig({
       >
         Choose Your Mode
       </h1>
-      <p className="text-sand/70 mb-4 text-center relative z-10 font-western tracking-wide">Select how you want to play 🎴</p>
+      <p className="text-sand/70 mb-4 text-center relative z-10 font-western tracking-wide">Select how you want to play</p>
 
       {/* Audio Description Checkbox */}
       <div className="w-full max-w-md mb-4 relative z-10">
@@ -439,7 +439,7 @@ export const DeckConfig = memo(function DeckConfig({
             variant="outline"
             className="font-western text-xl py-8 px-12 border-2 border-gold text-gold hover:bg-gold/20 shadow-lg shadow-gold/10 transition-all hover:scale-105"
           >
-            ▶️ Resume Game
+            Resume Game
           </Button>
         )}
         <Button
@@ -448,7 +448,7 @@ export const DeckConfig = memo(function DeckConfig({
           disabled={!isValidDeck}
           className="font-western text-2xl py-8 px-16 bg-gradient-to-r from-primary to-rust hover:from-primary/90 hover:to-rust/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/30 transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
-          🎮 {hasActiveGame ? 'New Game' : 'Start Game'}
+          {hasActiveGame ? 'New Game' : 'Start Game'}
         </Button>
       </div>
       
