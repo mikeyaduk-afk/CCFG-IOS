@@ -10,7 +10,7 @@ import { GameBoard } from './GameBoard';
 import { ActionReveal } from './ActionReveal';
 import { WinScreen } from './WinScreen';
 import { Button } from '@/components/ui/button';
-import { HelpCircle, Settings } from 'lucide-react';
+import { HelpCircle, Settings, Home } from 'lucide-react';
 
 
 type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | 'rulesFromGame';
@@ -130,6 +130,12 @@ export function Game() {
       <TitleScreen
         onPlay={() => setPhase('config')}
         onRules={() => setPhase('rules')}
+        onMultiplayer={() => {
+          // For now, just show a toast - full implementation needs more work
+          import('sonner').then(({ toast }) => {
+            toast.info('Multiplayer coming soon! Database is ready.');
+          });
+        }}
       />
     );
   }
@@ -176,11 +182,11 @@ export function Game() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={handleRulesClick}
+          onClick={handleGoToTitle}
           className="text-sand/70 hover:text-gold font-western"
         >
-          <HelpCircle className="w-4 h-4 mr-1" />
-          Rules
+          <Home className="w-4 h-4 mr-1" />
+          Menu
         </Button>
         
         {/* Sheriff Tracker for Law mode */}
@@ -190,16 +196,28 @@ export function Game() {
             <span className="font-western text-gold text-lg">{remainingSheriffs}</span>
           </div>
         )}
-        
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleEditCardsClick}
-          className="text-sand/70 hover:text-gold font-western"
-        >
-          <Settings className="w-4 h-4 mr-1" />
-          Edit Cards
-        </Button>
+
+        <div className="flex gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleRulesClick}
+            className="text-sand/70 hover:text-gold font-western"
+          >
+            <HelpCircle className="w-4 h-4 mr-1" />
+            Rules
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleEditCardsClick}
+            className="text-sand/70 hover:text-gold font-western"
+          >
+            <Settings className="w-4 h-4 mr-1" />
+            Edit
+          </Button>
+        </div>
       </div>
 
       {/* Game Board */}
