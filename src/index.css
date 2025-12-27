@@ -381,9 +381,10 @@
     animation: deal-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
 
-  /* Ensure cards stay face-down during dealing */
+  /* Ensure cards stay face-down during dealing - disable flip transition */
   .animate-deal-in .card-flip {
     transform: rotateY(0deg) !important;
+    transition: none !important;
   }
 
   @keyframes fade-in {
