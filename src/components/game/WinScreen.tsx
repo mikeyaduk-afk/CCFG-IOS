@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -7,32 +8,49 @@ interface WinScreenProps {
   onNewGame: () => void;
 }
 
-export function WinScreen({ winner, onPlayAgain, onNewGame }: WinScreenProps) {
+// Memoized celebration particles
+const CelebrationParticles = memo(function CelebrationParticles({ winner }: { winner: 1 | 2 }) {
+  const particles = useMemo(() => 
+    Array.from({ length: 30 }, (_, i) => ({
+      id: i,
+      top: `${Math.random() * 100}%`,
+      left: `${Math.random() * 100}%`,
+      duration: `${2 + Math.random() * 3}s`,
+      delay: `${0.5 + Math.random() * 2}s`,
+    })), []
+  );
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className={cn(
+            "absolute w-2 h-2 rounded-full will-change-transform",
+            winner === 1 ? "bg-player1" : "bg-player2"
+          )}
+          style={{
+            top: p.top,
+            left: p.left,
+            animation: `float ${p.duration} ease-in-out infinite`,
+            animationDelay: p.delay,
+            opacity: 0,
+            animationFillMode: 'forwards',
+          }}
+        />
+      ))}
+    </div>
+  );
+});
+
+export const WinScreen = memo(function WinScreen({ winner, onPlayAgain, onNewGame }: WinScreenProps) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[hsl(25,50%,5%,0.98)] via-background/98 to-[hsl(15,60%,8%,0.98)] backdrop-blur-md p-4 overflow-hidden animate-[fade-in_0.5s_ease-out]">
       {/* Sunset glow effect */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,80%,20%,0.3)] via-transparent to-[hsl(35,80%,25%,0.2)] pointer-events-none animate-[fade-in_1s_ease-out]" />
       
-      {/* Celebration dust particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(30)].map((_, i) => (
-          <div
-            key={i}
-            className={cn(
-              "absolute w-2 h-2 rounded-full",
-              winner === 1 ? "bg-player1" : "bg-player2"
-            )}
-            style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              animation: `float ${2 + Math.random() * 3}s ease-in-out infinite`,
-              animationDelay: `${0.5 + Math.random() * 2}s`,
-              opacity: 0,
-              animationFillMode: 'forwards',
-            }}
-          />
-        ))}
-      </div>
+      {/* Celebration dust particles - memoized */}
+      <CelebrationParticles winner={winner} />
 
       {/* Glowing background effect */}
       <div 
@@ -125,4 +143,4 @@ export function WinScreen({ winner, onPlayAgain, onNewGame }: WinScreenProps) {
       </div>
     </div>
   );
-}
+});

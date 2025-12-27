@@ -1,3 +1,4 @@
+import { memo, useMemo, useCallback } from 'react';
 import { Card, BOARD_LAYOUT } from '@/types/game';
 import { GameCard } from './GameCard';
 import { cn } from '@/lib/utils';
@@ -13,115 +14,129 @@ interface GameBoardProps {
   onCardClick: (cardId: string) => void;
 }
 
-export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, lossPathCards, showingPath, isDealing = false, onCardClick }: GameBoardProps) {
-  const cardsByRow: Card[][] = [];
-  let cardIndex = 0;
-  
-  BOARD_LAYOUT.forEach((cardsInRow, rowIndex) => {
-    cardsByRow[rowIndex] = [];
-    for (let i = 0; i < cardsInRow; i++) {
-      if (cards[cardIndex]) {
-        cardsByRow[rowIndex].push(cards[cardIndex]);
-      }
-      cardIndex++;
-    }
-  });
-
-  // Find the current row (row of the last flipped card)
-  const flippedCards = cards.filter(c => c.isFlipped);
-  const lastFlippedCard = flippedCards.length > 0 
-    ? flippedCards.reduce((latest, card) => card.position.row > latest.position.row ? card : latest, flippedCards[0])
-    : null;
-  
-  // For player 1 (going up), get the minimum row they've reached
-  // For player 2 (going down), get the maximum row they've reached
-  let currentActiveRow: number | null = null;
-  if (flippedCards.length > 0) {
-    if (currentPlayer === 1) {
-      currentActiveRow = Math.min(...flippedCards.map(c => c.position.row));
-    } else {
-      currentActiveRow = Math.max(...flippedCards.map(c => c.position.row));
-    }
-  }
-
-  // Determine which cards should be dimmed (50% opacity)
-  const getDimmedState = (card: Card): boolean => {
-    // Never dim flipped cards (they are part of the path)
-    if (card.isFlipped) {
-      return false;
-    }
-    
-    // If showing victory/loss path, use that logic
-    if (showingPath) {
-      return !victoryPathCards.includes(card.id) && !lossPathCards.includes(card.id);
-    }
-    
-    // If no cards flipped yet, no dimming
-    if (currentActiveRow === null) {
-      return false;
-    }
-    
-    // Cards behind the current progress (rows already passed)
-    if (currentPlayer === 1) {
-      // Player 1 goes from row 6 to row 0 (up)
-      if (card.position.row > currentActiveRow) {
-        return true; // Behind us
-      }
-    } else {
-      // Player 2 goes from row 0 to row 6 (down)
-      if (card.position.row < currentActiveRow) {
-        return true; // Behind us
-      }
-    }
-    
-    // Cards that are not valid moves (unselectable cards ahead)
-    if (!validMoves.includes(card.id)) {
-      return true;
-    }
-    
-    return false;
-  };
-
-  // Get gap class based on row size
-  const getRowGapClass = (rowSize: number): string => {
-    switch (rowSize) {
-      case 2:
-        return 'gap-8 sm:gap-12 md:gap-16';
-      case 3:
-        return 'gap-5 sm:gap-8 md:gap-10';
-      case 4:
-        return 'gap-4 sm:gap-6 md:gap-8';
-      default:
-        return 'gap-2 sm:gap-3 md:gap-4';
-    }
-  };
-
-  // Check if card is part of current path (flipped and in progress)
-  const isInCurrentPath = (card: Card): boolean => {
-    return card.isFlipped && !showingPath;
-  };
+// Memoized dust particles to prevent regeneration
+const DustParticles = memo(function DustParticles() {
+  const particles = useMemo(() => 
+    Array.from({ length: 8 }, (_, i) => ({
+      id: i,
+      top: `${20 + Math.random() * 60}%`,
+      left: `${10 + Math.random() * 80}%`,
+      duration: `${4 + Math.random() * 3}s`,
+      delay: `${Math.random() * 3}s`,
+    })), []
+  );
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center gap-2 py-4">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className="absolute w-1 h-1 bg-dust/30 rounded-full will-change-transform"
+          style={{
+            top: p.top,
+            left: p.left,
+            animation: `float ${p.duration} ease-in-out infinite`,
+            animationDelay: p.delay,
+          }}
+        />
+      ))}
+    </div>
+  );
+});
+
+// Get gap class based on row size - memoized
+const getRowGapClass = (rowSize: number): string => {
+  switch (rowSize) {
+    case 2:
+      return 'gap-8 sm:gap-12 md:gap-16';
+    case 3:
+      return 'gap-5 sm:gap-8 md:gap-10';
+    case 4:
+      return 'gap-4 sm:gap-6 md:gap-8';
+    default:
+      return 'gap-2 sm:gap-3 md:gap-4';
+  }
+};
+
+export const GameBoard = memo(function GameBoard({ 
+  cards, 
+  validMoves, 
+  currentPlayer, 
+  victoryPathCards, 
+  lossPathCards, 
+  showingPath, 
+  isDealing = false, 
+  onCardClick 
+}: GameBoardProps) {
+  // Memoize valid moves set for O(1) lookup
+  const validMovesSet = useMemo(() => new Set(validMoves), [validMoves]);
+  const victoryPathSet = useMemo(() => new Set(victoryPathCards), [victoryPathCards]);
+  const lossPathSet = useMemo(() => new Set(lossPathCards), [lossPathCards]);
+
+  // Memoize cards by row calculation
+  const cardsByRow = useMemo(() => {
+    const result: Card[][] = [];
+    let cardIndex = 0;
+    
+    BOARD_LAYOUT.forEach((cardsInRow, rowIndex) => {
+      result[rowIndex] = [];
+      for (let i = 0; i < cardsInRow; i++) {
+        if (cards[cardIndex]) {
+          result[rowIndex].push(cards[cardIndex]);
+        }
+        cardIndex++;
+      }
+    });
+    
+    return result;
+  }, [cards]);
+
+  // Memoize current active row calculation
+  const currentActiveRow = useMemo(() => {
+    const flippedCards = cards.filter(c => c.isFlipped);
+    if (flippedCards.length === 0) return null;
+    
+    if (currentPlayer === 1) {
+      return Math.min(...flippedCards.map(c => c.position.row));
+    } else {
+      return Math.max(...flippedCards.map(c => c.position.row));
+    }
+  }, [cards, currentPlayer]);
+
+  // Memoize dimmed state calculator
+  const getDimmedState = useCallback((card: Card): boolean => {
+    if (card.isFlipped) return false;
+    
+    if (showingPath) {
+      return !victoryPathSet.has(card.id) && !lossPathSet.has(card.id);
+    }
+    
+    if (currentActiveRow === null) return false;
+    
+    if (currentPlayer === 1) {
+      if (card.position.row > currentActiveRow) return true;
+    } else {
+      if (card.position.row < currentActiveRow) return true;
+    }
+    
+    if (!validMovesSet.has(card.id)) return true;
+    
+    return false;
+  }, [showingPath, victoryPathSet, lossPathSet, currentActiveRow, currentPlayer, validMovesSet]);
+
+  // Memoize card click handler
+  const handleCardClick = useCallback((cardId: string) => {
+    onCardClick(cardId);
+  }, [onCardClick]);
+
+  return (
+    <div className="relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 contain-layout">
       {/* Ambient sunset glow effects */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-gradient-to-b from-[hsl(35,80%,30%,0.1)] to-transparent rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-gradient-to-t from-[hsl(5,70%,20%,0.1)] to-transparent rounded-full blur-3xl pointer-events-none" />
       
-      {/* Dust particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(8)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1 h-1 bg-dust/30 rounded-full"
-            style={{
-              top: `${20 + Math.random() * 60}%`,
-              left: `${10 + Math.random() * 80}%`,
-              animation: `float ${4 + Math.random() * 3}s ease-in-out infinite`,
-              animationDelay: `${Math.random() * 3}s`,
-            }}
-          />
-        ))}
-      </div>
+      {/* Dust particles - memoized */}
+      <DustParticles />
       
       {/* Player 2 Zone (Top) */}
       <div className="absolute top-0 left-0 right-0 h-1/4 player2-zone pointer-events-none" />
@@ -145,21 +160,20 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
             className={`flex items-center justify-center ${getRowGapClass(rowCards.length)}`}
           >
             {rowCards.map((card, cardIndexInRow) => {
-              // Calculate dealing delay based on card position
               const totalCardIndex = cardsByRow.slice(0, rowIndex).reduce((sum, row) => sum + row.length, 0) + cardIndexInRow;
-              const dealDelay = totalCardIndex * 60; // 60ms stagger between cards
+              const dealDelay = totalCardIndex * 60;
               
               return (
                 <GameCard
                   key={card.id}
                   card={card}
-                  isValidMove={validMoves.includes(card.id)}
-                  isVictoryPath={victoryPathCards.includes(card.id)}
-                  isLossPath={lossPathCards.includes(card.id)}
+                  isValidMove={validMovesSet.has(card.id)}
+                  isVictoryPath={victoryPathSet.has(card.id)}
+                  isLossPath={lossPathSet.has(card.id)}
                   isDimmed={getDimmedState(card)}
                   isDealing={isDealing}
                   dealDelay={dealDelay}
-                  onClick={() => onCardClick(card.id)}
+                  onClick={() => handleCardClick(card.id)}
                 />
               );
             })}
@@ -181,4 +195,4 @@ export function GameBoard({ cards, validMoves, currentPlayer, victoryPathCards, 
       <div className="absolute bottom-0 left-0 right-0 h-1/4 player1-zone pointer-events-none" />
     </div>
   );
-}
+});
