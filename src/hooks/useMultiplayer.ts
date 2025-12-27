@@ -108,15 +108,51 @@ export function useMultiplayer() {
     };
   }, [room?.id]);
 
+  // Map database errors to safe user messages
+  const getSafeErrorMessage = (err: any): string => {
+    const errorCode = err?.code || '';
+    
+    const errorMap: Record<string, string> = {
+      '23505': 'This room code is already in use',
+      '23503': 'Invalid game configuration',
+      '42501': 'Permission denied',
+      'PGRST301': 'Unable to connect. Please try again.',
+    };
+
+    if (errorMap[errorCode]) {
+      return errorMap[errorCode];
+    }
+
+    if (errorCode.startsWith('PGRST') || errorCode.startsWith('42')) {
+      return 'Unable to process request. Please try again.';
+    }
+
+    return 'An error occurred. Please try again.';
+  };
+
+  // Validate player name (1-30 chars, no dangerous characters)
+  const validatePlayerName = (name: string): boolean => {
+    const trimmed = name.trim();
+    return trimmed.length >= 1 && trimmed.length <= 30 && !/[<>'"&]/.test(trimmed);
+  };
+
   // Create a new room
   const createRoom = useCallback(async (name: string): Promise<string | null> => {
     setIsLoading(true);
     setError(null);
-    setPlayerName(name);
+
+    // Validate player name
+    if (!validatePlayerName(name)) {
+      setError('Invalid name. Please use 1-30 characters without special symbols.');
+      setIsLoading(false);
+      return null;
+    }
+
+    setPlayerName(name.trim());
 
     try {
       const roomCode = generateRoomCode();
-      console.log('[Multiplayer] Creating room with code:', roomCode);
+      console.log('[Multiplayer] Creating room');
       
       const { data: roomData, error: roomError } = await supabase
         .from('game_rooms')
@@ -138,7 +174,7 @@ export function useMultiplayer() {
         .insert({
           room_id: roomData.id,
           player_id: playerId,
-          player_name: name,
+          player_name: name.trim(),
           is_host: true,
         });
 
@@ -168,27 +204,47 @@ export function useMultiplayer() {
       return roomCode;
     } catch (err: any) {
       console.error('[Multiplayer] Create room error:', err);
-      setError(err.message || 'Failed to create room');
+      setError(getSafeErrorMessage(err));
       return null;
     } finally {
       setIsLoading(false);
     }
   }, [playerId]);
 
+  // Validate room code format (4 digits)
+  const validateRoomCode = (code: string): boolean => {
+    const trimmed = code.trim();
+    return /^[0-9]{4}$/.test(trimmed);
+  };
+
   // Join an existing room
   const joinRoom = useCallback(async (code: string, name: string): Promise<boolean> => {
     setIsLoading(true);
     setError(null);
-    setPlayerName(name);
+
+    // Validate inputs before proceeding
+    if (!validateRoomCode(code)) {
+      setError('Invalid room code. Please enter a 4-digit code.');
+      setIsLoading(false);
+      return false;
+    }
+
+    if (!validatePlayerName(name)) {
+      setError('Invalid name. Please use 1-30 characters without special symbols.');
+      setIsLoading(false);
+      return false;
+    }
+
+    setPlayerName(name.trim());
 
     try {
-      console.log('[Multiplayer] Joining room with code:', code);
+      console.log('[Multiplayer] Joining room');
       
       // Find room by code
       const { data: roomData, error: roomError } = await supabase
         .from('game_rooms')
         .select('*')
-        .eq('room_code', code.toUpperCase())
+        .eq('room_code', code.trim().toUpperCase())
         .maybeSingle();
 
       if (roomError) throw roomError;
@@ -216,7 +272,7 @@ export function useMultiplayer() {
           .insert({
             room_id: roomData.id,
             player_id: playerId,
-            player_name: name,
+            player_name: name.trim(),
             is_host: false,
           });
 
@@ -248,7 +304,7 @@ export function useMultiplayer() {
       return true;
     } catch (err: any) {
       console.error('[Multiplayer] Join room error:', err);
-      setError(err.message || 'Failed to join room');
+      setError(getSafeErrorMessage(err));
       return false;
     } finally {
       setIsLoading(false);
