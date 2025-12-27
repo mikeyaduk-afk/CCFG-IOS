@@ -153,10 +153,7 @@ export function Game() {
       <TitleScreen
         onPlay={() => setPhase('config')}
         onRules={() => setPhase('rules')}
-        onMultiplayer={() => {
-          playSound('menu');
-          setPhase('multiplayer');
-        }}
+        onMultiplayer={() => setPhase('multiplayer')}
       />
     );
   }
