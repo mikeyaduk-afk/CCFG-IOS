@@ -141,6 +141,7 @@ export function Game() {
       <RulesScreen
         onBack={() => setPhase('playing')}
         onPlay={() => setPhase('playing')}
+        isFromGame
       />
     );
   }
