@@ -161,15 +161,9 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
     
     // Capture values at effect start to avoid stale closures
     const { nextPlayer, discardSheriff, pathCards } = pendingLoss;
-    const currentDiscardCount = discardedCardTypes.length;
     
     // Step 1: Show loss path for 1.5 seconds, then start flipping cards back
     const step1Timer = setTimeout(() => {
-      // Track discarded sheriffs
-      if (discardSheriff) {
-        setDiscardedCardTypes(prev => [...prev, 'sheriff']);
-      }
-      
       // Flip all cards back - keep the SAME card types, just flip them face-down
       setGameState(prev => ({
         ...prev,
@@ -182,8 +176,14 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
 
     // Step 2: After flip animation fully completes (cards showing backs), swap in new cards
     const step2Timer = setTimeout(() => {
+      // Track discarded sheriffs now (after the popup has been dismissed and path shown)
+      if (discardSheriff) {
+        setDiscardedCardTypes(prev => [...prev, 'sheriff']);
+      }
+      
       // Create modified config excluding discarded cards
       const modifiedConfig = { ...deckConfig };
+      const currentDiscardCount = discardedCardTypes.length;
       const totalDiscards = currentDiscardCount + (discardSheriff ? 1 : 0);
       modifiedConfig.sheriff = Math.max(0, deckConfig.sheriff - totalDiscards);
       
