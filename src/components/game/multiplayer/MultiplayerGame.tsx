@@ -1,12 +1,15 @@
 import { memo, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Home, Users, Star, ArrowRight } from 'lucide-react';
+import { Home, Users, Star, ArrowRight, Settings, BookOpen } from 'lucide-react';
 import { GameBoard } from '../GameBoard';
 import { ActionReveal } from '../ActionReveal';
-import { WinScreen } from '../WinScreen';
+import { RulesScreen } from '../RulesScreen';
 import { GamePlayer } from '@/types/multiplayer';
 import { Card, GameState, DeckConfig, GameMode } from '@/types/game';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { HostControlsModal } from './HostControlsModal';
+import { DeckConfigModal } from './DeckConfigModal';
+import { MultiplayerWinScreen } from './MultiplayerWinScreen';
 
 interface MultiplayerGameProps {
   gameState: GameState;
@@ -24,7 +27,13 @@ interface MultiplayerGameProps {
   onBoardReset: () => void;
   onVictoryFinalize: () => void;
   onPassTurn: () => void;
-  onPlayAgain: () => void;
+  onPlayAgainSameTeams: () => void;
+  onPlayAgainRandomTeams: () => void;
+  onAssignNewTeams: () => void;
+  onRestartGame: () => void;
+  onUpdateConfig: (mode: GameMode, config: DeckConfig) => void;
+  onUpdatePlayerTeam: (playerRecordId: string, team: 1 | 2 | null) => void;
+  onSetDeputy: (playerRecordId: string) => void;
   onLeave: () => void;
 }
 
@@ -44,10 +53,19 @@ export const MultiplayerGame = memo(function MultiplayerGame({
   onBoardReset,
   onVictoryFinalize,
   onPassTurn,
-  onPlayAgain,
+  onPlayAgainSameTeams,
+  onPlayAgainRandomTeams,
+  onAssignNewTeams,
+  onRestartGame,
+  onUpdateConfig,
+  onUpdatePlayerTeam,
+  onSetDeputy,
   onLeave,
 }: MultiplayerGameProps) {
   const [isDealing, setIsDealing] = useState(true);
+  const [showRules, setShowRules] = useState(false);
+  const [showHostControls, setShowHostControls] = useState(false);
+  const [showDeckConfig, setShowDeckConfig] = useState(false);
   const { playSound, playCardSound, playWinSound } = useSoundEffects();
   
   // Find current active player's name
@@ -120,22 +138,76 @@ export const MultiplayerGame = memo(function MultiplayerGame({
     onDeclareWinner(team);
   };
 
+  // Handle opening rules
+  const handleOpenRules = () => {
+    playSound('rules');
+    setShowRules(true);
+  };
+
+  // Handle deck config save with restart
+  const handleSaveConfig = (mode: GameMode, config: DeckConfig) => {
+    onUpdateConfig(mode, config);
+    onRestartGame();
+  };
+
+  // Show rules screen
+  if (showRules) {
+    return (
+      <RulesScreen
+        onBack={() => setShowRules(false)}
+        onPlay={() => setShowRules(false)}
+        isFromGame={true}
+      />
+    );
+  }
+
   return (
     <div className="h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col overflow-hidden relative animate-[fade-in_0.4s_ease-out]">
       {/* Sunset glow overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
       
+      {/* Host Controls Modal */}
+      <HostControlsModal
+        open={showHostControls}
+        onOpenChange={setShowHostControls}
+        players={players}
+        onUpdatePlayerTeam={onUpdatePlayerTeam}
+        onSetDeputy={onSetDeputy}
+        onApplyChanges={() => {}}
+      />
+
+      {/* Deck Config Modal */}
+      <DeckConfigModal
+        open={showDeckConfig}
+        onOpenChange={setShowDeckConfig}
+        currentMode={gameMode}
+        currentConfig={deckConfig}
+        onSave={handleSaveConfig}
+      />
+
       {/* Top Bar */}
       <div className="flex items-center justify-between p-2 shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onLeave}
-          className="text-sand/70 hover:text-gold font-western"
-        >
-          <Home className="w-4 h-4 mr-1" />
-          Leave
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onLeave}
+            className="text-sand/70 hover:text-gold font-western"
+          >
+            <Home className="w-4 h-4 mr-1" />
+            Leave
+          </Button>
+          
+          {/* Rules button - all players */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleOpenRules}
+            className="text-sand/70 hover:text-gold"
+          >
+            <BookOpen className="w-4 h-4" />
+          </Button>
+        </div>
         
         {/* Current turn indicator */}
         <div className={`flex items-center gap-2 px-3 py-1 rounded-lg border ${
@@ -158,16 +230,40 @@ export const MultiplayerGame = memo(function MultiplayerGame({
           )}
         </div>
 
-        {/* Team indicator */}
-        {myTeam && (
-          <div className={`px-3 py-1 rounded-lg ${
-            myTeam === 1 ? 'bg-blue-500/20 border border-blue-500/50' : 'bg-red-500/20 border border-red-500/50'
-          }`}>
-            <span className={`font-western text-xs ${myTeam === 1 ? 'text-blue-400' : 'text-red-400'}`}>
-              Team {myTeam}
-            </span>
-          </div>
-        )}
+        {/* Team indicator + Host controls */}
+        <div className="flex items-center gap-2">
+          {isHost && (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowHostControls(true)}
+                className="text-sand/70 hover:text-gold"
+                title="Team Management"
+              >
+                <Users className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowDeckConfig(true)}
+                className="text-sand/70 hover:text-gold"
+                title="Edit Deck & Restart"
+              >
+                <Settings className="w-4 h-4" />
+              </Button>
+            </>
+          )}
+          {myTeam && (
+            <div className={`px-3 py-1 rounded-lg ${
+              myTeam === 1 ? 'bg-blue-500/20 border border-blue-500/50' : 'bg-red-500/20 border border-red-500/50'
+            }`}>
+              <span className={`font-western text-xs ${myTeam === 1 ? 'text-blue-400' : 'text-red-400'}`}>
+                Team {myTeam}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Team indicators on sides */}
@@ -267,12 +363,13 @@ export const MultiplayerGame = memo(function MultiplayerGame({
 
       {/* Win Screen */}
       {gameState.gameOver && gameState.winner && (
-        <WinScreen
+        <MultiplayerWinScreen
           winner={gameState.winner}
-          onPlayAgain={onPlayAgain}
-          onNewGame={onLeave}
-          isMultiplayer={true}
           isHost={isHost}
+          onPlayAgainSameTeams={onPlayAgainSameTeams}
+          onPlayAgainRandomTeams={onPlayAgainRandomTeams}
+          onAssignNewTeams={onAssignNewTeams}
+          onLeave={onLeave}
         />
       )}
 
