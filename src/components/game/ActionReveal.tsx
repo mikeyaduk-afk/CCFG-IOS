@@ -146,7 +146,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
           }}
         >
           {/* Inner container to mask shimmer effect */}
-          <div className="w-full h-full rounded-xl overflow-hidden">
+          <div className="w-full h-full rounded-xl overflow-hidden relative">
             {/* Animated card image */}
             <img
               src={cardImages[card.type]}
