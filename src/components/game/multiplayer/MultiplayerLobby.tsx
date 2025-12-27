@@ -1,8 +1,10 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Crown, LogOut, Users, Play } from 'lucide-react';
+import { Crown, LogOut, Users, Play, Settings } from 'lucide-react';
 import { GamePlayer, GameRoom } from '@/types/multiplayer';
+import { DeckConfig, GameMode } from '@/types/game';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { DeckConfigModal } from './DeckConfigModal';
 
 interface MultiplayerLobbyProps {
   room: GameRoom;
@@ -10,6 +12,7 @@ interface MultiplayerLobbyProps {
   isHost: boolean;
   onLeave: () => void;
   onStartTeamSelection: () => void;
+  onUpdateConfig: (mode: GameMode, config: DeckConfig) => void;
 }
 
 export const MultiplayerLobby = memo(function MultiplayerLobby({
@@ -18,8 +21,10 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
   isHost,
   onLeave,
   onStartTeamSelection,
+  onUpdateConfig,
 }: MultiplayerLobbyProps) {
   const { playSound } = useSoundEffects();
+  const [configModalOpen, setConfigModalOpen] = useState(false);
 
   const handleLeave = () => {
     playSound('menu');
@@ -31,6 +36,16 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
     onStartTeamSelection();
   };
 
+  const handleOpenConfig = () => {
+    if (isHost) {
+      playSound('menu');
+      setConfigModalOpen(true);
+    }
+  };
+
+  const handleSaveConfig = (mode: GameMode, config: DeckConfig) => {
+    onUpdateConfig(mode, config);
+  };
 
   const minPlayersReached = players.length >= 2;
 
@@ -68,14 +83,33 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
         </p>
       </div>
 
-      {/* Game mode indicator */}
+      {/* Game mode indicator - clickable for host */}
       <div className="relative z-10 text-center mb-6">
-        <span className="inline-block px-4 py-2 bg-primary/20 border border-primary/40 rounded-full">
+        <button
+          onClick={handleOpenConfig}
+          disabled={!isHost}
+          className={`inline-flex items-center gap-2 px-4 py-2 bg-primary/20 border border-primary/40 rounded-full transition-all ${
+            isHost ? 'hover:bg-primary/30 hover:border-primary/60 cursor-pointer' : 'cursor-default'
+          }`}
+        >
           <span className="font-western text-primary text-sm capitalize">
             {room.game_mode} Mode
           </span>
-        </span>
+          {isHost && <Settings className="w-4 h-4 text-primary" />}
+        </button>
+        {isHost && (
+          <p className="text-sand/50 text-xs mt-1 font-western">Tap to change</p>
+        )}
       </div>
+
+      {/* Deck Config Modal */}
+      <DeckConfigModal
+        open={configModalOpen}
+        onOpenChange={setConfigModalOpen}
+        currentMode={room.game_mode}
+        currentConfig={room.deck_config}
+        onSave={handleSaveConfig}
+      />
 
       {/* Players list */}
       <div className="relative z-10 flex-1 overflow-auto">

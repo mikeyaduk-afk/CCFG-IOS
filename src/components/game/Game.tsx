@@ -185,6 +185,7 @@ export function Game() {
           isHost={multiplayer.isHost}
           onStartTeamSelection={multiplayer.startTeamSelection}
           onLeave={handleBackFromMultiplayer}
+          onUpdateConfig={multiplayer.updateGameConfig}
         />
       );
     }
