@@ -22,6 +22,16 @@ export function Game() {
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
   const { imagesLoaded, loadProgress } = useImagePreloader();
 
+  // Handle dealing animation completion - must be before any conditional returns
+  useEffect(() => {
+    if (isDealing) {
+      const timer = setTimeout(() => {
+        setIsDealing(false);
+      }, 1200);
+      return () => clearTimeout(timer);
+    }
+  }, [isDealing]);
+
   // Show loading screen while images preload
   if (!imagesLoaded) {
     return (
@@ -54,16 +64,6 @@ export function Game() {
   const handleResumeGame = () => {
     setPhase('playing');
   };
-
-  // Handle dealing animation completion
-  useEffect(() => {
-    if (isDealing) {
-      const timer = setTimeout(() => {
-        setIsDealing(false);
-      }, 1200); // Total dealing animation time
-      return () => clearTimeout(timer);
-    }
-  }, [isDealing]);
 
   const handlePlayAgain = () => {
     // Loser goes first on rematch - opposite of who won
