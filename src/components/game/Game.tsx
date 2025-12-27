@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode } from '@/types/game';
 import { useGameState } from '@/hooks/useGameState';
+import { useImagePreloader } from '@/hooks/useImagePreloader';
 import { TitleScreen } from './TitleScreen';
 import { RulesScreen } from './RulesScreen';
 import { DeckConfig } from './DeckConfig';
@@ -19,6 +20,25 @@ export function Game() {
   const [gameMode, setGameMode] = useState<GameMode>('classic');
   const [isDealing, setIsDealing] = useState(false);
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
+  const { imagesLoaded, loadProgress } = useImagePreloader();
+
+  // Show loading screen while images preload
+  if (!imagesLoaded) {
+    return (
+      <div className="h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center">
+        <div className="text-center">
+          <h1 className="font-western text-4xl text-gold mb-8 animate-pulse">LOADING...</h1>
+          <div className="w-64 h-3 bg-card rounded-full border border-border overflow-hidden">
+            <div 
+              className="h-full bg-gradient-to-r from-amber-600 to-gold transition-all duration-200 ease-out"
+              style={{ width: `${loadProgress}%` }}
+            />
+          </div>
+          <p className="text-sand/60 mt-4 font-western text-sm">{loadProgress}%</p>
+        </div>
+      </div>
+    );
+  }
 
   // Only show resume button when coming from game screen (configFromGame phase)
   const showResumeButton = phase === 'configFromGame' && !gameState.gameOver;
