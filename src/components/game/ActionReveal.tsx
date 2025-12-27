@@ -138,7 +138,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
         />
         
         <div 
-          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl relative z-30 overflow-hidden"
+          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl relative z-30"
           style={{
             animation: 'card-pop 0.15s ease-out, card-float 3s ease-in-out 0.15s infinite',
             boxShadow: `0 0 60px ${colors.glow}50, 0 0 100px ${colors.glow}30, 0 20px 60px rgba(0,0,0,0.6)`,
