@@ -102,7 +102,7 @@ export const voiceCardSoundMap: Record<string, SoundEffect> = {
 export function useSoundEffects(audioSettings?: AudioSettings) {
   const audioCache = useRef<Map<SoundEffect, HTMLAudioElement>>(new Map());
 
-  const playSound = useCallback((sound: SoundEffect) => {
+  const playSound = useCallback((sound: SoundEffect, volume: number = 1) => {
     try {
       // Get or create audio element
       let audio = audioCache.current.get(sound);
@@ -112,7 +112,8 @@ export function useSoundEffects(audioSettings?: AudioSettings) {
         audioCache.current.set(sound, audio);
       }
       
-      // Reset and play
+      // Set volume and play
+      audio.volume = Math.max(0, Math.min(1, volume));
       audio.currentTime = 0;
       audio.play().catch(() => {
         // Ignore autoplay errors
@@ -137,8 +138,14 @@ export function useSoundEffects(audioSettings?: AudioSettings) {
       const voiceSound = voiceCardSoundMap[cardType];
       if (voiceSound) {
         playSound(voiceSound);
-        return;
       }
+      
+      // Also play regular sound at 33% volume
+      const regularSound = cardSoundMap[cardType];
+      if (regularSound) {
+        playSound(regularSound, 0.33);
+      }
+      return;
     }
     
     // Regular card sounds (only for action cards and sheriff when not in audio description mode)
