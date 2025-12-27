@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo, useMemo } from 'react';
 import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG, LAW_DECK_CONFIG, LUCK_DECK_CONFIG, GameMode } from '@/types/game';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -59,8 +59,7 @@ const modeConfigs: Record<Exclude<GameMode, 'custom'>, DeckConfigType> = {
   luck: LUCK_DECK_CONFIG,
 };
 
-function CardCountDisplay({ config, isDrinking = false }: { config: DeckConfigType; isDrinking?: boolean }) {
-  // For drinking mode, show drink first after sheriff
+const CardCountDisplay = memo(function CardCountDisplay({ config, isDrinking = false }: { config: DeckConfigType; isDrinking?: boolean }) {
   const cardTypes: (keyof DeckConfigType)[] = isDrinking
     ? ['pathway', 'sheriff', 'drink', 'draw', 'stickem', 'lasso', 'ride']
     : ['pathway', 'sheriff', 'draw', 'drink', 'stickem', 'lasso', 'ride'];
@@ -85,9 +84,39 @@ function CardCountDisplay({ config, isDrinking = false }: { config: DeckConfigTy
       ))}
     </div>
   );
-}
+});
 
-export function DeckConfig({ onStartGame, onResumeGame, hasActiveGame = false }: DeckConfigProps) {
+// Memoized dust particles component
+const DustParticles = memo(function DustParticles() {
+  const particles = useMemo(() => 
+    Array.from({ length: 10 }, (_, i) => ({
+      id: i,
+      top: `${Math.random() * 100}%`,
+      left: `${Math.random() * 100}%`,
+      duration: `${3 + Math.random() * 4}s`,
+      delay: `${Math.random() * 2}s`,
+    })), []
+  );
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className="absolute w-1 h-1 bg-dust/30 rounded-full will-change-transform"
+          style={{
+            top: p.top,
+            left: p.left,
+            animation: `float ${p.duration} ease-in-out infinite`,
+            animationDelay: p.delay,
+          }}
+        />
+      ))}
+    </div>
+  );
+});
+
+export const DeckConfig = memo(function DeckConfig({ onStartGame, onResumeGame, hasActiveGame = false }: DeckConfigProps) {
   const [selectedMode, setSelectedMode] = useState<GameMode>('classic');
   const [customConfig, setCustomConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
 
@@ -117,21 +146,8 @@ export function DeckConfig({ onStartGame, onResumeGame, hasActiveGame = false }:
       {/* Sunset overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
       
-      {/* Dust particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(10)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1 h-1 bg-dust/30 rounded-full"
-            style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              animation: `float ${3 + Math.random() * 4}s ease-in-out infinite`,
-              animationDelay: `${Math.random() * 2}s`,
-            }}
-          />
-        ))}
-      </div>
+      {/* Dust particles - memoized */}
+      <DustParticles />
 
       <h1 
         className="font-western text-4xl sm:text-5xl text-gold mb-2 text-center relative z-10"
@@ -263,4 +279,4 @@ export function DeckConfig({ onStartGame, onResumeGame, hasActiveGame = false }:
       <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold/50 to-transparent" />
     </div>
   );
-}
+});

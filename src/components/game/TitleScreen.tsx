@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Play, BookOpen } from 'lucide-react';
 import { useImagePreloader } from '@/hooks/useImagePreloader';
@@ -7,30 +8,47 @@ interface TitleScreenProps {
   onRules: () => void;
 }
 
-export function TitleScreen({ onPlay, onRules }: TitleScreenProps) {
+// Memoized dust particles component
+const DustParticles = memo(function DustParticles() {
+  const particles = useMemo(() => 
+    Array.from({ length: 20 }, (_, i) => ({
+      id: i,
+      top: `${Math.random() * 100}%`,
+      left: `${Math.random() * 100}%`,
+      duration: `${3 + Math.random() * 4}s`,
+      delay: `${Math.random() * 2}s`,
+    })), []
+  );
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className="absolute w-1 h-1 bg-dust/40 rounded-full will-change-transform"
+          style={{
+            top: p.top,
+            left: p.left,
+            animation: `float ${p.duration} ease-in-out infinite`,
+            animationDelay: p.delay,
+          }}
+        />
+      ))}
+    </div>
+  );
+});
+
+export const TitleScreen = memo(function TitleScreen({ onPlay, onRules }: TitleScreenProps) {
   // Preload card images while on title screen
-  const { imagesLoaded, loadProgress } = useImagePreloader();
+  useImagePreloader();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden animate-[fade-in_0.4s_ease-out]">
       {/* Sunset gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,80%,15%,0.3)] via-transparent to-[hsl(35,80%,20%,0.2)] pointer-events-none" />
       
-      {/* Dust particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1 h-1 bg-dust/40 rounded-full"
-            style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              animation: `float ${3 + Math.random() * 4}s ease-in-out infinite`,
-              animationDelay: `${Math.random() * 2}s`,
-            }}
-          />
-        ))}
-      </div>
+      {/* Dust particles - memoized */}
+      <DustParticles />
 
       {/* Decorative rope border top */}
       <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
@@ -121,4 +139,4 @@ export function TitleScreen({ onPlay, onRules }: TitleScreenProps) {
       <div className="absolute bottom-4 right-4 text-gold/30 text-2xl">✦</div>
     </div>
   );
-}
+});

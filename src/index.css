@@ -175,6 +175,16 @@
     font-family: 'Ace of Spades', cursive;
   }
 
+  /* Performance optimizations */
+  .contain-layout {
+    contain: layout;
+  }
+
+  .gpu-accelerated {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
   /* Floating dust animation */
   @keyframes float {
     0%, 100% {
