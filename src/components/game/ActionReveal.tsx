@@ -101,7 +101,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
       <button
         onClick={() => handleClaim(2)}
         className={cn(
-          "flex-[0.7] flex flex-col items-center justify-center p-3 transition-all duration-200 relative",
+          "flex-[0.4] flex flex-col items-center justify-center p-2 transition-all duration-200 relative",
           "active:bg-player2/40",
           "border-t-4 border-player2/60"
         )}
@@ -189,7 +189,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
       <button
         onClick={() => handleClaim(1)}
         className={cn(
-          "flex-[0.7] flex flex-col items-center justify-center p-3 transition-all duration-200 relative",
+          "flex-[0.4] flex flex-col items-center justify-center p-2 transition-all duration-200 relative",
           "active:bg-player1/40",
           "border-t-4 border-player1/60"
         )}
