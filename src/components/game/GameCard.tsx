@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { Card } from '@/types/game';
 import { cn } from '@/lib/utils';
 
@@ -43,6 +43,8 @@ export const GameCard = memo(function GameCard({
   dealDelay = 0,
   onClick 
 }: GameCardProps) {
+  // Memoize random delay to avoid recalculating on every render
+  const shimmerDelay = useMemo(() => `${Math.random() * 2}s`, [card.id]);
   return (
     <div
       className={cn(
@@ -90,13 +92,7 @@ export const GameCard = memo(function GameCard({
           <img
             src={cardImages[card.type]}
             alt={card.type}
-            className={cn(
-              "w-full h-full object-cover rounded-md transition-transform",
-              card.isFlipped && "animate-card-sway"
-            )}
-            style={{
-              animationDelay: `${Math.random() * 2}s`,
-            }}
+            className="w-full h-full object-cover rounded-md"
             draggable={false}
             loading="eager"
             decoding="async"
@@ -112,7 +108,7 @@ export const GameCard = memo(function GameCard({
                 style={{
                   background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%)',
                   animation: 'shimmer 4s ease-in-out infinite',
-                  animationDelay: `${Math.random() * 2}s`,
+                  animationDelay: shimmerDelay,
                 }}
               />
             </div>
