@@ -11,6 +11,7 @@ import rulesSfx from '@/assets/sfx/rules.wav';
 import selectmodeSfx from '@/assets/sfx/selectmode.wav';
 import startgameSfx from '@/assets/sfx/startgame.wav';
 import menuSfx from '@/assets/sfx/menu.wav';
+import claimgoldSfx from '@/assets/sfx/claimgold.wav';
 
 export type SoundEffect = 
   | 'stickem' 
@@ -22,7 +23,8 @@ export type SoundEffect =
   | 'rules' 
   | 'selectmode' 
   | 'startgame' 
-  | 'menu';
+  | 'menu'
+  | 'claimgold';
 
 const soundFiles: Record<SoundEffect, string> = {
   stickem: stickemSfx,
@@ -35,6 +37,7 @@ const soundFiles: Record<SoundEffect, string> = {
   selectmode: selectmodeSfx,
   startgame: startgameSfx,
   menu: menuSfx,
+  claimgold: claimgoldSfx,
 };
 
 // Map card types to their sound effects
