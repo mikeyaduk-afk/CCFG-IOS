@@ -26,6 +26,11 @@ export interface DeckConfig {
   ride: number;
 }
 
+export interface AudioSettings {
+  audioDescription: boolean;
+  pathwayAudio: boolean;
+}
+
 export interface GameState {
   cards: Card[];
   currentPlayer: 1 | 2;
@@ -99,3 +104,8 @@ export const CARD_DESCRIPTIONS: Record<CardType, { title: string; action: string
 // Diamond layout: 1-2-3-4-3-2-1 cards per row
 export const BOARD_LAYOUT = [1, 2, 3, 4, 3, 2, 1];
 export const TOTAL_CARDS = BOARD_LAYOUT.reduce((a, b) => a + b, 0); // 16 cards
+
+export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
+  audioDescription: false,
+  pathwayAudio: true,
+};

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode } from '@/types/game';
+import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode, AudioSettings, DEFAULT_AUDIO_SETTINGS } from '@/types/game';
 import { useGameState } from '@/hooks/useGameState';
 import { useImagePreloader } from '@/hooks/useImagePreloader';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
@@ -19,10 +19,11 @@ export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
   const [deckConfig, setDeckConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
   const [gameMode, setGameMode] = useState<GameMode>('classic');
+  const [audioSettings, setAudioSettings] = useState<AudioSettings>(DEFAULT_AUDIO_SETTINGS);
   const [isDealing, setIsDealing] = useState(false);
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
   const { imagesLoaded, loadProgress } = useImagePreloader();
-  const { playSound, playCardSound } = useSoundEffects();
+  const { playSound, playCardSound, playWinSound } = useSoundEffects(audioSettings);
 
   // Wrapper for flipCard that plays sounds
   const handleFlipCard = (cardId: string) => {
@@ -59,9 +60,9 @@ export function Game() {
   // Play sound when victory path is shown
   useEffect(() => {
     if (gameState.showingVictoryPath) {
-      playSound('gameover');
+      playWinSound(gameState.winner!);
     }
-  }, [gameState.showingVictoryPath, playSound]);
+  }, [gameState.showingVictoryPath, playWinSound, gameState.winner]);
 
   // Play sound when loss path is shown
   useEffect(() => {
@@ -91,9 +92,10 @@ export function Game() {
   // Only show resume button when coming from game screen (configFromGame phase)
   const showResumeButton = phase === 'configFromGame' && !gameState.gameOver;
 
-  const handleStartGame = (config: DeckConfigType, mode: GameMode) => {
+  const handleStartGame = (config: DeckConfigType, mode: GameMode, newAudioSettings: AudioSettings) => {
     setDeckConfig(config);
     setGameMode(mode);
+    setAudioSettings(newAudioSettings);
     setIsDealing(true);
     resetGame();
     setPhase('playing');
@@ -149,6 +151,7 @@ export function Game() {
         onStartGame={handleStartGame} 
         onResumeGame={handleResumeGame}
         hasActiveGame={showResumeButton}
+        initialAudioSettings={audioSettings}
       />
     );
   }

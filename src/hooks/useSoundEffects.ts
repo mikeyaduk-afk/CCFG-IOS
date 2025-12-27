@@ -1,6 +1,7 @@
 import { useCallback, useRef } from 'react';
+import { AudioSettings } from '@/types/game';
 
-// Import sound files
+// Import regular sound files
 import stickemSfx from '@/assets/sfx/stickem.wav';
 import drawSfx from '@/assets/sfx/draw.wav';
 import lassoSfx from '@/assets/sfx/lasso.wav';
@@ -14,6 +15,17 @@ import menuSfx from '@/assets/sfx/menu.wav';
 import claimgoldSfx from '@/assets/sfx/claimgold.wav';
 import losepathSfx from '@/assets/sfx/losepath.wav';
 
+// Import voice announcement files
+import voiceDrawSfx from '@/assets/sfx/voice/draw.mp3';
+import voiceDrinkSfx from '@/assets/sfx/voice/drink.mp3';
+import voiceStickemSfx from '@/assets/sfx/voice/stickem.mp3';
+import voiceLassoSfx from '@/assets/sfx/voice/lasso.mp3';
+import voicePathwaySfx from '@/assets/sfx/voice/pathway.mp3';
+import voiceRideSfx from '@/assets/sfx/voice/ride.mp3';
+import voiceSheriffSfx from '@/assets/sfx/voice/sheriff.mp3';
+import voicePosse1WinsSfx from '@/assets/sfx/voice/posse1wins.mp3';
+import voicePosse2WinsSfx from '@/assets/sfx/voice/posse2wins.mp3';
+
 export type SoundEffect = 
   | 'stickem' 
   | 'draw' 
@@ -26,7 +38,18 @@ export type SoundEffect =
   | 'startgame' 
   | 'menu'
   | 'claimgold'
-  | 'losepath';
+  | 'losepath'
+  | 'pathway'
+  | 'ride'
+  | 'voice_stickem'
+  | 'voice_draw'
+  | 'voice_lasso'
+  | 'voice_drink'
+  | 'voice_sheriff'
+  | 'voice_pathway'
+  | 'voice_ride'
+  | 'voice_posse1wins'
+  | 'voice_posse2wins';
 
 const soundFiles: Record<SoundEffect, string> = {
   stickem: stickemSfx,
@@ -41,9 +64,20 @@ const soundFiles: Record<SoundEffect, string> = {
   menu: menuSfx,
   claimgold: claimgoldSfx,
   losepath: losepathSfx,
+  pathway: stickemSfx, // Placeholder - pathway doesn't have a regular sfx
+  ride: stickemSfx, // Placeholder - ride uses stickem sfx normally
+  voice_stickem: voiceStickemSfx,
+  voice_draw: voiceDrawSfx,
+  voice_lasso: voiceLassoSfx,
+  voice_drink: voiceDrinkSfx,
+  voice_sheriff: voiceSheriffSfx,
+  voice_pathway: voicePathwaySfx,
+  voice_ride: voiceRideSfx,
+  voice_posse1wins: voicePosse1WinsSfx,
+  voice_posse2wins: voicePosse2WinsSfx,
 };
 
-// Map card types to their sound effects
+// Map card types to their regular sound effects
 export const cardSoundMap: Record<string, SoundEffect> = {
   stickem: 'stickem',
   draw: 'draw',
@@ -52,7 +86,18 @@ export const cardSoundMap: Record<string, SoundEffect> = {
   sheriff: 'sheriff',
 };
 
-export function useSoundEffects() {
+// Map card types to their voice announcement sounds
+export const voiceCardSoundMap: Record<string, SoundEffect> = {
+  stickem: 'voice_stickem',
+  draw: 'voice_draw',
+  lasso: 'voice_lasso',
+  drink: 'voice_drink',
+  sheriff: 'voice_sheriff',
+  pathway: 'voice_pathway',
+  ride: 'voice_ride',
+};
+
+export function useSoundEffects(audioSettings?: AudioSettings) {
   const audioCache = useRef<Map<SoundEffect, HTMLAudioElement>>(new Map());
 
   const playSound = useCallback((sound: SoundEffect) => {
@@ -76,11 +121,38 @@ export function useSoundEffects() {
   }, []);
 
   const playCardSound = useCallback((cardType: string) => {
+    // Check if audio description mode is enabled
+    if (audioSettings?.audioDescription) {
+      // For pathway, check if pathway audio is enabled
+      if (cardType === 'pathway') {
+        if (audioSettings.pathwayAudio) {
+          playSound('voice_pathway');
+        }
+        return;
+      }
+      
+      // Play voice announcement for action cards and sheriff
+      const voiceSound = voiceCardSoundMap[cardType];
+      if (voiceSound) {
+        playSound(voiceSound);
+        return;
+      }
+    }
+    
+    // Regular card sounds (only for action cards and sheriff when not in audio description mode)
     const sound = cardSoundMap[cardType];
     if (sound) {
       playSound(sound);
     }
-  }, [playSound]);
+  }, [playSound, audioSettings?.audioDescription, audioSettings?.pathwayAudio]);
 
-  return { playSound, playCardSound };
+  const playWinSound = useCallback((winner: 1 | 2) => {
+    if (audioSettings?.audioDescription) {
+      playSound(winner === 1 ? 'voice_posse1wins' : 'voice_posse2wins');
+    } else {
+      playSound('gameover');
+    }
+  }, [playSound, audioSettings?.audioDescription]);
+
+  return { playSound, playCardSound, playWinSound };
 }
