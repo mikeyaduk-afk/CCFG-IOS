@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, forwardRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Play, BookOpen, Users } from 'lucide-react';
 import { useImagePreloader } from '@/hooks/useImagePreloader';
@@ -10,8 +10,8 @@ interface TitleScreenProps {
   onMultiplayer: () => void;
 }
 
-// Memoized dust particles component
-const DustParticles = memo(function DustParticles() {
+// Memoized dust particles component with forwardRef to avoid warnings
+const DustParticles = memo(forwardRef<HTMLDivElement>(function DustParticles(_, ref) {
   const particles = useMemo(() => 
     Array.from({ length: 20 }, (_, i) => ({
       id: i,
@@ -23,7 +23,7 @@ const DustParticles = memo(function DustParticles() {
   );
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+    <div ref={ref} className="absolute inset-0 overflow-hidden pointer-events-none">
       {particles.map((p) => (
         <div
           key={p.id}
@@ -38,7 +38,7 @@ const DustParticles = memo(function DustParticles() {
       ))}
     </div>
   );
-});
+}));
 
 export const TitleScreen = memo(function TitleScreen({ onPlay, onRules, onMultiplayer }: TitleScreenProps) {
   // Preload card images while on title screen

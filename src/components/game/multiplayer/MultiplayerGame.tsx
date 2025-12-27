@@ -269,8 +269,10 @@ export const MultiplayerGame = memo(function MultiplayerGame({
       {gameState.gameOver && gameState.winner && (
         <WinScreen
           winner={gameState.winner}
-          onPlayAgain={isHost ? onPlayAgain : () => {}}
+          onPlayAgain={onPlayAgain}
           onNewGame={onLeave}
+          isMultiplayer={true}
+          isHost={isHost}
         />
       )}
 
