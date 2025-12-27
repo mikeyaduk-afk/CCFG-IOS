@@ -46,7 +46,7 @@ export const GameCard = memo(function GameCard({
   return (
     <div
       className={cn(
-        'relative cursor-pointer transition-all duration-300 rounded-xl',
+        'relative cursor-pointer transition-all duration-300 rounded-md',
         // Mobile-first sizing - 20% larger while fitting on screen
         'w-[67px] h-[96px] min-[400px]:w-[82px] min-[400px]:h-[116px] sm:w-[96px] sm:h-[134px] md:w-[115px] md:h-[158px]',
         isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
@@ -69,11 +69,11 @@ export const GameCard = memo(function GameCard({
         )}
       >
         {/* Card Back */}
-        <div className="card-back absolute inset-0 rounded-xl overflow-hidden shadow-lg">
+        <div className="card-back absolute inset-0 rounded-md overflow-hidden shadow-lg">
           <img
             src={cardBackSmall}
             alt="Card back"
-            className="w-full h-full object-cover rounded-xl"
+            className="w-full h-full object-cover rounded-md"
             draggable={false}
             loading="eager"
             decoding="async"
@@ -83,7 +83,7 @@ export const GameCard = memo(function GameCard({
         {/* Card Front */}
         <div 
           className={cn(
-            "card-front absolute inset-0 rounded-xl",
+            "card-front absolute inset-0 rounded-md",
             card.isFlipped && "flipped-card-glow"
           )}
         >
@@ -91,7 +91,7 @@ export const GameCard = memo(function GameCard({
             src={cardImages[card.type]}
             alt={card.type}
             className={cn(
-              "w-full h-full object-cover rounded-xl transition-transform",
+              "w-full h-full object-cover rounded-md transition-transform",
               card.isFlipped && "animate-card-sway"
             )}
             style={{
@@ -105,7 +105,7 @@ export const GameCard = memo(function GameCard({
           {/* Shimmer overlay on flipped cards */}
           {card.isFlipped && (
             <div 
-              className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl"
+              className="absolute inset-0 pointer-events-none overflow-hidden rounded-md"
             >
               <div 
                 className="absolute inset-0 w-[200%]"
