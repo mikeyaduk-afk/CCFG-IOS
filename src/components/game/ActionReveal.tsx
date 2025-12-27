@@ -145,25 +145,28 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
             border: `3px solid ${colors.primary}80`,
           }}
         >
-          {/* Animated card image */}
-          <img
-            src={cardImages[card.type]}
-            alt={card.type}
-            className="w-full h-full object-cover rounded-xl"
-            style={{
-              animation: 'card-sway 4s ease-in-out infinite, card-pulse 2s ease-in-out infinite',
-            }}
-            loading="eager"
-            decoding="sync"
-          />
-          {/* Light reflection effect */}
-          <div 
-            className="absolute inset-0 pointer-events-none rounded-xl"
-            style={{
-              background: 'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.1) 100%)',
-              animation: 'shimmer 3s ease-in-out infinite',
-            }}
-          />
+          {/* Inner container to mask shimmer effect */}
+          <div className="w-full h-full rounded-xl overflow-hidden">
+            {/* Animated card image */}
+            <img
+              src={cardImages[card.type]}
+              alt={card.type}
+              className="w-full h-full object-cover"
+              style={{
+                animation: 'card-sway 4s ease-in-out infinite, card-pulse 2s ease-in-out infinite',
+              }}
+              loading="eager"
+              decoding="sync"
+            />
+            {/* Light reflection effect */}
+            <div 
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: 'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.1) 100%)',
+                animation: 'shimmer 3s ease-in-out infinite',
+              }}
+            />
+          </div>
         </div>
       </div>
 
