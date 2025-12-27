@@ -63,14 +63,13 @@ export const MultiplayerMenu = memo(function MultiplayerMenu({
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,80%,15%,0.3)] via-transparent to-[hsl(35,80%,20%,0.2)] pointer-events-none" />
       
       {/* Back button */}
-      <Button
-        variant="ghost"
+      <button
         onClick={handleBack}
-        className="absolute top-4 left-4 text-sand/70 hover:text-gold font-western z-10"
+        className="absolute top-4 left-4 z-20 flex items-center gap-1 text-sand/70 hover:text-gold transition-colors font-western"
       >
-        <ArrowLeft className="w-5 h-5 mr-2" />
-        Back
-      </Button>
+        <ArrowLeft className="w-5 h-5" />
+        <span className="text-sm">Back</span>
+      </button>
 
       <div className="relative z-10 w-full max-w-sm">
         {/* Title */}

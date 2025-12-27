@@ -306,6 +306,9 @@ export const DeckConfig = memo(function DeckConfig({
       {/* Dust particles - memoized */}
       <DustParticles />
 
+      {/* Spacer when back button is present */}
+      {onBack && <div className="h-8" />}
+
       <h1 
         className="font-western text-4xl sm:text-5xl text-gold mb-2 text-center relative z-10"
         style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
