@@ -103,6 +103,11 @@ export function useSoundEffects(audioSettings?: AudioSettings) {
   const audioCache = useRef<Map<SoundEffect, HTMLAudioElement>>(new Map());
 
   const playSound = useCallback((sound: SoundEffect) => {
+    // Check if muted
+    if (audioSettings?.soundMode === 'mute') {
+      return;
+    }
+    
     try {
       // Get or create audio element
       let audio = audioCache.current.get(sound);
@@ -120,11 +125,16 @@ export function useSoundEffects(audioSettings?: AudioSettings) {
     } catch (error) {
       // Ignore errors
     }
-  }, []);
+  }, [audioSettings?.soundMode]);
 
   const playCardSound = useCallback((cardType: string) => {
+    // If muted, don't play anything
+    if (audioSettings?.soundMode === 'mute') {
+      return;
+    }
+    
     // Check if audio description mode is enabled
-    if (audioSettings?.audioDescription) {
+    if (audioSettings?.soundMode === 'audioDescription') {
       // For pathway, check if pathway audio is enabled
       if (cardType === 'pathway') {
         if (audioSettings.pathwayAudio) {
@@ -146,15 +156,19 @@ export function useSoundEffects(audioSettings?: AudioSettings) {
     if (sound) {
       playSound(sound);
     }
-  }, [playSound, audioSettings?.audioDescription, audioSettings?.pathwayAudio]);
+  }, [playSound, audioSettings?.soundMode, audioSettings?.pathwayAudio]);
 
   const playWinSound = useCallback((winner: 1 | 2) => {
-    if (audioSettings?.audioDescription) {
+    if (audioSettings?.soundMode === 'mute') {
+      return;
+    }
+    
+    if (audioSettings?.soundMode === 'audioDescription') {
       playSound(winner === 1 ? 'voice_posse1wins' : 'voice_posse2wins');
     } else {
       playSound('gameover');
     }
-  }, [playSound, audioSettings?.audioDescription]);
+  }, [playSound, audioSettings?.soundMode]);
 
   return { playSound, playCardSound, playWinSound };
 }

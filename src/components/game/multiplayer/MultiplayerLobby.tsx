@@ -2,9 +2,10 @@ import { memo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Crown, LogOut, Users, Play, Settings, X } from 'lucide-react';
 import { GamePlayer, GameRoom } from '@/types/multiplayer';
-import { DeckConfig, GameMode } from '@/types/game';
+import { DeckConfig, GameMode, AudioSettings, DEFAULT_AUDIO_SETTINGS } from '@/types/game';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { DeckConfigModal } from './DeckConfigModal';
+import { LobbySoundSettings } from './LobbySoundSettings';
 
 interface MultiplayerLobbyProps {
   room: GameRoom;
@@ -14,6 +15,8 @@ interface MultiplayerLobbyProps {
   onStartTeamSelection: () => void;
   onUpdateConfig: (mode: GameMode, config: DeckConfig) => void;
   onKickPlayer: (playerRecordId: string) => void;
+  audioSettings: AudioSettings;
+  onAudioSettingsChange: (settings: AudioSettings) => void;
 }
 
 export const MultiplayerLobby = memo(function MultiplayerLobby({
@@ -24,8 +27,10 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
   onStartTeamSelection,
   onUpdateConfig,
   onKickPlayer,
+  audioSettings,
+  onAudioSettingsChange,
 }: MultiplayerLobbyProps) {
-  const { playSound } = useSoundEffects();
+  const { playSound } = useSoundEffects(audioSettings);
   const [configModalOpen, setConfigModalOpen] = useState(false);
 
   const handleLeave = () => {
@@ -117,6 +122,14 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
         currentConfig={room.deck_config}
         onSave={handleSaveConfig}
       />
+
+      {/* Sound Settings - per player */}
+      <div className="relative z-10 mb-4">
+        <LobbySoundSettings
+          audioSettings={audioSettings}
+          onAudioSettingsChange={onAudioSettingsChange}
+        />
+      </div>
 
       {/* Players list */}
       <div className="relative z-10 flex-1 overflow-auto">

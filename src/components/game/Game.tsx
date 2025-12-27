@@ -187,6 +187,8 @@ export function Game() {
           onLeave={handleBackFromMultiplayer}
           onUpdateConfig={multiplayer.updateGameConfig}
           onKickPlayer={multiplayer.kickPlayer}
+          audioSettings={audioSettings}
+          onAudioSettingsChange={setAudioSettings}
         />
       );
     }
@@ -219,6 +221,8 @@ export function Game() {
             isDeputy={multiplayer.isDeputy}
             myTeam={multiplayer.myTeam}
             isHost={multiplayer.isHost}
+            audioSettings={audioSettings}
+            onAudioSettingsChange={setAudioSettings}
             onFlipCard={multiplayer.flipCard}
             onDeclareWinner={multiplayer.declareActionWinner}
             onBoardReset={multiplayer.handleBoardReset}

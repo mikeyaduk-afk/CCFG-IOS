@@ -296,39 +296,33 @@ export const DeckConfig = memo(function DeckConfig({
       </h1>
       <p className="text-sand/70 mb-4 text-center relative z-10 font-western tracking-wide">Select how you want to play</p>
 
-      {/* Audio Description Checkbox */}
+      {/* Sound Mode Selection */}
       <div className="w-full max-w-md mb-4 relative z-10">
-        <div 
-          className={cn(
-            "p-4 rounded-xl border-2 transition-all",
-            audioSettings.audioDescription
-              ? "border-gold bg-gold/10"
-              : "border-border bg-card/80"
-          )}
-        >
-          <div className="flex items-start gap-3">
-            <Checkbox
-              id="audio-description"
-              checked={audioSettings.audioDescription}
-              onCheckedChange={(checked) => 
-                setAudioSettings(prev => ({ ...prev, audioDescription: checked === true }))
-              }
-              className="mt-1 h-5 w-5 border-gold/50 data-[state=checked]:bg-gold data-[state=checked]:border-gold"
-            />
-            <label htmlFor="audio-description" className="cursor-pointer flex-1">
-              <span className="font-western text-lg text-gold block mb-1">
-                🔊 Audio Description
-              </span>
-              <span className="text-sm text-sand/70 leading-snug block">
-                Action cards are announced by a rootin' tootin' cowboy so any visually impaired players can play!
-              </span>
-            </label>
+        <div className="p-4 rounded-xl border-2 border-border bg-card/80">
+          <p className="font-western text-lg text-gold mb-3">🔊 Sound</p>
+          <div className="flex gap-2">
+            {(['game', 'audioDescription', 'mute'] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setAudioSettings(prev => ({ ...prev, soundMode: mode }))}
+                className={cn(
+                  "flex-1 py-2 px-3 rounded-lg border-2 font-western text-sm transition-all",
+                  audioSettings.soundMode === mode
+                    ? "border-gold bg-gold/20 text-gold"
+                    : "border-border bg-card/50 text-sand/70 hover:border-gold/50"
+                )}
+              >
+                {mode === 'game' && 'Game'}
+                {mode === 'audioDescription' && 'Audio Description'}
+                {mode === 'mute' && 'Mute'}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
       {/* Audio Preview Cards - only show when audio description is enabled */}
-      {audioSettings.audioDescription && (
+      {audioSettings.soundMode === 'audioDescription' && (
         <AudioPreviewCards
           pathwayAudioEnabled={audioSettings.pathwayAudio}
           onPathwayToggle={(enabled) => 
