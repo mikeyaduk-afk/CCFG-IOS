@@ -1,7 +1,6 @@
-import { memo, useMemo, useEffect } from 'react';
+import { memo, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 interface WinScreenProps {
   winner: 1 | 2;
@@ -45,12 +44,6 @@ const CelebrationParticles = memo(function CelebrationParticles({ winner }: { wi
 });
 
 export const WinScreen = memo(function WinScreen({ winner, onPlayAgain, onNewGame }: WinScreenProps) {
-  const { playSound } = useSoundEffects();
-
-  // Play victory sound when win screen appears
-  useEffect(() => {
-    playSound('gameover');
-  }, [playSound]);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[hsl(25,50%,5%,0.98)] via-background/98 to-[hsl(15,60%,8%,0.98)] backdrop-blur-md p-4 overflow-hidden animate-[fade-in_0.5s_ease-out]">
