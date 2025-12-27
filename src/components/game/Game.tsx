@@ -28,12 +28,17 @@ export function Game() {
   const handleFlipCard = (cardId: string) => {
     const card = gameState.cards.find(c => c.id === cardId);
     if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
-      // Play sound based on card type when it's flipped
+      // Play sound at 90 degrees (halfway through 400ms flip = 200ms)
       setTimeout(() => {
         playCardSound(card.type);
-      }, 300); // Delay to sync with flip animation
+      }, 200);
     }
     flipCard(cardId);
+  };
+
+  const handleEditCardsClick = () => {
+    playSound('menu');
+    setPhase('configFromGame');
   };
 
   const handleRulesClick = () => {
@@ -85,6 +90,7 @@ export function Game() {
   };
 
   const handlePlayAgain = () => {
+    playSound('startgame');
     // Loser goes first on rematch - opposite of who won
     const loser = gameState.winner === 1 ? 2 : 1;
     setIsDealing(true);
@@ -161,9 +167,7 @@ export function Game() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => {
-            setPhase('configFromGame');
-          }}
+          onClick={handleEditCardsClick}
           className="text-sand/70 hover:text-gold font-western"
         >
           <Settings className="w-4 h-4 mr-1" />
@@ -191,6 +195,9 @@ export function Game() {
           card={gameState.revealedActionCard}
           currentPlayer={gameState.currentPlayer}
           onPlayerClaim={claimAction}
+          isGameWinningCard={
+            gameState.revealedActionCard.position.row === (gameState.currentPlayer === 1 ? 0 : 6)
+          }
         />
       )}
 

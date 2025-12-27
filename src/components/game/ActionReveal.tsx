@@ -1,6 +1,7 @@
 import { Card } from '@/types/game';
 import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 import drawCard from '@/assets/cards/draw.png';
 import drinkCard from '@/assets/cards/drink.png';
@@ -32,6 +33,7 @@ interface ActionRevealProps {
   card: Card;
   currentPlayer: 1 | 2;
   onPlayerClaim: (player: 1 | 2) => void;
+  isGameWinningCard?: boolean;
 }
 
 // Generate random particles for explosion
@@ -72,10 +74,19 @@ function ExplosionParticles({ color }: { color: string }) {
   );
 }
 
-export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevealProps) {
+export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinningCard = false }: ActionRevealProps) {
+  const { playSound } = useSoundEffects();
   const isSheriff = card.type === 'sheriff';
   const nextPlayer = currentPlayer === 1 ? 2 : 1;
   const colors = cardColors[card.type] || cardColors.sheriff;
+
+  const handleClaim = (player: 1 | 2) => {
+    // Play claimgold sound unless this is the game-winning card
+    if (!isGameWinningCard) {
+      playSound('claimgold');
+    }
+    onPlayerClaim(player);
+  };
 
   return (
     <div className="fixed inset-0 z-[100] flex flex-col bg-background/60 backdrop-blur-xl">
@@ -84,7 +95,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
       
       {/* Player 2 Tap Zone (Top) - 70% size */}
       <button
-        onClick={() => onPlayerClaim(2)}
+        onClick={() => handleClaim(2)}
         className={cn(
           "flex-[0.7] flex flex-col items-center justify-center p-3 transition-all duration-200 relative",
           "active:bg-player2/40",
@@ -172,7 +183,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim }: ActionRevea
 
       {/* Player 1 Tap Zone (Bottom) - 70% size */}
       <button
-        onClick={() => onPlayerClaim(1)}
+        onClick={() => handleClaim(1)}
         className={cn(
           "flex-[0.7] flex flex-col items-center justify-center p-3 transition-all duration-200 relative",
           "active:bg-player1/40",
