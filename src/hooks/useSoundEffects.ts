@@ -7,6 +7,7 @@ import drawSfx from '@/assets/sfx/draw.wav';
 import lassoSfx from '@/assets/sfx/lasso.wav';
 import drinkSfx from '@/assets/sfx/drink.wav';
 import sheriffSfx from '@/assets/sfx/sheriff.wav';
+import rideSfx from '@/assets/sfx/ride.wav';
 import gameoverSfx from '@/assets/sfx/gameover.wav';
 import rulesSfx from '@/assets/sfx/rules.wav';
 import selectmodeSfx from '@/assets/sfx/selectmode.wav';
@@ -65,7 +66,7 @@ const soundFiles: Record<SoundEffect, string> = {
   claimgold: claimgoldSfx,
   losepath: losepathSfx,
   pathway: stickemSfx, // Placeholder - pathway doesn't have a regular sfx
-  ride: stickemSfx, // Placeholder - ride uses stickem sfx normally
+  ride: rideSfx,
   voice_stickem: voiceStickemSfx,
   voice_draw: voiceDrawSfx,
   voice_lasso: voiceLassoSfx,
@@ -84,6 +85,7 @@ export const cardSoundMap: Record<string, SoundEffect> = {
   lasso: 'lasso',
   drink: 'drink',
   sheriff: 'sheriff',
+  ride: 'ride',
 };
 
 // Map card types to their voice announcement sounds

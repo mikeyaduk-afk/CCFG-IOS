@@ -96,7 +96,7 @@ const cards: CardInfo[] = [
     image: rideCard,
     name: 'Ride!',
     description: 'Ride a horse!',
-    regularSound: 'voice_ride', // No regular sound for ride, use voice
+    regularSound: 'ride',
     voiceSound: 'voice_ride',
     color: 'text-action-ride',
   },
