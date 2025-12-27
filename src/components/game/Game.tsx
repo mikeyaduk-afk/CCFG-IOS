@@ -186,6 +186,7 @@ export function Game() {
           onStartTeamSelection={multiplayer.startTeamSelection}
           onLeave={handleBackFromMultiplayer}
           onUpdateConfig={multiplayer.updateGameConfig}
+          onKickPlayer={multiplayer.kickPlayer}
         />
       );
     }

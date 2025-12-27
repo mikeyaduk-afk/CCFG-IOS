@@ -115,6 +115,14 @@ export type Database = {
         }
         Returns: string
       }
+      kick_player: {
+        Args: {
+          p_host_player_id: string
+          p_player_record_id: string
+          p_room_id: string
+        }
+        Returns: boolean
+      }
       leave_game: {
         Args: { p_player_id: string; p_room_id: string }
         Returns: boolean

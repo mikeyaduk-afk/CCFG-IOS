@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Crown, LogOut, Users, Play, Settings } from 'lucide-react';
+import { Crown, LogOut, Users, Play, Settings, X } from 'lucide-react';
 import { GamePlayer, GameRoom } from '@/types/multiplayer';
 import { DeckConfig, GameMode } from '@/types/game';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
@@ -13,6 +13,7 @@ interface MultiplayerLobbyProps {
   onLeave: () => void;
   onStartTeamSelection: () => void;
   onUpdateConfig: (mode: GameMode, config: DeckConfig) => void;
+  onKickPlayer: (playerRecordId: string) => void;
 }
 
 export const MultiplayerLobby = memo(function MultiplayerLobby({
@@ -22,6 +23,7 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
   onLeave,
   onStartTeamSelection,
   onUpdateConfig,
+  onKickPlayer,
 }: MultiplayerLobbyProps) {
   const { playSound } = useSoundEffects();
   const [configModalOpen, setConfigModalOpen] = useState(false);
@@ -45,6 +47,11 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
 
   const handleSaveConfig = (mode: GameMode, config: DeckConfig) => {
     onUpdateConfig(mode, config);
+  };
+
+  const handleKickPlayer = (playerRecordId: string) => {
+    playSound('menu');
+    onKickPlayer(playerRecordId);
   };
 
   const minPlayersReached = players.length >= 2;
@@ -136,6 +143,18 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
               </span>
               {player.is_host && (
                 <Crown className="w-5 h-5 text-gold" />
+              )}
+              {/* Kick button - only shown to host for non-host players */}
+              {isHost && !player.is_host && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleKickPlayer(player.id)}
+                  className="text-sand/50 hover:text-red-400 hover:bg-red-400/10 p-1 h-8 w-8"
+                  title="Kick player"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
               )}
             </div>
           ))}
