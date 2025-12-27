@@ -376,16 +376,48 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         </div>
       )}
 
-      {/* Action Card Reveal (for non-deputy players - they just watch) */}
+      {/* Action Card Reveal (for non-deputy players - they see waiting message) */}
       {gameState.revealedActionCard && !isDeputy && (
-        <ActionReveal
-          card={gameState.revealedActionCard}
-          currentPlayer={gameState.currentPlayer}
-          onPlayerClaim={() => {/* Deputy handles this in multiplayer */}}
-          isGameWinningCard={
-            gameState.revealedActionCard.position.row === (gameState.currentPlayer === 1 ? 0 : 6)
-          }
-        />
+        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background/80 backdrop-blur-xl">
+          {/* Card display */}
+          <div className="w-56 h-80 sm:w-72 sm:h-[26rem] rounded-xl overflow-hidden mb-6 shadow-2xl">
+            <img
+              src={(() => {
+                const cardImages: Record<string, string> = {
+                  draw: '/src/assets/cards/draw.png',
+                  drink: '/src/assets/cards/drink.png',
+                  stickem: '/src/assets/cards/stickem.png',
+                  lasso: '/src/assets/cards/lasso.png',
+                  ride: '/src/assets/cards/ride.png',
+                  sheriff: '/src/assets/cards/sheriff.png',
+                };
+                return cardImages[gameState.revealedActionCard!.type] || cardImages.sheriff;
+              })()}
+              alt={gameState.revealedActionCard.type}
+              className="w-full h-full object-cover"
+            />
+          </div>
+          
+          {/* Waiting for Deputy message - team colored */}
+          <div className={`px-6 py-4 rounded-lg border-2 ${
+            myTeam === 1 
+              ? 'bg-blue-500/20 border-blue-500/60' 
+              : myTeam === 2 
+                ? 'bg-red-500/20 border-red-500/60'
+                : 'bg-gold/20 border-gold/60'
+          }`}>
+            <div className="flex items-center gap-3">
+              <Star className={`w-6 h-6 ${
+                myTeam === 1 ? 'text-blue-400' : myTeam === 2 ? 'text-red-400' : 'text-gold'
+              }`} />
+              <span className={`font-western text-lg ${
+                myTeam === 1 ? 'text-blue-400' : myTeam === 2 ? 'text-red-400' : 'text-gold'
+              }`}>
+                Waiting for Deputy's decision...
+              </span>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Win Screen */}
