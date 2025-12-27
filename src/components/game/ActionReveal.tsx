@@ -110,7 +110,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
         <div className="absolute inset-0 bg-gradient-to-b from-player2/15 to-transparent" />
         <span 
           className={cn(
-            "font-western text-2xl mb-1 relative z-10",
+            "font-western text-2xl sm:text-lg md:text-xl lg:text-2xl mb-1 relative z-10",
             isSheriff ? "text-sand" : "text-player2"
           )}
           style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}
@@ -119,7 +119,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
         </span>
         <span 
           className={cn(
-            "text-sm font-western relative z-10",
+            "text-sm sm:text-xs md:text-sm font-western relative z-10",
             isSheriff ? (nextPlayer === 2 ? "text-player2" : "text-player1") : "text-sand/60"
           )}
           style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
@@ -197,7 +197,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
         <div className="absolute inset-0 bg-gradient-to-t from-player1/15 to-transparent" />
         <span 
           className={cn(
-            "font-western text-2xl mb-1 relative z-10",
+            "font-western text-2xl sm:text-lg md:text-xl lg:text-2xl mb-1 relative z-10",
             isSheriff ? "text-sand" : "text-player1"
           )}
           style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}
@@ -206,7 +206,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
         </span>
         <span 
           className={cn(
-            "text-sm font-western relative z-10",
+            "text-sm sm:text-xs md:text-sm font-western relative z-10",
             isSheriff ? (nextPlayer === 1 ? "text-player1" : "text-player2") : "text-sand/60"
           )}
           style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
