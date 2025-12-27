@@ -29,10 +29,17 @@ export function Game() {
   const handleFlipCard = (cardId: string) => {
     const card = gameState.cards.find(c => c.id === cardId);
     if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
+      // Check if this is the winning pathway card (final row for current player)
+      const isWinningPathway = card.type === 'pathway' && 
+        card.position.row === (gameState.currentPlayer === 1 ? 0 : 6);
+      
       // Play sound at 90 degrees (halfway through 400ms flip = 200ms)
-      setTimeout(() => {
-        playCardSound(card.type);
-      }, 200);
+      // Skip pathway sound if it's the winning card - the win sound will play instead
+      if (!isWinningPathway) {
+        setTimeout(() => {
+          playCardSound(card.type);
+        }, 200);
+      }
     }
     flipCard(cardId);
   };
