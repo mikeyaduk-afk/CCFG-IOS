@@ -1,9 +1,11 @@
 import { useState, memo, useMemo } from 'react';
-import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG, LAW_DECK_CONFIG, LUCK_DECK_CONFIG, GameMode } from '@/types/game';
+import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG, LAW_DECK_CONFIG, LUCK_DECK_CONFIG, GameMode, AudioSettings, DEFAULT_AUDIO_SETTINGS } from '@/types/game';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
+import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { Volume2 } from 'lucide-react';
 
 import drawCard from '@/assets/cards/small/draw.png';
 import drinkCard from '@/assets/cards/small/drink.png';
@@ -34,9 +36,10 @@ const cardLabels: Record<keyof DeckConfigType, string> = {
 };
 
 interface DeckConfigProps {
-  onStartGame: (config: DeckConfigType, mode: GameMode) => void;
+  onStartGame: (config: DeckConfigType, mode: GameMode, audioSettings: AudioSettings) => void;
   onResumeGame?: () => void;
   hasActiveGame?: boolean;
+  initialAudioSettings?: AudioSettings;
 }
 
 interface GameModeOption {
@@ -117,10 +120,75 @@ const DustParticles = memo(function DustParticles() {
   );
 });
 
-export const DeckConfig = memo(function DeckConfig({ onStartGame, onResumeGame, hasActiveGame = false }: DeckConfigProps) {
+// Audio preview cards component
+const AudioPreviewCards = memo(function AudioPreviewCards({ 
+  pathwayAudioEnabled, 
+  onPathwayToggle,
+  onPlayPreview 
+}: { 
+  pathwayAudioEnabled: boolean;
+  onPathwayToggle: (enabled: boolean) => void;
+  onPlayPreview: (cardType: string) => void;
+}) {
+  const allCards = ['draw', 'drink', 'stickem', 'lasso', 'ride', 'pathway', 'sheriff'] as const;
+  
+  return (
+    <div className="w-full max-w-md mb-6 p-4 bg-card/80 rounded-xl border border-gold/30">
+      <p className="text-sm text-sand/70 mb-4 text-center font-western">
+        Click cards to preview cowboy announcements
+      </p>
+      <div className="grid grid-cols-4 gap-3">
+        {allCards.map(cardType => (
+          <div key={cardType} className="flex flex-col items-center gap-1">
+            <button
+              onClick={() => onPlayPreview(cardType)}
+              className="relative w-14 h-20 rounded-lg overflow-hidden border-2 border-border hover:border-gold transition-all hover:scale-105 active:scale-95"
+            >
+              <img
+                src={cardImages[cardType]}
+                alt={cardLabels[cardType]}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute bottom-0 left-0 right-0 bg-black/60 py-1 flex justify-center">
+                <Volume2 className="w-4 h-4 text-gold" />
+              </div>
+            </button>
+            <span className="text-xs text-sand/60 text-center leading-tight">
+              {cardLabels[cardType]}
+            </span>
+            {cardType === 'pathway' && (
+              <div className="flex items-center gap-1 mt-1">
+                <Checkbox
+                  id="pathway-audio"
+                  checked={pathwayAudioEnabled}
+                  onCheckedChange={(checked) => onPathwayToggle(checked === true)}
+                  className="h-3 w-3 border-sand/50 data-[state=checked]:bg-gold data-[state=checked]:border-gold"
+                />
+                <label 
+                  htmlFor="pathway-audio" 
+                  className="text-[10px] text-sand/50 cursor-pointer"
+                >
+                  On
+                </label>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+});
+
+export const DeckConfig = memo(function DeckConfig({ 
+  onStartGame, 
+  onResumeGame, 
+  hasActiveGame = false,
+  initialAudioSettings = DEFAULT_AUDIO_SETTINGS 
+}: DeckConfigProps) {
   const [selectedMode, setSelectedMode] = useState<GameMode>('classic');
   const [customConfig, setCustomConfig] = useState<DeckConfigType>(DEFAULT_DECK_CONFIG);
-  const { playSound } = useSoundEffects();
+  const [audioSettings, setAudioSettings] = useState<AudioSettings>(initialAudioSettings);
+  const { playSound } = useSoundEffects(audioSettings);
 
   const handleSelectMode = (mode: GameMode) => {
     playSound('selectmode');
@@ -129,7 +197,7 @@ export const DeckConfig = memo(function DeckConfig({ onStartGame, onResumeGame, 
 
   const handleStartGame = () => {
     playSound('startgame');
-    onStartGame(getConfigForMode(), selectedMode);
+    onStartGame(getConfigForMode(), selectedMode, audioSettings);
   };
 
   const handleResumeGame = () => {
@@ -154,6 +222,35 @@ export const DeckConfig = memo(function DeckConfig({ onStartGame, onResumeGame, 
     setCustomConfig(DEFAULT_DECK_CONFIG);
   };
 
+  const handlePlayPreview = (cardType: string) => {
+    // Create a temporary audio for preview
+    const voiceSounds: Record<string, string> = {
+      draw: '/src/assets/sfx/voice/draw.mp3',
+      drink: '/src/assets/sfx/voice/drink.mp3',
+      stickem: '/src/assets/sfx/voice/stickem.mp3',
+      lasso: '/src/assets/sfx/voice/lasso.mp3',
+      ride: '/src/assets/sfx/voice/ride.mp3',
+      pathway: '/src/assets/sfx/voice/pathway.mp3',
+      sheriff: '/src/assets/sfx/voice/sheriff.mp3',
+    };
+    
+    // Use dynamic import for the audio files
+    const voiceMap: Record<string, SoundEffect> = {
+      draw: 'voice_draw',
+      drink: 'voice_drink', 
+      stickem: 'voice_stickem',
+      lasso: 'voice_lasso',
+      ride: 'voice_ride',
+      pathway: 'voice_pathway',
+      sheriff: 'voice_sheriff',
+    };
+    
+    const sound = voiceMap[cardType];
+    if (sound) {
+      playSound(sound as any);
+    }
+  };
+
   const cardTypes: (keyof DeckConfigType)[] = [
     'pathway', 'sheriff', 'draw', 'drink', 'stickem', 'lasso', 'ride'
   ];
@@ -172,7 +269,49 @@ export const DeckConfig = memo(function DeckConfig({ onStartGame, onResumeGame, 
       >
         Choose Your Mode
       </h1>
-      <p className="text-sand/70 mb-6 text-center relative z-10 font-western tracking-wide">Select how you want to play 🎴</p>
+      <p className="text-sand/70 mb-4 text-center relative z-10 font-western tracking-wide">Select how you want to play 🎴</p>
+
+      {/* Audio Description Checkbox */}
+      <div className="w-full max-w-md mb-4 relative z-10">
+        <div 
+          className={cn(
+            "p-4 rounded-xl border-2 transition-all",
+            audioSettings.audioDescription
+              ? "border-gold bg-gold/10"
+              : "border-border bg-card/80"
+          )}
+        >
+          <div className="flex items-start gap-3">
+            <Checkbox
+              id="audio-description"
+              checked={audioSettings.audioDescription}
+              onCheckedChange={(checked) => 
+                setAudioSettings(prev => ({ ...prev, audioDescription: checked === true }))
+              }
+              className="mt-1 h-5 w-5 border-gold/50 data-[state=checked]:bg-gold data-[state=checked]:border-gold"
+            />
+            <label htmlFor="audio-description" className="cursor-pointer flex-1">
+              <span className="font-western text-lg text-gold block mb-1">
+                🔊 Audio Description
+              </span>
+              <span className="text-sm text-sand/70 leading-snug block">
+                Action cards are announced by a rootin' tootin' cowboy so any visually impaired players can play!
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      {/* Audio Preview Cards - only show when audio description is enabled */}
+      {audioSettings.audioDescription && (
+        <AudioPreviewCards
+          pathwayAudioEnabled={audioSettings.pathwayAudio}
+          onPathwayToggle={(enabled) => 
+            setAudioSettings(prev => ({ ...prev, pathwayAudio: enabled }))
+          }
+          onPlayPreview={handlePlayPreview}
+        />
+      )}
 
       {/* Game Mode Selection */}
       <div className="w-full max-w-md space-y-3 mb-6 relative z-10">
@@ -297,3 +436,5 @@ export const DeckConfig = memo(function DeckConfig({ onStartGame, onResumeGame, 
     </div>
   );
 });
+
+type SoundEffect = Parameters<ReturnType<typeof useSoundEffects>['playSound']>[0];
