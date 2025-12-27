@@ -44,17 +44,17 @@ const DustParticles = memo(function DustParticles() {
   );
 });
 
-// Get gap class based on row size - memoized
+// Get gap class based on row size - memoized with tablet optimization
 const getRowGapClass = (rowSize: number): string => {
   switch (rowSize) {
     case 2:
-      return 'gap-8 sm:gap-12 md:gap-16';
+      return 'gap-8 sm:gap-16 md:gap-24 lg:gap-16';
     case 3:
-      return 'gap-5 sm:gap-8 md:gap-10';
+      return 'gap-5 sm:gap-12 md:gap-16 lg:gap-10';
     case 4:
-      return 'gap-4 sm:gap-6 md:gap-8';
+      return 'gap-4 sm:gap-8 md:gap-12 lg:gap-8';
     default:
-      return 'gap-2 sm:gap-3 md:gap-4';
+      return 'gap-2 sm:gap-6 md:gap-8 lg:gap-4';
   }
 };
 
