@@ -67,7 +67,7 @@ export function RulesScreen({
           <div className="space-y-4">
             {/* Pathway Card */}
             <div className="flex items-center gap-4">
-              <img src={pathwayCard} alt="Pathway" className="w-16 h-24 rounded-lg object-cover shrink-0 brightness-110" />
+              <img src={pathwayCard} alt="Pathway" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
               <div>
                 <span className="text-gold font-title text-lg drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">PATHWAY</span>
                 <p className="text-white/90 text-sm">Keep moving! Your turn continues.</p>
@@ -76,7 +76,7 @@ export function RulesScreen({
             
             {/* Sheriff Card */}
             <div className="flex items-center gap-4">
-              <img src={sheriffCard} alt="Sheriff" className="w-16 h-24 rounded-lg object-cover shrink-0 brightness-110" />
+              <img src={sheriffCard} alt="Sheriff" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
               <div>
                 <span className="text-gold font-title text-lg drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">SHERIFF</span>
                 <p className="text-white/90 text-sm">Your turn ends. The other player goes next.</p>
@@ -93,7 +93,7 @@ export function RulesScreen({
           <div className="space-y-4">
             {/* Draw */}
             <div className="flex items-center gap-4">
-              <img src={drawCard} alt="Draw" className="w-16 h-24 rounded-lg object-cover shrink-0 brightness-110" />
+              <img src={drawCard} alt="Draw" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
               <div>
                 <span className="font-title text-lg text-action-draw drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">DRAW!</span>
                 <p className="text-white/90 text-sm">Make finger guns!</p>
@@ -102,7 +102,7 @@ export function RulesScreen({
 
             {/* Drink */}
             <div className="flex items-center gap-4">
-              <img src={drinkCard} alt="Drink" className="w-16 h-24 rounded-lg object-cover shrink-0 brightness-110" />
+              <img src={drinkCard} alt="Drink" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
               <div>
                 <span className="font-title text-lg text-action-drink drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">DRINK!</span>
                 <p className="text-white/90 text-sm">Take a shot or pretend to drink!</p>
@@ -111,7 +111,7 @@ export function RulesScreen({
 
             {/* Stick 'Em Up */}
             <div className="flex items-center gap-4">
-              <img src={stickemCard} alt="Stick 'Em Up" className="w-16 h-24 rounded-lg object-cover shrink-0 brightness-110" />
+              <img src={stickemCard} alt="Stick 'Em Up" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
               <div>
                 <span className="font-title text-lg text-action-stickem drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">STICK 'EM UP!</span>
                 <p className="text-white/90 text-sm">Hands in the air!</p>
@@ -120,7 +120,7 @@ export function RulesScreen({
 
             {/* Lasso */}
             <div className="flex items-center gap-4">
-              <img src={lassoCard} alt="Lasso" className="w-16 h-24 rounded-lg object-cover shrink-0 brightness-110" />
+              <img src={lassoCard} alt="Lasso" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
               <div>
                 <span className="font-title text-lg text-action-lasso drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">LASSO!</span>
                 <p className="text-white/90 text-sm">Swing a rope!</p>
@@ -129,7 +129,7 @@ export function RulesScreen({
 
             {/* Ride */}
             <div className="flex items-center gap-4">
-              <img src={rideCard} alt="Ride" className="w-16 h-24 rounded-lg object-cover shrink-0 brightness-110" />
+              <img src={rideCard} alt="Ride" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
               <div>
                 <span className="font-title text-lg text-action-ride drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">RIDE!</span>
                 <p className="text-white/90 text-sm">Ride a horse!</p>
