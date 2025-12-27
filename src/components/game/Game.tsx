@@ -140,9 +140,7 @@ export function Game() {
   };
 
   const handleStartMultiplayerGame = async () => {
-    // Create initial game state
-    const initialState = gameState;
-    await multiplayer.startGame(initialState);
+    await multiplayer.startGame();
   };
 
   const handleBackFromMultiplayer = () => {
@@ -210,24 +208,26 @@ export function Game() {
     }
 
     // Show multiplayer game
-    if (roomStatus === 'playing' && multiplayer.room.game_state) {
+    if ((roomStatus === 'playing' || roomStatus === 'finished') && multiplayer.gameState) {
       return (
         <MultiplayerGame
-          room={multiplayer.room}
+          gameState={multiplayer.gameState}
+          deckConfig={multiplayer.room.deck_config}
+          gameMode={multiplayer.room.game_mode}
           players={multiplayer.players}
           currentPlayerId={multiplayer.currentPlayerId}
+          currentTurnPlayerId={multiplayer.room.current_player_id}
           isMyTurn={multiplayer.isMyTurn}
           isDeputy={multiplayer.isDeputy}
           myTeam={multiplayer.myTeam}
-          onUpdateGameState={multiplayer.updateGameState}
+          isHost={multiplayer.isHost}
+          onFlipCard={multiplayer.flipCard}
+          onDeclareWinner={multiplayer.declareActionWinner}
+          onBoardReset={multiplayer.handleBoardReset}
+          onVictoryFinalize={multiplayer.handleVictoryFinalize}
           onPassTurn={multiplayer.passTurn}
+          onPlayAgain={multiplayer.playAgain}
           onLeave={handleBackFromMultiplayer}
-          onPlayAgain={() => {
-            // Reset game for rematch
-            const loser = multiplayer.room!.game_state!.winner === 1 ? 2 : 1;
-            resetGame(loser);
-            multiplayer.updateGameState(gameState);
-          }}
         />
       );
     }

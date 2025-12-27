@@ -1,16 +1,23 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { DeckConfig, GameMode, GameState, DEFAULT_DECK_CONFIG } from '@/types/game';
 import { 
   GameRoom, 
   GamePlayer, 
-  MultiplayerState, 
   generateRoomCode, 
   generatePlayerId 
 } from '@/types/multiplayer';
 import { Json } from '@/integrations/supabase/types';
+import {
+  createInitialGameState,
+  processCardFlip,
+  processActionClaim,
+  resetBoardAfterLoss,
+  getValidMoves,
+  generateBoardCards,
+} from '@/utils/gameLogic';
 
-// Type helpers
+// Type helpers for Supabase JSON columns
 const toJsonDeckConfig = (config: DeckConfig): Json => config as unknown as Json;
 const toJsonGameState = (state: GameState | null): Json | null => state as unknown as Json | null;
 const fromJsonDeckConfig = (json: Json): DeckConfig => json as unknown as DeckConfig;
@@ -23,19 +30,27 @@ export function useMultiplayer() {
   const [playerName, setPlayerName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
+  // Ref to track pending state updates to avoid conflicts
+  const pendingUpdateRef = useRef(false);
 
   // Derived state
   const currentPlayer = players.find(p => p.player_id === playerId);
   const isHost = currentPlayer?.is_host ?? false;
   const isDeputy = currentPlayer?.is_deputy ?? false;
-  const myTeam = currentPlayer?.team ?? null;
+  const myTeam = (currentPlayer?.team ?? null) as 1 | 2 | null;
   
-  // Check if it's my turn
-  const isMyTurn = room?.current_player_id === playerId;
+  // Check if it's my turn (my team is the current player)
+  const gameState = room?.game_state ?? null;
+  const isMyTurn = gameState 
+    ? gameState.currentPlayer === myTeam && !isDeputy
+    : false;
 
-  // Subscribe to room updates
+  // Subscribe to room and player updates
   useEffect(() => {
     if (!room?.id) return;
+
+    console.log('[Multiplayer] Subscribing to room:', room.id);
 
     const roomChannel = supabase
       .channel(`room-${room.id}`)
@@ -48,14 +63,18 @@ export function useMultiplayer() {
           filter: `id=eq.${room.id}`,
         },
         (payload) => {
+          console.log('[Multiplayer] Room update:', payload.eventType);
           if (payload.eventType === 'UPDATE') {
             const newRoom = payload.new as any;
             setRoom({
               ...newRoom,
+              game_mode: newRoom.game_mode as GameMode,
+              status: newRoom.status as GameRoom['status'],
               deck_config: fromJsonDeckConfig(newRoom.deck_config),
               game_state: fromJsonGameState(newRoom.game_state),
             });
           } else if (payload.eventType === 'DELETE') {
+            console.log('[Multiplayer] Room deleted');
             setRoom(null);
             setPlayers([]);
           }
@@ -70,7 +89,7 @@ export function useMultiplayer() {
           filter: `room_id=eq.${room.id}`,
         },
         async () => {
-          // Refetch all players when any change occurs
+          console.log('[Multiplayer] Players updated, refetching...');
           const { data } = await supabase
             .from('game_players')
             .select('*')
@@ -84,6 +103,7 @@ export function useMultiplayer() {
       .subscribe();
 
     return () => {
+      console.log('[Multiplayer] Unsubscribing from room:', room.id);
       supabase.removeChannel(roomChannel);
     };
   }, [room?.id]);
@@ -96,6 +116,7 @@ export function useMultiplayer() {
 
     try {
       const roomCode = generateRoomCode();
+      console.log('[Multiplayer] Creating room with code:', roomCode);
       
       const { data: roomData, error: roomError } = await supabase
         .from('game_rooms')
@@ -123,13 +144,15 @@ export function useMultiplayer() {
 
       if (playerError) throw playerError;
 
-      setRoom({
+      const newRoom: GameRoom = {
         ...roomData,
         game_mode: roomData.game_mode as GameMode,
         status: roomData.status as GameRoom['status'],
         deck_config: fromJsonDeckConfig(roomData.deck_config),
         game_state: fromJsonGameState(roomData.game_state),
-      });
+      };
+      
+      setRoom(newRoom);
 
       // Fetch players
       const { data: playersData } = await supabase
@@ -141,8 +164,10 @@ export function useMultiplayer() {
         setPlayers(playersData as GamePlayer[]);
       }
 
+      console.log('[Multiplayer] Room created successfully');
       return roomCode;
     } catch (err: any) {
+      console.error('[Multiplayer] Create room error:', err);
       setError(err.message || 'Failed to create room');
       return null;
     } finally {
@@ -157,6 +182,8 @@ export function useMultiplayer() {
     setPlayerName(name);
 
     try {
+      console.log('[Multiplayer] Joining room with code:', code);
+      
       // Find room by code
       const { data: roomData, error: roomError } = await supabase
         .from('game_rooms')
@@ -184,7 +211,6 @@ export function useMultiplayer() {
         .maybeSingle();
 
       if (!existingPlayer) {
-        // Add player to room
         const { error: playerError } = await supabase
           .from('game_players')
           .insert({
@@ -197,13 +223,15 @@ export function useMultiplayer() {
         if (playerError) throw playerError;
       }
 
-      setRoom({
+      const newRoom: GameRoom = {
         ...roomData,
         game_mode: roomData.game_mode as GameMode,
         status: roomData.status as GameRoom['status'],
         deck_config: fromJsonDeckConfig(roomData.deck_config),
         game_state: fromJsonGameState(roomData.game_state),
-      });
+      };
+      
+      setRoom(newRoom);
 
       // Fetch all players
       const { data: playersData } = await supabase
@@ -216,8 +244,10 @@ export function useMultiplayer() {
         setPlayers(playersData as GamePlayer[]);
       }
 
+      console.log('[Multiplayer] Joined room successfully');
       return true;
     } catch (err: any) {
+      console.error('[Multiplayer] Join room error:', err);
       setError(err.message || 'Failed to join room');
       return false;
     } finally {
@@ -230,6 +260,8 @@ export function useMultiplayer() {
     if (!room?.id) return;
 
     try {
+      console.log('[Multiplayer] Leaving room');
+      
       await supabase
         .from('game_players')
         .delete()
@@ -247,7 +279,7 @@ export function useMultiplayer() {
       setRoom(null);
       setPlayers([]);
     } catch (err) {
-      console.error('Error leaving room:', err);
+      console.error('[Multiplayer] Error leaving room:', err);
     }
   }, [room?.id, playerId, isHost]);
 
@@ -256,6 +288,7 @@ export function useMultiplayer() {
     if (!room?.id || !isHost) return;
 
     try {
+      console.log('[Multiplayer] Updating game config');
       await supabase
         .from('game_rooms')
         .update({
@@ -264,21 +297,22 @@ export function useMultiplayer() {
         })
         .eq('id', room.id);
     } catch (err) {
-      console.error('Error updating config:', err);
+      console.error('[Multiplayer] Error updating config:', err);
     }
   }, [room?.id, isHost]);
 
-  // Move to team selection
+  // Move to team selection (host only)
   const startTeamSelection = useCallback(async () => {
     if (!room?.id || !isHost) return;
 
     try {
+      console.log('[Multiplayer] Starting team selection');
       await supabase
         .from('game_rooms')
         .update({ status: 'team_select' })
         .eq('id', room.id);
     } catch (err) {
-      console.error('Error starting team selection:', err);
+      console.error('[Multiplayer] Error starting team selection:', err);
     }
   }, [room?.id, isHost]);
 
@@ -291,83 +325,95 @@ export function useMultiplayer() {
       : team;
 
     try {
+      console.log('[Multiplayer] Selecting team:', actualTeam);
       await supabase
         .from('game_players')
         .update({ team: actualTeam })
         .eq('id', currentPlayer.id);
     } catch (err) {
-      console.error('Error selecting team:', err);
+      console.error('[Multiplayer] Error selecting team:', err);
     }
   }, [room?.id, currentPlayer]);
 
-  // Assign teams automatically (host only)
-  const autoAssignTeams = useCallback(async () => {
-    if (!room?.id || !isHost) return;
-
-    const unassignedPlayers = players.filter(p => p.team === null);
-    const team1Count = players.filter(p => p.team === 1).length;
-    const team2Count = players.filter(p => p.team === 2).length;
-    
-    // Shuffle unassigned players
-    const shuffled = [...unassignedPlayers].sort(() => Math.random() - 0.5);
-    
-    for (const player of shuffled) {
-      const targetTeam = team1Count <= team2Count ? 1 : 2;
-      await supabase
-        .from('game_players')
-        .update({ team: targetTeam })
-        .eq('id', player.id);
-      
-      if (targetTeam === 1) team1Count;
-      else team2Count;
-    }
-  }, [room?.id, isHost, players]);
-
   // Start the game (host only)
-  const startGame = useCallback(async (initialGameState: GameState) => {
+  const startGame = useCallback(async () => {
     if (!room?.id || !isHost) return;
-
-    // Assign deputy if odd number of players
-    const playingPlayers = players.filter(p => !p.is_deputy);
-    if (playingPlayers.length % 2 !== 0) {
-      // Pick a random player to be deputy
-      const deputyIndex = Math.floor(Math.random() * playingPlayers.length);
-      await supabase
-        .from('game_players')
-        .update({ is_deputy: true, team: null })
-        .eq('id', playingPlayers[deputyIndex].id);
-    }
-
-    // Get team 1 players and set first one as current
-    const { data: updatedPlayers } = await supabase
-      .from('game_players')
-      .select('*')
-      .eq('room_id', room.id)
-      .eq('team', 1)
-      .order('joined_at', { ascending: true });
-
-    const firstPlayer = updatedPlayers?.[0];
 
     try {
+      console.log('[Multiplayer] Starting game');
+      
+      // Get all players who have selected a team
+      const teamPlayers = players.filter(p => p.team !== null);
+      
+      // If odd number of players, assign one as deputy
+      if (teamPlayers.length % 2 !== 0) {
+        // Pick the last joined player as deputy
+        const deputyPlayer = teamPlayers[teamPlayers.length - 1];
+        await supabase
+          .from('game_players')
+          .update({ is_deputy: true, team: null })
+          .eq('id', deputyPlayer.id);
+        console.log('[Multiplayer] Assigned deputy:', deputyPlayer.player_name);
+      }
+
+      // Create initial game state
+      const initialState = createInitialGameState(room.deck_config, 1);
+
+      // Get first team 1 player
+      const team1Players = players.filter(p => p.team === 1);
+      const firstPlayer = team1Players[0];
+
       await supabase
         .from('game_rooms')
         .update({
           status: 'playing',
-          game_state: toJsonGameState(initialGameState),
+          game_state: toJsonGameState(initialState),
           current_player_id: firstPlayer?.player_id || null,
           started_at: new Date().toISOString(),
         })
         .eq('id', room.id);
+        
+      console.log('[Multiplayer] Game started successfully');
     } catch (err) {
-      console.error('Error starting game:', err);
+      console.error('[Multiplayer] Error starting game:', err);
     }
-  }, [room?.id, isHost, players]);
+  }, [room?.id, room?.deck_config, isHost, players]);
 
-  // Update game state
-  const updateGameState = useCallback(async (newState: GameState) => {
-    if (!room?.id) return;
+  // Flip a card (current turn player only)
+  const flipCard = useCallback(async (cardId: string) => {
+    if (!room?.id || !gameState || !isMyTurn || pendingUpdateRef.current) return;
 
     try {
+      pendingUpdateRef.current = true;
+      console.log('[Multiplayer] Flipping card:', cardId);
+      
+      const newState = processCardFlip(gameState, cardId);
+      
+      if (newState !== gameState) {
+        await supabase
+          .from('game_rooms')
+          .update({
+            game_state: toJsonGameState(newState),
+          })
+          .eq('id', room.id);
+      }
+    } catch (err) {
+      console.error('[Multiplayer] Error flipping card:', err);
+    } finally {
+      pendingUpdateRef.current = false;
+    }
+  }, [room?.id, gameState, isMyTurn]);
+
+  // Deputy declares winner for action card (deputy only)
+  const declareActionWinner = useCallback(async (winningTeam: 1 | 2) => {
+    if (!room?.id || !gameState || !isDeputy || pendingUpdateRef.current) return;
+
+    try {
+      pendingUpdateRef.current = true;
+      console.log('[Multiplayer] Deputy declaring winner:', winningTeam);
+      
+      const newState = processActionClaim(gameState, winningTeam, room.deck_config);
+      
       await supabase
         .from('game_rooms')
         .update({
@@ -375,24 +421,114 @@ export function useMultiplayer() {
         })
         .eq('id', room.id);
     } catch (err) {
-      console.error('Error updating game state:', err);
+      console.error('[Multiplayer] Error declaring winner:', err);
+    } finally {
+      pendingUpdateRef.current = false;
     }
-  }, [room?.id]);
+  }, [room?.id, room?.deck_config, gameState, isDeputy]);
 
-  // Pass turn to next player
-  const passTurn = useCallback(async () => {
-    if (!room?.id) return;
-
-    const currentTeam = room.game_state?.currentPlayer;
-    const teamPlayers = players.filter(p => p.team === currentTeam && !p.is_deputy);
-    
-    if (teamPlayers.length === 0) return;
-
-    const currentIndex = teamPlayers.findIndex(p => p.player_id === room.current_player_id);
-    const nextIndex = (currentIndex + 1) % teamPlayers.length;
-    const nextPlayer = teamPlayers[nextIndex];
+  // Handle board reset after loss path animation
+  const handleBoardReset = useCallback(async () => {
+    if (!room?.id || !gameState || !isHost || pendingUpdateRef.current) return;
 
     try {
+      pendingUpdateRef.current = true;
+      console.log('[Multiplayer] Resetting board after loss');
+      
+      // Switch to other team
+      const nextTeam = gameState.currentPlayer === 1 ? 2 : 1;
+      const newState = resetBoardAfterLoss(gameState, nextTeam, room.deck_config);
+      
+      // Get first player of next team
+      const nextTeamPlayers = players.filter(p => p.team === nextTeam);
+      const nextPlayer = nextTeamPlayers[0];
+
+      await supabase
+        .from('game_rooms')
+        .update({
+          game_state: toJsonGameState(newState),
+          current_player_id: nextPlayer?.player_id || null,
+        })
+        .eq('id', room.id);
+    } catch (err) {
+      console.error('[Multiplayer] Error resetting board:', err);
+    } finally {
+      pendingUpdateRef.current = false;
+    }
+  }, [room?.id, room?.deck_config, gameState, isHost, players]);
+
+  // Handle victory finalization
+  const handleVictoryFinalize = useCallback(async () => {
+    if (!room?.id || !gameState || !isHost || pendingUpdateRef.current) return;
+
+    try {
+      pendingUpdateRef.current = true;
+      console.log('[Multiplayer] Finalizing victory');
+      
+      await supabase
+        .from('game_rooms')
+        .update({
+          game_state: toJsonGameState({
+            ...gameState,
+            gameOver: true,
+            showingVictoryPath: false,
+          }),
+          status: 'finished',
+          ended_at: new Date().toISOString(),
+        })
+        .eq('id', room.id);
+    } catch (err) {
+      console.error('[Multiplayer] Error finalizing victory:', err);
+    } finally {
+      pendingUpdateRef.current = false;
+    }
+  }, [room?.id, gameState, isHost]);
+
+  // Play again (host only)
+  const playAgain = useCallback(async () => {
+    if (!room?.id || !gameState || !isHost) return;
+
+    try {
+      console.log('[Multiplayer] Playing again');
+      
+      // Loser goes first on rematch
+      const loserTeam = gameState.winner === 1 ? 2 : 1;
+      const initialState = createInitialGameState(room.deck_config, loserTeam);
+      
+      // Get first player of starting team
+      const startingTeamPlayers = players.filter(p => p.team === loserTeam);
+      const firstPlayer = startingTeamPlayers[0];
+
+      await supabase
+        .from('game_rooms')
+        .update({
+          status: 'playing',
+          game_state: toJsonGameState(initialState),
+          current_player_id: firstPlayer?.player_id || null,
+          ended_at: null,
+        })
+        .eq('id', room.id);
+    } catch (err) {
+      console.error('[Multiplayer] Error playing again:', err);
+    }
+  }, [room?.id, room?.deck_config, gameState, isHost, players]);
+
+  // Pass turn to next player on the same team
+  const passTurn = useCallback(async () => {
+    if (!room?.id || !gameState) return;
+
+    try {
+      console.log('[Multiplayer] Passing turn');
+      
+      const currentTeam = gameState.currentPlayer;
+      const teamPlayers = players.filter(p => p.team === currentTeam && !p.is_deputy);
+      
+      if (teamPlayers.length === 0) return;
+
+      const currentIndex = teamPlayers.findIndex(p => p.player_id === room.current_player_id);
+      const nextIndex = (currentIndex + 1) % teamPlayers.length;
+      const nextPlayer = teamPlayers[nextIndex];
+
       await supabase
         .from('game_rooms')
         .update({
@@ -400,44 +536,44 @@ export function useMultiplayer() {
         })
         .eq('id', room.id);
     } catch (err) {
-      console.error('Error passing turn:', err);
+      console.error('[Multiplayer] Error passing turn:', err);
     }
-  }, [room, players]);
+  }, [room, gameState, players]);
 
-  // Deputy declares winner for action card
-  const declareActionWinner = useCallback(async (winningTeam: 1 | 2) => {
-    if (!room?.id || !isDeputy) return;
-
-    // This will be handled by the game logic
-    // Just need to update the game state with the winner
-  }, [room?.id, isDeputy]);
-
-  const state: MultiplayerState = {
+  return {
+    // State
     room,
     players,
     currentPlayerId: playerId,
+    playerName,
     isHost,
     isDeputy,
     myTeam,
     isMyTurn,
-  };
-
-  return {
-    ...state,
-    playerName,
+    gameState,
     isLoading,
     error,
+    
+    // Room actions
     createRoom,
     joinRoom,
     leaveRoom,
     updateGameConfig,
+    
+    // Game flow actions
     startTeamSelection,
     selectTeam,
-    autoAssignTeams,
     startGame,
-    updateGameState,
-    passTurn,
+    
+    // In-game actions
+    flipCard,
     declareActionWinner,
+    handleBoardReset,
+    handleVictoryFinalize,
+    passTurn,
+    playAgain,
+    
+    // Utilities
     clearError: () => setError(null),
   };
 }
