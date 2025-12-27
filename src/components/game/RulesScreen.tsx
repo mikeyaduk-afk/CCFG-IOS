@@ -57,16 +57,16 @@ export function RulesScreen({
       {/* Content wrapper */}
       <div className="relative z-10 flex flex-col flex-1">
         {/* Header */}
-        <div className="flex items-center justify-between mb-4">
+        <div className="mb-4">
           <button
             onClick={handleBack}
-            className="flex items-center gap-1 text-sand/70 hover:text-gold transition-colors font-western"
+            className="flex items-center gap-1 text-sand/70 hover:text-gold transition-colors font-western mb-3"
           >
             <ArrowLeft className="w-5 h-5" />
             <span className="text-sm">Back</span>
           </button>
           <h1 
-            className="font-title text-4xl text-gold tracking-wider"
+            className="font-title text-2xl text-gold tracking-wider text-center"
             style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
           >
             HOW TO PLAY
