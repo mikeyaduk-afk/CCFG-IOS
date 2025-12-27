@@ -569,12 +569,12 @@ export function useMultiplayer() {
     }
   }, [room?.id, gameState, isHost, playerId]);
 
-  // Play again (host only) - uses RPC for server-side validation
-  const playAgain = useCallback(async () => {
+  // Play again with same teams (host only)
+  const playAgainSameTeams = useCallback(async () => {
     if (!room?.id || !gameState || !isHost) return;
 
     try {
-      console.log('[Multiplayer] Playing again via RPC');
+      console.log('[Multiplayer] Playing again with same teams via RPC');
       
       // Loser goes first on rematch
       const loserTeam = gameState.winner === 1 ? 2 : 1;
@@ -596,6 +596,155 @@ export function useMultiplayer() {
       console.error('[Multiplayer] Error playing again:', err);
     }
   }, [room?.id, room?.deck_config, gameState, isHost, players, playerId]);
+
+  // Play again with random teams (host only)
+  const playAgainRandomTeams = useCallback(async () => {
+    if (!room?.id || !isHost) return;
+
+    try {
+      console.log('[Multiplayer] Playing again with random teams');
+      
+      // Randomly reassign all players to teams
+      const shuffledPlayers = [...players].sort(() => Math.random() - 0.5);
+      const half = Math.floor(shuffledPlayers.length / 2);
+      
+      for (let i = 0; i < shuffledPlayers.length; i++) {
+        const player = shuffledPlayers[i];
+        const newTeam = i < half ? 1 : 2;
+        const isDeputy = shuffledPlayers.length % 2 !== 0 && i === shuffledPlayers.length - 1;
+        
+        await supabase.rpc('update_player_host', {
+          p_player_record_id: player.id,
+          p_host_player_id: playerId,
+          p_team: isDeputy ? null : newTeam,
+          p_is_deputy: isDeputy,
+        });
+      }
+      
+      // Create new game state
+      const initialState = createInitialGameState(room.deck_config, 1);
+      const team1Players = shuffledPlayers.filter((_, i) => i < half);
+      const firstPlayer = team1Players[0];
+
+      const { error } = await supabase.rpc('update_game_room_host', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_status: 'playing',
+        p_game_state: toJsonGameState(initialState),
+        p_current_player_id: firstPlayer?.player_id || null,
+      });
+      if (error) throw error;
+    } catch (err) {
+      console.error('[Multiplayer] Error randomizing teams:', err);
+    }
+  }, [room?.id, room?.deck_config, isHost, players, playerId]);
+
+  // Go back to team selection (host only)
+  const goToTeamSelection = useCallback(async () => {
+    if (!room?.id || !isHost) return;
+
+    try {
+      console.log('[Multiplayer] Going back to team selection');
+      
+      // Clear all team assignments
+      for (const player of players) {
+        await supabase.rpc('update_player_host', {
+          p_player_record_id: player.id,
+          p_host_player_id: playerId,
+          p_team: null,
+          p_is_deputy: false,
+        });
+      }
+      
+      const { error } = await supabase.rpc('update_game_room_host', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_status: 'team_select',
+        p_game_state: null,
+        p_current_player_id: null,
+      });
+      if (error) throw error;
+    } catch (err) {
+      console.error('[Multiplayer] Error going to team selection:', err);
+    }
+  }, [room?.id, isHost, players, playerId]);
+
+  // Update a player's team (host only)
+  const updatePlayerTeam = useCallback(async (playerRecordId: string, team: 1 | 2 | null) => {
+    if (!room?.id || !isHost) return;
+
+    try {
+      console.log('[Multiplayer] Updating player team:', playerRecordId, team);
+      const { error } = await supabase.rpc('update_player_host', {
+        p_player_record_id: playerRecordId,
+        p_host_player_id: playerId,
+        p_team: team,
+        p_is_deputy: team === null,
+      });
+      if (error) throw error;
+    } catch (err) {
+      console.error('[Multiplayer] Error updating player team:', err);
+    }
+  }, [room?.id, isHost, playerId]);
+
+  // Set a player as deputy (host only)
+  const setPlayerDeputy = useCallback(async (playerRecordId: string) => {
+    if (!room?.id || !isHost) return;
+
+    try {
+      console.log('[Multiplayer] Setting player as deputy:', playerRecordId);
+      
+      // First clear any existing deputy
+      const currentDeputy = players.find(p => p.is_deputy);
+      if (currentDeputy) {
+        // Move current deputy to team 1
+        await supabase.rpc('update_player_host', {
+          p_player_record_id: currentDeputy.id,
+          p_host_player_id: playerId,
+          p_team: 1,
+          p_is_deputy: false,
+        });
+      }
+      
+      // Set new deputy
+      const { error } = await supabase.rpc('update_player_host', {
+        p_player_record_id: playerRecordId,
+        p_host_player_id: playerId,
+        p_team: null,
+        p_is_deputy: true,
+      });
+      if (error) throw error;
+    } catch (err) {
+      console.error('[Multiplayer] Error setting deputy:', err);
+    }
+  }, [room?.id, isHost, players, playerId]);
+
+  // Start a new game mid-game with same teams (host only)
+  const restartGame = useCallback(async () => {
+    if (!room?.id || !isHost) return;
+
+    try {
+      console.log('[Multiplayer] Restarting game with same teams');
+      
+      const initialState = createInitialGameState(room.deck_config, 1);
+      const team1Players = players.filter(p => p.team === 1);
+      const firstPlayer = team1Players[0];
+
+      const { error } = await supabase.rpc('update_game_room_host', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_status: 'playing',
+        p_game_state: toJsonGameState(initialState),
+        p_current_player_id: firstPlayer?.player_id || null,
+      });
+      if (error) throw error;
+    } catch (err) {
+      console.error('[Multiplayer] Error restarting game:', err);
+    }
+  }, [room?.id, room?.deck_config, isHost, players, playerId]);
+
+  // Legacy playAgain for backwards compatibility
+  const playAgain = playAgainSameTeams;
 
   // Pass turn to next player on the same team - uses RPC for server-side validation
   const passTurn = useCallback(async () => {
@@ -659,6 +808,7 @@ export function useMultiplayer() {
     startTeamSelection,
     selectTeam,
     startGame,
+    goToTeamSelection,
     
     // In-game actions
     flipCard,
@@ -667,6 +817,13 @@ export function useMultiplayer() {
     handleVictoryFinalize,
     passTurn,
     playAgain,
+    playAgainSameTeams,
+    playAgainRandomTeams,
+    restartGame,
+    
+    // Team management (host only)
+    updatePlayerTeam,
+    setPlayerDeputy,
     
     // Utilities
     clearError: () => setError(null),

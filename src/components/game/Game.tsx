@@ -207,27 +207,33 @@ export function Game() {
 
     // Show multiplayer game
     if ((roomStatus === 'playing' || roomStatus === 'finished') && multiplayer.gameState) {
-      return (
-        <MultiplayerGame
-          gameState={multiplayer.gameState}
-          deckConfig={multiplayer.room.deck_config}
-          gameMode={multiplayer.room.game_mode}
-          players={multiplayer.players}
-          currentPlayerId={multiplayer.currentPlayerId}
-          currentTurnPlayerId={multiplayer.room.current_player_id}
-          isMyTurn={multiplayer.isMyTurn}
-          isDeputy={multiplayer.isDeputy}
-          myTeam={multiplayer.myTeam}
-          isHost={multiplayer.isHost}
-          onFlipCard={multiplayer.flipCard}
-          onDeclareWinner={multiplayer.declareActionWinner}
-          onBoardReset={multiplayer.handleBoardReset}
-          onVictoryFinalize={multiplayer.handleVictoryFinalize}
-          onPassTurn={multiplayer.passTurn}
-          onPlayAgain={multiplayer.playAgain}
-          onLeave={handleBackFromMultiplayer}
-        />
-      );
+        return (
+          <MultiplayerGame
+            gameState={multiplayer.gameState}
+            deckConfig={multiplayer.room.deck_config}
+            gameMode={multiplayer.room.game_mode}
+            players={multiplayer.players}
+            currentPlayerId={multiplayer.currentPlayerId}
+            currentTurnPlayerId={multiplayer.room.current_player_id}
+            isMyTurn={multiplayer.isMyTurn}
+            isDeputy={multiplayer.isDeputy}
+            myTeam={multiplayer.myTeam}
+            isHost={multiplayer.isHost}
+            onFlipCard={multiplayer.flipCard}
+            onDeclareWinner={multiplayer.declareActionWinner}
+            onBoardReset={multiplayer.handleBoardReset}
+            onVictoryFinalize={multiplayer.handleVictoryFinalize}
+            onPassTurn={multiplayer.passTurn}
+            onPlayAgainSameTeams={multiplayer.playAgainSameTeams}
+            onPlayAgainRandomTeams={multiplayer.playAgainRandomTeams}
+            onAssignNewTeams={multiplayer.goToTeamSelection}
+            onRestartGame={multiplayer.restartGame}
+            onUpdateConfig={multiplayer.updateGameConfig}
+            onUpdatePlayerTeam={multiplayer.updatePlayerTeam}
+            onSetDeputy={multiplayer.setPlayerDeputy}
+            onLeave={handleBackFromMultiplayer}
+          />
+        );
     }
   }
 
