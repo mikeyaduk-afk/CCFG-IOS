@@ -71,7 +71,6 @@ export function RulesScreen({
           >
             HOW TO PLAY
           </h1>
-          <div className="w-16" />
         </div>
 
         {/* Card Explainer Button - Prominent at top */}
