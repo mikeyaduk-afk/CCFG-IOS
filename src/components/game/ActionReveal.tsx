@@ -109,10 +109,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
       >
         <div className="absolute inset-0 bg-gradient-to-b from-player2/15 to-transparent" />
         <span 
-          className={cn(
-            "font-western text-2xl sm:text-lg md:text-xl lg:text-2xl mb-1 relative z-10",
-            isSheriff ? "text-sand" : "text-player2"
-          )}
+          className="font-western text-2xl sm:text-lg md:text-xl lg:text-2xl mb-1 relative z-10 text-sand"
           style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}
         >
           {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 TAP IF YOU WON!'}
@@ -196,10 +193,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
       >
         <div className="absolute inset-0 bg-gradient-to-t from-player1/15 to-transparent" />
         <span 
-          className={cn(
-            "font-western text-2xl sm:text-lg md:text-xl lg:text-2xl mb-1 relative z-10",
-            isSheriff ? "text-sand" : "text-player1"
-          )}
+          className="font-western text-2xl sm:text-lg md:text-xl lg:text-2xl mb-1 relative z-10 text-sand"
           style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}
         >
           {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 TAP IF YOU WON!'}
