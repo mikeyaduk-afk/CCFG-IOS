@@ -251,7 +251,7 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
         <div className="pt-4">
           <Button
             onClick={onClose}
-            className="w-full max-w-sm py-6 text-xl font-title bg-gold hover:bg-gold/90 text-background"
+            className="w-full max-w-sm py-6 text-xl font-western bg-gold hover:bg-gold/90 text-background"
           >
             Back to Rules
           </Button>
