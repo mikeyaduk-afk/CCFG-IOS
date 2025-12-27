@@ -56,6 +56,20 @@ export function Game() {
     }
   }, [isDealing]);
 
+  // Play sound when victory path is shown
+  useEffect(() => {
+    if (gameState.showingVictoryPath) {
+      playSound('gameover');
+    }
+  }, [gameState.showingVictoryPath, playSound]);
+
+  // Play sound when loss path is shown
+  useEffect(() => {
+    if (gameState.showingLossPath) {
+      playSound('losepath');
+    }
+  }, [gameState.showingLossPath, playSound]);
+
   // Show loading screen while images preload
   if (!imagesLoaded) {
     return (
