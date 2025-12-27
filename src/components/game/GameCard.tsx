@@ -47,8 +47,8 @@ export const GameCard = memo(function GameCard({
     <div
       className={cn(
         'relative cursor-pointer transition-all duration-300 rounded-xl',
-        // Mobile-first sizing - taller cards for less cropping
-        'w-[72px] h-[104px] min-[400px]:w-[88px] min-[400px]:h-[124px] sm:w-[104px] sm:h-[144px] md:w-[120px] md:h-[164px]',
+        // Mobile-first sizing - compact to fit board on screen
+        'w-[56px] h-[80px] min-[400px]:w-[68px] min-[400px]:h-[96px] sm:w-[80px] sm:h-[112px] md:w-[96px] md:h-[132px]',
         isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
         isVictoryPath && 'victory-path-glow',
         isLossPath && 'loss-path-glow',
