@@ -14,7 +14,89 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      game_players: {
+        Row: {
+          id: string
+          is_deputy: boolean
+          is_host: boolean
+          joined_at: string
+          player_id: string
+          player_name: string
+          room_id: string
+          team: number | null
+        }
+        Insert: {
+          id?: string
+          is_deputy?: boolean
+          is_host?: boolean
+          joined_at?: string
+          player_id: string
+          player_name: string
+          room_id: string
+          team?: number | null
+        }
+        Update: {
+          id?: string
+          is_deputy?: boolean
+          is_host?: boolean
+          joined_at?: string
+          player_id?: string
+          player_name?: string
+          room_id?: string
+          team?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_players_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_rooms: {
+        Row: {
+          created_at: string
+          current_player_id: string | null
+          deck_config: Json
+          ended_at: string | null
+          game_mode: string
+          game_state: Json | null
+          host_id: string
+          id: string
+          room_code: string
+          started_at: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          current_player_id?: string | null
+          deck_config: Json
+          ended_at?: string | null
+          game_mode?: string
+          game_state?: Json | null
+          host_id: string
+          id?: string
+          room_code: string
+          started_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          current_player_id?: string | null
+          deck_config?: Json
+          ended_at?: string | null
+          game_mode?: string
+          game_state?: Json | null
+          host_id?: string
+          id?: string
+          room_code?: string
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
