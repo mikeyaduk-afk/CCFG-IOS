@@ -168,15 +168,13 @@ export function useMultiplayer() {
 
       if (roomError) throw roomError;
 
-      // Add host as player
-      const { error: playerError } = await supabase
-        .from('game_players')
-        .insert({
-          room_id: roomData.id,
-          player_id: playerId,
-          player_name: name.trim(),
-          is_host: true,
-        });
+      // Add host as player via RPC (validates and prevents spam)
+      const { error: playerError } = await supabase.rpc('join_game', {
+        p_room_id: roomData.id,
+        p_player_id: playerId,
+        p_player_name: name.trim(),
+        p_is_host: true,
+      });
 
       if (playerError) throw playerError;
 
@@ -267,14 +265,13 @@ export function useMultiplayer() {
         .maybeSingle();
 
       if (!existingPlayer) {
-        const { error: playerError } = await supabase
-          .from('game_players')
-          .insert({
-            room_id: roomData.id,
-            player_id: playerId,
-            player_name: name.trim(),
-            is_host: false,
-          });
+        // Use RPC to join (validates room exists, capacity, prevents spam)
+        const { error: playerError } = await supabase.rpc('join_game', {
+          p_room_id: roomData.id,
+          p_player_id: playerId,
+          p_player_name: name.trim(),
+          p_is_host: false,
+        });
 
         if (playerError) throw playerError;
       }
