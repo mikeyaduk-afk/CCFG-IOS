@@ -214,12 +214,18 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
 
       {/* Bottom info */}
       <div className="pb-6 px-6 text-center space-y-3">
-        <div>
-          <h2 className={cn("font-title text-3xl mb-1", currentCard.color)}>
-            {currentCard.name}
-          </h2>
-          <p className="text-white/80 text-lg">{currentCard.description}</p>
-        </div>
+        {/* Only show card name/description for action cards */}
+        {currentCard.type === 'action' && (
+          <div>
+            <h2 className={cn("font-title text-3xl mb-1", currentCard.color)}>
+              {currentCard.name}
+            </h2>
+            <p className="text-white/80 text-lg">{currentCard.description}</p>
+          </div>
+        )}
+
+        {/* Spacer to keep button position consistent when no text shown */}
+        {currentCard.type !== 'action' && <div className="h-16" />}
 
         {/* Audio description toggle */}
         <div className="flex items-center justify-center gap-3">
