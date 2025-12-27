@@ -92,7 +92,7 @@ export type GameMode = 'classic' | 'drinking' | 'law' | 'luck' | 'custom';
 export const ACTION_CARDS: ActionCardType[] = ['draw', 'drink', 'stickem', 'lasso', 'ride'];
 
 export const CARD_DESCRIPTIONS: Record<CardType, { title: string; action: string }> = {
-  pathway: { title: 'Pathway', action: 'Keep moving!' },
+  pathway: { title: 'Trail', action: 'Keep moving!' },
   sheriff: { title: 'Sheriff', action: 'Your turn ends!' },
   draw: { title: 'DRAW!', action: 'Make finger guns!' },
   drink: { title: 'DRINK!', action: 'Take a drink!' },
