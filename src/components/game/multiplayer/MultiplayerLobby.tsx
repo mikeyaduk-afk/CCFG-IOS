@@ -105,7 +105,7 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
           }`}
         >
           <span className="font-western text-primary text-sm capitalize">
-            {room.game_mode} Mode
+            {room.game_mode} Deck
           </span>
           {isHost && <Settings className="w-4 h-4 text-primary" />}
         </button>
