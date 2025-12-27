@@ -115,16 +115,16 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
           )}
           style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}
         >
-          {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 POSSE 2'}
+          {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 TAP IF YOU WON!'}
         </span>
         <span 
           className={cn(
             "text-sm sm:text-xs md:text-sm font-western relative z-10",
-            isSheriff ? (nextPlayer === 2 ? "text-player2" : "text-player1") : "text-sand/60"
+            isSheriff ? (nextPlayer === 2 ? "text-player2" : "text-player1") : "text-player2/80"
           )}
           style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
         >
-          {isSheriff ? `Posse ${nextPlayer}'s turn` : 'Tap if you won!'}
+          {isSheriff ? `Posse ${nextPlayer}'s turn` : 'Posse 2'}
         </span>
       </button>
 
@@ -202,16 +202,16 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
           )}
           style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}
         >
-          {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 POSSE 1'}
+          {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 TAP IF YOU WON!'}
         </span>
         <span 
           className={cn(
             "text-sm sm:text-xs md:text-sm font-western relative z-10",
-            isSheriff ? (nextPlayer === 1 ? "text-player1" : "text-player2") : "text-sand/60"
+            isSheriff ? (nextPlayer === 1 ? "text-player1" : "text-player2") : "text-player1/80"
           )}
           style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
         >
-          {isSheriff ? `Posse ${nextPlayer}'s turn` : 'Tap if you won!'}
+          {isSheriff ? `Posse ${nextPlayer}'s turn` : 'Posse 1'}
         </span>
       </button>
     </div>
