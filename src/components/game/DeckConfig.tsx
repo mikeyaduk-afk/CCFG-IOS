@@ -1,4 +1,4 @@
-import { useState, memo, useMemo } from 'react';
+import { useState, memo, useMemo, useRef } from 'react';
 import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG, LAW_DECK_CONFIG, LUCK_DECK_CONFIG, GameMode, AudioSettings, DEFAULT_AUDIO_SETTINGS } from '@/types/game';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { Volume2, ArrowLeft } from 'lucide-react';
 
+import audioDescSelectSfx from '@/assets/sfx/audiodesc-select.mp3';
 import drawCard from '@/assets/cards/small/draw.png';
 import drinkCard from '@/assets/cards/small/drink.png';
 import stickemCard from '@/assets/cards/small/stickem.png';
@@ -207,6 +208,22 @@ export const DeckConfig = memo(function DeckConfig({
   );
   const [audioSettings, setAudioSettings] = useState<AudioSettings>(initialAudioSettings);
   const { playSound } = useSoundEffects(audioSettings);
+  const audioDescAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const playAudioDescSound = () => {
+    if (!audioDescAudioRef.current) {
+      audioDescAudioRef.current = new Audio(audioDescSelectSfx);
+    }
+    audioDescAudioRef.current.currentTime = 0;
+    audioDescAudioRef.current.play().catch(() => {});
+  };
+
+  const handleSoundModeChange = (mode: AudioSettings['soundMode']) => {
+    if (mode === 'audioDescription') {
+      playAudioDescSound();
+    }
+    setAudioSettings(prev => ({ ...prev, soundMode: mode }));
+  };
 
   const handleSelectMode = (mode: GameMode) => {
     playSound('selectmode');
@@ -325,7 +342,7 @@ export const DeckConfig = memo(function DeckConfig({
             {(['game', 'audioDescription', 'mute'] as const).map((mode) => (
               <button
                 key={mode}
-                onClick={() => setAudioSettings(prev => ({ ...prev, soundMode: mode }))}
+                onClick={() => handleSoundModeChange(mode)}
                 className={cn(
                   "flex-1 py-2 px-3 rounded-lg border-2 font-western text-sm transition-all",
                   audioSettings.soundMode === mode
