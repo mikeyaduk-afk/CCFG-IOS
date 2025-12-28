@@ -207,9 +207,25 @@ export function Game() {
       );
     }
 
-    // Show multiplayer game
+    // Show multiplayer game (wait for images to load)
     if ((roomStatus === 'playing' || roomStatus === 'finished') && multiplayer.gameState) {
+      if (!imagesLoaded) {
         return (
+          <div className="h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center">
+            <div className="text-center">
+              <h1 className="font-western text-4xl text-gold mb-8 animate-pulse">LOADING...</h1>
+              <div className="w-64 h-3 bg-card rounded-full border border-border overflow-hidden">
+                <div 
+                  className="h-full bg-gradient-to-r from-amber-600 to-gold transition-all duration-200 ease-out"
+                  style={{ width: `${loadProgress}%` }}
+                />
+              </div>
+              <p className="text-sand/60 mt-4 font-western text-sm">{loadProgress}%</p>
+            </div>
+          </div>
+        );
+      }
+      return (
           <MultiplayerGame
             gameState={multiplayer.gameState}
             deckConfig={multiplayer.room.deck_config}
