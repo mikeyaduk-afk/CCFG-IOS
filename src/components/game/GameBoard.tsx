@@ -149,74 +149,84 @@ export const GameBoard = memo(function GameBoard({
       {/* Player 2 Zone (Top) */}
       <div className="absolute top-0 left-0 right-0 h-1/4 player2-zone pointer-events-none" />
       
-      {/* Diamond Board */}
-      <div className="flex flex-col items-center gap-2 lg:gap-1 flex-1 justify-center relative">
-        {/* Player 2 Label - Top */}
-        {/* In multiplayer (myTeam defined), use absolute positioning; in offline, use inline flow */}
-        {myTeam ? (
+      {/* Diamond Board with side labels for singleplayer */}
+      <div className="flex items-center justify-center gap-2 lg:gap-1 flex-1 relative">
+        {/* Singleplayer: Side labels */}
+        {!myTeam && (
           <div 
             className={cn(
-              "absolute -top-2 left-1/2 -translate-x-1/2 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
-              currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50",
-              shouldRotate && "rotate-180"
-            )}
-          >
-            {currentPlayer === 2 && "🎯 "}Posse 2
-          </div>
-        ) : (
-          <div 
-            className={cn(
-              "font-western text-xl md:text-2xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+              "absolute left-2 md:left-4 top-1/2 -translate-y-1/2 font-western text-xl md:text-2xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] rotate-180 writing-mode-vertical",
               currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50"
             )}
+            style={{ writingMode: 'vertical-rl' }}
           >
             {currentPlayer === 2 && "🎯 "}Posse 2
           </div>
         )}
 
-        {cardsByRow.map((rowCards, rowIndex) => (
-          <div 
-            key={rowIndex} 
-            className={`flex items-center justify-center ${getRowGapClass(rowCards.length)}`}
-          >
-            {rowCards.map((card, cardIndexInRow) => {
-              const totalCardIndex = cardsByRow.slice(0, rowIndex).reduce((sum, row) => sum + row.length, 0) + cardIndexInRow;
-              const dealDelay = totalCardIndex * 60;
-              
-              return (
-                <GameCard
-                  key={card.id}
-                  card={card}
-                  isValidMove={validMovesSet.has(card.id)}
-                  isVictoryPath={victoryPathSet.has(card.id)}
-                  isLossPath={lossPathSet.has(card.id)}
-                  isDimmed={getDimmedState(card)}
-                  isDealing={isDealing}
-                  dealDelay={dealDelay}
-                  onClick={() => handleCardClick(card.id)}
-                />
-              );
-            })}
-          </div>
-        ))}
+        {/* Card grid */}
+        <div className="flex flex-col items-center gap-2 lg:gap-1">
+          {/* Multiplayer: Top label for Posse 2 */}
+          {myTeam && (
+            <div 
+              className={cn(
+                "absolute -top-2 left-1/2 -translate-x-1/2 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+                currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50",
+                shouldRotate && "rotate-180"
+              )}
+            >
+              {currentPlayer === 2 && "🎯 "}Posse 2
+            </div>
+          )}
 
-        {/* Player 1 Label - Bottom */}
-        {myTeam ? (
+          {cardsByRow.map((rowCards, rowIndex) => (
+            <div 
+              key={rowIndex} 
+              className={`flex items-center justify-center ${getRowGapClass(rowCards.length)}`}
+            >
+              {rowCards.map((card, cardIndexInRow) => {
+                const totalCardIndex = cardsByRow.slice(0, rowIndex).reduce((sum, row) => sum + row.length, 0) + cardIndexInRow;
+                const dealDelay = totalCardIndex * 60;
+                
+                return (
+                  <GameCard
+                    key={card.id}
+                    card={card}
+                    isValidMove={validMovesSet.has(card.id)}
+                    isVictoryPath={victoryPathSet.has(card.id)}
+                    isLossPath={lossPathSet.has(card.id)}
+                    isDimmed={getDimmedState(card)}
+                    isDealing={isDealing}
+                    dealDelay={dealDelay}
+                    onClick={() => handleCardClick(card.id)}
+                  />
+                );
+              })}
+            </div>
+          ))}
+
+          {/* Multiplayer: Bottom label for Posse 1 */}
+          {myTeam && (
+            <div 
+              className={cn(
+                "absolute -bottom-2 left-1/2 -translate-x-1/2 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+                currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50",
+                shouldRotate && "rotate-180"
+              )}
+            >
+              {currentPlayer === 1 && "🎯 "}Posse 1
+            </div>
+          )}
+        </div>
+
+        {/* Singleplayer: Side labels */}
+        {!myTeam && (
           <div 
             className={cn(
-              "absolute -bottom-2 left-1/2 -translate-x-1/2 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
-              currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50",
-              shouldRotate && "rotate-180"
-            )}
-          >
-            {currentPlayer === 1 && "🎯 "}Posse 1
-          </div>
-        ) : (
-          <div 
-            className={cn(
-              "font-western text-xl md:text-2xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+              "absolute right-2 md:right-4 top-1/2 -translate-y-1/2 font-western text-xl md:text-2xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
               currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50"
             )}
+            style={{ writingMode: 'vertical-rl' }}
           >
             {currentPlayer === 1 && "🎯 "}Posse 1
           </div>
