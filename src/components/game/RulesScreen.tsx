@@ -100,7 +100,7 @@ export function RulesScreen({
           {/* How to Play */}
           <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
             <h2 className="font-western text-xl text-primary mb-2">🃏 GAMEPLAY</h2>
-            <div className="flex gap-3">
+            <div className="flex gap-2">
               <ul className="text-white space-y-2 leading-relaxed flex-1">
                 <li>• Sit on opposite ends of the phone</li>
                 <li>• Take turns flipping cards to make a path</li>
@@ -110,17 +110,17 @@ export function RulesScreen({
               {/* Phone diagram */}
               <div className="flex flex-col items-center gap-1 shrink-0">
                 <div className="flex items-center gap-1">
-                  <span className="text-[10px] text-red-400 font-western">POSSE 1</span>
-                  <span className="text-red-400 text-xl">🤠</span>
+                  <span className="text-xs text-red-400 font-western">POSSE 1</span>
+                  <span className="text-red-400 text-2xl">🤠</span>
                 </div>
-                <div className="w-14 h-24 rounded-xl border-2 border-sand/50 bg-background/50 flex items-center justify-center relative">
-                  <div className="absolute top-1.5 left-1/2 -translate-x-1/2 w-5 h-1 bg-sand/30 rounded-full" />
-                  <span className="text-sand/40 text-[7px] font-western tracking-wider">PHONE</span>
-                  <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-4 border border-sand/30 rounded-full" />
+                <div className="w-[68px] h-[116px] rounded-xl border-2 border-sand/50 bg-background/50 flex items-center justify-center relative">
+                  <div className="absolute top-2 left-1/2 -translate-x-1/2 w-6 h-1.5 bg-sand/30 rounded-full" />
+                  <span className="text-sand/40 text-[9px] font-western tracking-wider">PHONE</span>
+                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 border border-sand/30 rounded-full" />
                 </div>
                 <div className="flex items-center gap-1">
-                  <span className="text-blue-400 text-xl">🤠</span>
-                  <span className="text-[10px] text-blue-400 font-western">POSSE 2</span>
+                  <span className="text-blue-400 text-2xl">🤠</span>
+                  <span className="text-xs text-blue-400 font-western">POSSE 2</span>
                 </div>
               </div>
             </div>
