@@ -122,25 +122,14 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
       className="fixed inset-0 z-[60] flex flex-col bg-gradient-to-b from-[hsl(25,50%,8%)] via-background to-[hsl(15,60%,10%)] p-4 overflow-y-auto animate-[fade-in_0.2s_ease-out]"
     >
       {/* Back button and title */}
-      <div className="mb-4 shrink-0 flex items-start justify-between">
-        <div>
-          <button
-            onClick={onBack}
-            className="flex items-center gap-2 text-sand hover:text-gold transition-colors font-western text-lg mb-2"
-          >
-            <ArrowLeft className="w-8 h-8" />
-            <span>Back</span>
-          </button>
-          <h2 
-            className="font-western text-2xl sm:text-3xl text-gold ml-10"
-            style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
-          >
-            THE CARDS YOU DREW
-          </h2>
-          <p className="text-sand/70 text-sm mt-1 font-western ml-10">
-            Winning trail highlighted in {winner === 1 ? "red" : "blue"}
-          </p>
-        </div>
+      <div className="mb-4 shrink-0 flex items-center justify-between">
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-sand hover:text-gold transition-colors font-western text-lg"
+        >
+          <ArrowLeft className="w-8 h-8" />
+          <span>Back</span>
+        </button>
         
         <Button
           variant="ghost"
@@ -209,15 +198,10 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
         <div 
           className={cn(
             "font-western text-lg mb-2 flex items-center gap-2",
-            winner === 2 
-              ? "text-player2 animate-pulse" 
-              : "text-player2 opacity-70",
+            winner === 2 ? "text-player2" : "text-player2 opacity-70",
           )}
-          style={winner === 2 ? { 
-            textShadow: '0 0 20px hsl(217 91% 60% / 0.8), 0 0 40px hsl(217 91% 60% / 0.5)' 
-          } : undefined}
         >
-          {winner === 2 ? "🤠" : "💀"} Posse 2 {winner === 2 && "🤠"}
+          {winner === 2 ? "🤠 Posse 2 🤠" : "💀 Posse 2 💀"}
         </div>
 
         {cardsByRow.map((rowCards, rowIndex) => (
@@ -253,15 +237,10 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
         <div 
           className={cn(
             "font-western text-lg mt-2 flex items-center gap-2",
-            winner === 1 
-              ? "text-player1 animate-pulse" 
-              : "text-player1 opacity-70",
+            winner === 1 ? "text-player1" : "text-player1 opacity-70",
           )}
-          style={winner === 1 ? { 
-            textShadow: '0 0 20px hsl(0 72% 51% / 0.8), 0 0 40px hsl(0 72% 51% / 0.5)' 
-          } : undefined}
         >
-          {winner === 1 ? "🤠" : "💀"} Posse 1 {winner === 1 && "🤠"}
+          {winner === 1 ? "🤠 Posse 1 🤠" : "💀 Posse 1 💀"}
         </div>
       </div>
     </div>
