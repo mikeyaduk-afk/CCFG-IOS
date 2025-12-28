@@ -1,7 +1,7 @@
 import { memo, useMemo, useState, forwardRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Card } from '@/types/game';
+import { Card, SeriesState } from '@/types/game';
 import { BoardReveal } from './BoardReveal';
 
 interface WinScreenProps {
@@ -13,6 +13,10 @@ interface WinScreenProps {
   isHost?: boolean;
   cards?: Card[];
   victoryPathCards?: string[];
+  // Series props
+  seriesState?: SeriesState;
+  onContinueSameDeck?: () => void;
+  onContinueNewDeck?: () => void;
 }
 
 // Memoized celebration particles with forwardRef
@@ -60,10 +64,47 @@ export const WinScreen = memo(function WinScreen({
   isMultiplayer = false, 
   isHost = false,
   cards = [],
-  victoryPathCards = []
+  victoryPathCards = [],
+  seriesState,
+  onContinueSameDeck,
+  onContinueNewDeck
 }: WinScreenProps) {
   const [showBoardReveal, setShowBoardReveal] = useState(false);
   const canPlayAgain = !isMultiplayer || isHost;
+
+  // Determine if this is a series game and what phase we're in
+  const isSeriesGame = seriesState?.enabled ?? false;
+  const isSeriesComplete = seriesState?.isComplete ?? false;
+  const seriesWinner = seriesState?.seriesWinner ?? null;
+  const currentGame = seriesState?.currentGame ?? 1;
+  const scores = seriesState?.scores ?? { posse1: 0, posse2: 0 };
+  
+  // Determine if this is a tie-breaker (final showdown)
+  const isFinalShowdown = currentGame === 3 && scores.posse1 === 1 && scores.posse2 === 1;
+
+  // Get the appropriate message based on series state
+  const getSeriesMessage = () => {
+    if (!isSeriesGame) return null;
+    
+    if (isSeriesComplete && seriesWinner) {
+      return { 
+        title: '🏆 SERIES CHAMPION! 🏆', 
+        subtitle: `Posse ${seriesWinner} wins the Best of 3!` 
+      };
+    }
+    
+    return null;
+  };
+
+  const seriesMessage = getSeriesMessage();
+
+  // Determine button labels based on game state
+  const getNextGameLabel = () => {
+    if (isFinalShowdown || (currentGame === 2 && scores.posse1 !== scores.posse2)) {
+      return 'Final Showdown';
+    }
+    return `Game ${currentGame + 1}`;
+  };
 
   return (
     <>
@@ -73,13 +114,13 @@ export const WinScreen = memo(function WinScreen({
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,80%,20%,0.3)] via-transparent to-[hsl(35,80%,25%,0.2)] pointer-events-none animate-[fade-in_1s_ease-out]" />
       
       {/* Celebration dust particles - memoized */}
-      <CelebrationParticles winner={winner} />
+      <CelebrationParticles winner={seriesWinner ?? winner} />
 
       {/* Glowing background effect */}
       <div 
         className={cn(
           "absolute w-[500px] h-[500px] rounded-full blur-[100px] opacity-0",
-          winner === 1 ? "bg-player1" : "bg-player2"
+          (seriesWinner ?? winner) === 1 ? "bg-player1" : "bg-player2"
         )}
         style={{
           animation: 'scale-in 0.8s ease-out 0.2s forwards',
@@ -122,7 +163,7 @@ export const WinScreen = memo(function WinScreen({
         
         <div 
           className={cn(
-            "text-5xl sm:text-7xl font-western mb-6 opacity-0",
+            "text-5xl sm:text-7xl font-western mb-4 opacity-0",
             winner === 1 ? "text-player1" : "text-player2"
           )}
           style={{ 
@@ -132,21 +173,43 @@ export const WinScreen = memo(function WinScreen({
         >
           Posse {winner} Wins!
         </div>
+
+        {/* Series Score Display */}
+        {isSeriesGame && (
+          <div 
+            className="mb-4 opacity-0"
+            style={{ animation: 'fade-in 0.5s ease-out 0.9s forwards' }}
+          >
+            {seriesMessage ? (
+              <div className="text-center">
+                <p className="font-western text-2xl text-gold">{seriesMessage.title}</p>
+                <p className="font-western text-lg text-sand/80">{seriesMessage.subtitle}</p>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center gap-4 bg-card/50 rounded-lg px-6 py-3 border border-gold/30">
+                <span className="font-western text-xl text-player1">Posse 1: {scores.posse1}</span>
+                <span className="text-gold">-</span>
+                <span className="font-western text-xl text-player2">Posse 2: {scores.posse2}</span>
+              </div>
+            )}
+          </div>
+        )}
         
         <p 
-          className="text-xl text-sand/70 mb-10 font-western tracking-wide opacity-0"
+          className="text-xl text-sand/70 mb-8 font-western tracking-wide opacity-0"
           style={{ 
             textShadow: '0 2px 4px rgba(0,0,0,0.8)',
             animation: 'fade-in 0.5s ease-out 1s forwards'
           }}
         >
-          The fastest hand in the West! 🤠
+          {isSeriesComplete ? 'The undisputed champion!' : 'The fastest hand in the West!'} 🤠
         </p>
         
         <div 
           className="flex flex-col gap-4 justify-center opacity-0"
           style={{ animation: 'fade-in 0.5s ease-out 1.2s forwards' }}
         >
+          {/* Reveal Board Button - always shown */}
           {cards.length > 0 && (
             <Button
               onClick={() => setShowBoardReveal(true)}
@@ -157,7 +220,34 @@ export const WinScreen = memo(function WinScreen({
               🃏 Reveal the Board
             </Button>
           )}
-          {canPlayAgain ? (
+
+          {/* Series-specific buttons */}
+          {isSeriesGame && !isSeriesComplete && canPlayAgain && (
+            <>
+              {onContinueSameDeck && (
+                <Button
+                  onClick={onContinueSameDeck}
+                  className="font-western text-xl px-12 py-7 bg-gradient-to-b from-primary to-rust text-primary-foreground shadow-[0_4px_0_hsl(8,75%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/30 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(8,75%,30%),0_4px_10px_rgba(0,0,0,0.5)]"
+                  style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
+                >
+                  🔥 Continue to {getNextGameLabel()} (Same Deck)
+                </Button>
+              )}
+              {onContinueNewDeck && (
+                <Button
+                  variant="outline"
+                  onClick={onContinueNewDeck}
+                  className="font-western text-xl px-12 py-7 border-2 border-gold/50 text-gold bg-card/50 hover:bg-gold/20 shadow-[0_4px_0_hsl(30,40%,12%),0_8px_20px_rgba(0,0,0,0.4)] transition-all hover:translate-y-1"
+                  style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
+                >
+                  🎴 Continue to {getNextGameLabel()} (New Deck)
+                </Button>
+              )}
+            </>
+          )}
+
+          {/* Normal game buttons (non-series OR series complete) */}
+          {(!isSeriesGame || isSeriesComplete) && canPlayAgain && (
             <>
               <Button
                 onClick={onPlayAgain}
@@ -177,11 +267,16 @@ export const WinScreen = memo(function WinScreen({
                 </Button>
               )}
             </>
-          ) : (
+          )}
+
+          {/* Waiting message for non-host multiplayer */}
+          {!canPlayAgain && (
             <div className="font-western text-lg text-sand/70 text-center py-4">
               Waiting for host to start rematch...
             </div>
           )}
+
+          {/* Main Menu / Leave Game button - always shown */}
           <Button
             variant="outline"
             onClick={onNewGame}

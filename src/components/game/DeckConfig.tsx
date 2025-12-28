@@ -1,5 +1,5 @@
 import { useState, memo, useMemo, useRef } from 'react';
-import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG, LAW_DECK_CONFIG, LUCK_DECK_CONFIG, GameMode, AudioSettings, DEFAULT_AUDIO_SETTINGS } from '@/types/game';
+import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, DRINKING_DECK_CONFIG, LAW_DECK_CONFIG, LUCK_DECK_CONFIG, GameMode, AudioSettings, DEFAULT_AUDIO_SETTINGS, SeriesState, INITIAL_SERIES_STATE } from '@/types/game';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -37,13 +37,15 @@ const cardLabels: Record<keyof DeckConfigType, string> = {
 };
 
 interface DeckConfigProps {
-  onStartGame: (config: DeckConfigType, mode: GameMode, audioSettings: AudioSettings) => void;
-  onResumeGame?: (audioSettings: AudioSettings) => void;
+  onStartGame: (config: DeckConfigType, mode: GameMode, audioSettings: AudioSettings, bestOf3: boolean) => void;
+  onResumeGame?: (audioSettings: AudioSettings, bestOf3: boolean) => void;
   onBack?: () => void;
   hasActiveGame?: boolean;
   initialAudioSettings?: AudioSettings;
   initialMode?: GameMode;
   initialConfig?: DeckConfigType;
+  seriesState?: SeriesState;
+  onContinueSeriesNewDeck?: (config: DeckConfigType, mode: GameMode, audioSettings: AudioSettings) => void;
 }
 
 interface GameModeOption {
@@ -190,7 +192,9 @@ export const DeckConfig = memo(function DeckConfig({
   hasActiveGame = false,
   initialAudioSettings = DEFAULT_AUDIO_SETTINGS,
   initialMode = 'classic',
-  initialConfig
+  initialConfig,
+  seriesState,
+  onContinueSeriesNewDeck
 }: DeckConfigProps) {
   const [selectedMode, setSelectedMode] = useState<GameMode>(initialMode);
   const [customConfig, setCustomConfig] = useState<DeckConfigType>(
@@ -207,8 +211,12 @@ export const DeckConfig = memo(function DeckConfig({
         }
   );
   const [audioSettings, setAudioSettings] = useState<AudioSettings>(initialAudioSettings);
+  const [bestOf3Enabled, setBestOf3Enabled] = useState(seriesState?.enabled ?? false);
   const { playSound } = useSoundEffects(audioSettings);
   const audioDescAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Check if we're continuing a series (came from win screen with "new deck" option)
+  const isContinuingSeries = seriesState && seriesState.enabled && !seriesState.isComplete && seriesState.currentGame > 1;
 
   const playAudioDescSound = () => {
     if (!audioDescAudioRef.current) {
@@ -233,12 +241,17 @@ export const DeckConfig = memo(function DeckConfig({
 
   const handleStartGame = () => {
     playSound('startgame');
-    onStartGame(getConfigForMode(), selectedMode, audioSettings);
+    if (isContinuingSeries && onContinueSeriesNewDeck) {
+      // Continue the series with a new deck
+      onContinueSeriesNewDeck(getConfigForMode(), selectedMode, audioSettings);
+    } else {
+      onStartGame(getConfigForMode(), selectedMode, audioSettings, bestOf3Enabled);
+    }
   };
 
   const handleResumeGame = () => {
     playSound('menu');
-    onResumeGame?.(audioSettings);
+    onResumeGame?.(audioSettings, bestOf3Enabled);
   };
 
   const getConfigForMode = (): DeckConfigType => {
@@ -371,6 +384,53 @@ export const DeckConfig = memo(function DeckConfig({
         />
       )}
 
+      {/* Best of 3 Toggle - only show when not continuing a series */}
+      {!isContinuingSeries && (
+        <div className="w-full max-w-md mb-4 relative z-10">
+          <div 
+            className="p-4 rounded-xl border-2 border-border bg-card/80 cursor-pointer hover:border-gold/50 transition-colors"
+            onClick={(e) => {
+              e.stopPropagation();
+              setBestOf3Enabled(!bestOf3Enabled);
+            }}
+          >
+            <div className="flex items-center gap-3">
+              <Checkbox
+                id="best-of-3"
+                checked={bestOf3Enabled}
+                onCheckedChange={(checked) => setBestOf3Enabled(checked === true)}
+                className="h-5 w-5 border-gold/50 data-[state=checked]:bg-gold data-[state=checked]:border-gold"
+              />
+              <label htmlFor="best-of-3" className="flex-1 cursor-pointer">
+                <span className="font-western text-lg text-gold">🏆 Best of 3</span>
+                <p className="text-sm text-muted-foreground">Play a series - first to 2 wins takes the crown!</p>
+              </label>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Series Score Display - only show when continuing a series */}
+      {isContinuingSeries && seriesState && (
+        <div className="w-full max-w-md mb-4 relative z-10">
+          <div className="p-4 rounded-xl border-2 border-gold/50 bg-gold/10">
+            <div className="text-center">
+              <p className="font-western text-sm text-sand/70 mb-2">Series Score</p>
+              <div className="flex items-center justify-center gap-4">
+                <span className="font-western text-2xl text-player1">Posse 1: {seriesState.scores.posse1}</span>
+                <span className="text-gold text-xl">vs</span>
+                <span className="font-western text-2xl text-player2">Posse 2: {seriesState.scores.posse2}</span>
+              </div>
+              <p className="font-western text-sm text-gold mt-2">
+                {seriesState.scores.posse1 === seriesState.scores.posse2 
+                  ? '🔥 Final Showdown!' 
+                  : `Game ${seriesState.currentGame} of 3`}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Game Mode Selection */}
       <div className="w-full max-w-md space-y-3 mb-6 relative z-10">
         {gameModes.map(mode => (
@@ -489,7 +549,11 @@ export const DeckConfig = memo(function DeckConfig({
           disabled={!isValidDeck}
           className="font-western text-2xl py-8 px-16 bg-gradient-to-r from-primary to-rust hover:from-primary/90 hover:to-rust/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/30 transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
-          {hasActiveGame ? (selectedMode === 'custom' ? 'Create Game' : 'New Game') : 'Start Game'}
+          {isContinuingSeries && seriesState 
+            ? `Start Game ${seriesState.currentGame}` 
+            : hasActiveGame 
+              ? (selectedMode === 'custom' ? 'Create Game' : 'New Game') 
+              : 'Start Game'}
         </Button>
       </div>
       

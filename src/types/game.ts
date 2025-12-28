@@ -91,6 +91,22 @@ export const LUCK_DECK_CONFIG: DeckConfig = {
 
 export type GameMode = 'classic' | 'drinking' | 'law' | 'luck' | 'custom';
 
+export interface SeriesState {
+  enabled: boolean;
+  scores: { posse1: number; posse2: number };
+  currentGame: number; // 1, 2, or 3
+  isComplete: boolean;
+  seriesWinner: 1 | 2 | null;
+}
+
+export const INITIAL_SERIES_STATE: SeriesState = {
+  enabled: false,
+  scores: { posse1: 0, posse2: 0 },
+  currentGame: 1,
+  isComplete: false,
+  seriesWinner: null,
+};
+
 export const ACTION_CARDS: ActionCardType[] = ['draw', 'drink', 'stickem', 'lasso', 'ride'];
 
 export const CARD_DESCRIPTIONS: Record<CardType, { title: string; action: string }> = {
