@@ -215,8 +215,9 @@ export const DeckConfig = memo(function DeckConfig({
   const { playSound } = useSoundEffects(audioSettings);
   const audioDescAudioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Check if we're continuing a series (came from win screen with "new deck" option)
-  const isContinuingSeries = seriesState && seriesState.enabled && !seriesState.isComplete && seriesState.currentGame > 1;
+  // Check if we're continuing a series - simply check if the callback is provided
+  // This is more reliable than checking currentGame since that depends on state timing
+  const isContinuingSeries = !!onContinueSeriesNewDeck;
 
   const playAudioDescSound = () => {
     if (!audioDescAudioRef.current) {
@@ -241,7 +242,7 @@ export const DeckConfig = memo(function DeckConfig({
 
   const handleStartGame = () => {
     playSound('startgame');
-    if (isContinuingSeries && onContinueSeriesNewDeck) {
+    if (onContinueSeriesNewDeck) {
       // Continue the series with a new deck
       onContinueSeriesNewDeck(getConfigForMode(), selectedMode, audioSettings);
     } else {
