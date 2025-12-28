@@ -405,62 +405,26 @@ export function useMultiplayer() {
         // Set as deputy - they don't belong to any team and don't get turns
         console.log('[Multiplayer] Selecting deputy role via RPC');
         
-        // First clear team assignment using the clear_team flag
-        const { error: teamError } = await supabase.rpc('update_player_self', {
+        // Use update_player_self with is_deputy flag - works for all players
+        const { error } = await supabase.rpc('update_player_self', {
           p_player_record_id: currentPlayer.id,
           p_player_id: playerId,
           p_clear_team: true,
+          p_is_deputy: true,
         });
-        if (teamError) throw teamError;
-        
-        // Then set is_deputy flag
-        if (isHost) {
-          const { error: deputyError } = await supabase.rpc('update_player_host', {
-            p_player_record_id: currentPlayer.id,
-            p_host_player_id: playerId,
-            p_is_deputy: true,
-            p_team: null,
-          });
-          if (deputyError) throw deputyError;
-        } else {
-          // Non-host players: use update_player_host with the room's host_id
-          const { error: deputyError } = await supabase.rpc('update_player_host', {
-            p_player_record_id: currentPlayer.id,
-            p_host_player_id: room.host_id,
-            p_is_deputy: true,
-            p_team: null,
-          });
-          if (deputyError) {
-            console.error('[Multiplayer] Deputy flag error (non-host):', deputyError);
-          }
+        if (error) {
+          console.error('[Multiplayer] Error setting deputy:', error);
+          throw error;
         }
       } else {
-        // Joining a team - clear deputy status and set team
+        // Joining a team - use update_player_self which clears deputy status automatically
         console.log('[Multiplayer] Selecting team via RPC:', team);
-        
-        // If was deputy, clear that status first
-        if (currentPlayer.is_deputy) {
-          if (isHost) {
-            await supabase.rpc('update_player_host', {
-              p_player_record_id: currentPlayer.id,
-              p_host_player_id: playerId,
-              p_is_deputy: false,
-              p_team: team,
-            });
-          } else {
-            await supabase.rpc('update_player_host', {
-              p_player_record_id: currentPlayer.id,
-              p_host_player_id: room.host_id,
-              p_is_deputy: false,
-              p_team: team,
-            });
-          }
-        }
         
         const { error } = await supabase.rpc('update_player_self', {
           p_player_record_id: currentPlayer.id,
           p_player_id: playerId,
           p_team: team,
+          p_is_deputy: false,
         });
         if (error) throw error;
       }

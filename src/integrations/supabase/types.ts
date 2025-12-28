@@ -172,6 +172,16 @@ export type Database = {
             }
             Returns: boolean
           }
+        | {
+            Args: {
+              p_clear_team?: boolean
+              p_is_deputy?: boolean
+              p_player_id: string
+              p_player_record_id: string
+              p_team?: number
+            }
+            Returns: boolean
+          }
       validate_deck_config: { Args: { config: Json }; Returns: boolean }
       validate_game_state: { Args: { state: Json }; Returns: boolean }
     }
