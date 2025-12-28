@@ -93,7 +93,7 @@ export function RulesScreen({
           <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
             <h2 className="font-western text-xl text-primary mb-2">🎯 GOAL</h2>
             <p className="text-white leading-relaxed">
-              Be the first posse to flip cards across the board to the other side!
+              Be the first posse to reach the other posse's hideout
             </p>
           </section>
 
@@ -105,7 +105,7 @@ export function RulesScreen({
                 <li>• Sit on opposite ends of the phone</li>
                 <li>• Take turns flipping cards to make a path</li>
                 <li>• You can only move forward or sideways</li>
-                <li>• Highlighted cards show your valid moves</li>
+                <li>• Highlighted cards show where you can go next</li>
               </ul>
               {/* Phone diagram */}
               <div className="flex flex-col items-center gap-1 shrink-0">
@@ -135,7 +135,7 @@ export function RulesScreen({
                 <img src={pathwayCard} alt="Trail" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
                 <div>
                   <span className="text-gold font-title text-lg drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">TRAIL</span>
-                  <p className="text-white/90 text-sm">Keep moving! Your turn continues.</p>
+                  <p className="text-white/90 text-sm">Keep going! Your path continues.</p>
                 </div>
               </div>
               
@@ -144,7 +144,7 @@ export function RulesScreen({
                 <img src={sheriffCard} alt="Sheriff" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
                 <div>
                   <span className="text-gold font-title text-lg drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">SHERIFF</span>
-                  <p className="text-white/90 text-sm">Your turn ends. The other player goes next.</p>
+                  <p className="text-white/90 text-sm">Your turn ends. The other posse begins their journey.</p>
                 </div>
               </div>
             </div>
@@ -170,7 +170,7 @@ export function RulesScreen({
                 <img src={drinkCard} alt="Drink" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
                 <div>
                   <span className="font-title text-lg text-action-drink drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">DRINK!</span>
-                  <p className="text-white/90 text-sm">Take a shot or pretend to drink!</p>
+                  <p className="text-white/90 text-sm">Take a drink or pretend to drink!</p>
                 </div>
               </div>
 
@@ -215,7 +215,7 @@ export function RulesScreen({
           {/* Victory */}
           <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
             <h2 className="font-western text-xl text-primary mb-2">🤠 VICTORY</h2>
-            <p className="text-white leading-relaxed">First to reach the other end of the phone wins the game!</p>
+            <p className="text-white leading-relaxed">First posse to reach the other end of the phone wins the game!</p>
           </section>
 
           {/* Deputy - Optional */}
