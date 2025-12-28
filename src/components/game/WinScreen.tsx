@@ -61,19 +61,10 @@ export const WinScreen = memo(function WinScreen({
   const [showBoardReveal, setShowBoardReveal] = useState(false);
   const canPlayAgain = !isMultiplayer || isHost;
 
-  if (showBoardReveal && cards.length > 0) {
-    return (
-      <BoardReveal
-        cards={cards}
-        victoryPathCards={victoryPathCards}
-        winner={winner}
-        onBack={() => setShowBoardReveal(false)}
-      />
-    );
-  }
-
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[hsl(25,50%,5%,0.98)] via-background/98 to-[hsl(15,60%,8%,0.98)] backdrop-blur-md p-4 overflow-hidden animate-[fade-in_0.5s_ease-out]">
+    <>
+      {/* Victory screen - always rendered once game is over */}
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] p-4 overflow-hidden">
       {/* Sunset glow effect */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,80%,20%,0.3)] via-transparent to-[hsl(35,80%,25%,0.2)] pointer-events-none animate-[fade-in_1s_ease-out]" />
       
@@ -186,5 +177,16 @@ export const WinScreen = memo(function WinScreen({
         </div>
       </div>
     </div>
+
+    {/* Board reveal - layered on top when shown */}
+    {showBoardReveal && cards.length > 0 && (
+      <BoardReveal
+        cards={cards}
+        victoryPathCards={victoryPathCards}
+        winner={winner}
+        onBack={() => setShowBoardReveal(false)}
+      />
+    )}
+  </>
   );
 });
