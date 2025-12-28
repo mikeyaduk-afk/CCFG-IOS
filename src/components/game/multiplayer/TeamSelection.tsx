@@ -37,30 +37,35 @@ export const TeamSelection = memo(function TeamSelection({
   const canBeDeputy = !hasDeputy || amDeputy; // Can only be deputy if no one else is, or you already are
   
   // Check if teams are valid for starting
-  const { canStart, startMessage } = useMemo(() => {
+  const { canStart, startMessage, needsDeputy } = useMemo(() => {
     const allAssigned = unassignedPlayers.length === 0;
     const teamsEven = team1Players.length === team2Players.length;
     const hasPlayers = team1Players.length > 0 && team2Players.length > 0;
+    const totalTeamPlayers = team1Players.length + team2Players.length;
+    
+    // Check if teams are uneven and a deputy could fix it
+    const teamsUneven = team1Players.length !== team2Players.length;
+    const needsDeputyToBalance = teamsUneven && !hasDeputy && allAssigned;
     
     // Special case: 2 players can't be on same team
     if (players.length === 2 && (team1Players.length === 2 || team2Players.length === 2)) {
-      return { canStart: false, startMessage: 'TEAMS MUST BE 1v1' };
+      return { canStart: false, startMessage: 'TEAMS MUST BE 1v1', needsDeputy: false };
     }
     
     if (!allAssigned) {
-      return { canStart: false, startMessage: 'WAITING FOR PLAYERS' };
+      return { canStart: false, startMessage: 'WAITING FOR PLAYERS', needsDeputy: false };
     }
     
     if (!hasPlayers) {
-      return { canStart: false, startMessage: 'NEED PLAYERS ON EACH TEAM' };
+      return { canStart: false, startMessage: 'NEED PLAYERS ON EACH TEAM', needsDeputy: false };
     }
     
     if (!teamsEven) {
-      return { canStart: false, startMessage: 'TEAMS MUST BE EVEN' };
+      return { canStart: false, startMessage: 'TEAMS MUST BE EVEN', needsDeputy: !hasDeputy };
     }
     
-    return { canStart: true, startMessage: 'START GAME' };
-  }, [unassignedPlayers.length, team1Players.length, team2Players.length, players.length]);
+    return { canStart: true, startMessage: 'START GAME', needsDeputy: false };
+  }, [unassignedPlayers.length, team1Players.length, team2Players.length, players.length, hasDeputy]);
 
   const handleTeamSelect = (team: 1 | 2 | 'deputy') => {
     playSound('selectmode');
@@ -130,6 +135,15 @@ export const TeamSelection = memo(function TeamSelection({
           🤠 Tip: Sit next to your teammates so the deputy can judge fairly!
         </p>
       </div>
+
+      {/* Uneven teams warning */}
+      {needsDeputy && (
+        <div className="relative z-10 mb-4 p-3 bg-red-500/20 border border-red-500/40 rounded-lg text-center animate-pulse">
+          <p className="font-western text-red-400 text-sm">
+            ⚠️ Teams are uneven! One player must become the Deputy to balance the game.
+          </p>
+        </div>
+      )}
 
       {/* Team selection buttons (show if not assigned) */}
       {!myTeam && !amDeputy && (
