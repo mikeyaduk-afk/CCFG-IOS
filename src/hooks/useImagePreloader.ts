@@ -49,10 +49,17 @@ export function useImagePreloader() {
     let loadedCount = 0;
     const totalImages = ALL_CARD_IMAGES.length;
 
+    // Use decode() to ensure images are fully decoded and ready to render
     const preloadImage = (src: string): Promise<void> => {
       return new Promise((resolve) => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
+          // Wait for the image to be fully decoded (ready for rendering)
+          try {
+            await img.decode();
+          } catch {
+            // decode() may fail on some browsers, continue anyway
+          }
           loadedCount++;
           setLoadProgress(Math.round((loadedCount / totalImages) * 100));
           resolve();
