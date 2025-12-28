@@ -43,7 +43,12 @@ const DustParticles = memo(forwardRef<HTMLDivElement>(function DustParticles(_, 
 export const TitleScreen = memo(function TitleScreen({ onPlay, onRules, onMultiplayer }: TitleScreenProps) {
   // Preload card images while on title screen
   useImagePreloader();
-  const { playSound } = useSoundEffects();
+  const { playSound, unlockAudio } = useSoundEffects();
+
+  // Unlock audio on first interaction (fixes mobile autoplay issues)
+  const handleFirstInteraction = () => {
+    unlockAudio();
+  };
 
   const handlePlay = () => {
     playSound('menu');
@@ -61,7 +66,11 @@ export const TitleScreen = memo(function TitleScreen({ onPlay, onRules, onMultip
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden animate-[fade-in_0.4s_ease-out]">
+    <div 
+      className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden animate-[fade-in_0.4s_ease-out]"
+      onTouchStart={handleFirstInteraction}
+      onClick={handleFirstInteraction}
+    >
       {/* Sunset gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,80%,15%,0.3)] via-transparent to-[hsl(35,80%,20%,0.2)] pointer-events-none" />
       
