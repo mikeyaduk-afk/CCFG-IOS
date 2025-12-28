@@ -82,25 +82,23 @@ export const BoardReveal = memo(function BoardReveal({
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-gradient-to-b from-[hsl(25,50%,8%)] via-background to-[hsl(15,60%,10%)] p-4 overflow-hidden animate-[fade-in_0.3s_ease-out]">
-      {/* Back button */}
-      <button
-        onClick={onBack}
-        className="absolute top-4 left-4 z-20 flex items-center gap-2 text-sand hover:text-gold transition-colors font-western text-lg"
-      >
-        <ArrowLeft className="w-8 h-8" />
-        <span>Back</span>
-      </button>
-
-      {/* Title */}
-      <div className="text-center mt-2 mb-4">
+      {/* Back button and title */}
+      <div className="mb-4">
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-sand hover:text-gold transition-colors font-western text-lg mb-2"
+        >
+          <ArrowLeft className="w-8 h-8" />
+          <span>Back</span>
+        </button>
         <h2 
-          className="font-western text-2xl sm:text-3xl text-gold"
+          className="font-western text-2xl sm:text-3xl text-gold ml-10"
           style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
         >
           THE CARDS YOU DREW
         </h2>
-        <p className="text-sand/70 text-sm mt-1 font-western">
-          Winning trail highlighted in {winner === 1 ? 'red' : 'blue'}
+        <p className="text-sand/70 text-sm mt-1 font-western ml-10">
+          Winning trail highlighted in green
         </p>
       </div>
 
@@ -125,9 +123,7 @@ export const BoardReveal = memo(function BoardReveal({
                   className={cn(
                     "relative rounded-lg overflow-hidden transition-all duration-300",
                     "w-14 h-20 sm:w-16 sm:h-24 md:w-20 md:h-28",
-                    isWinningPath && "ring-4 scale-110 z-10",
-                    isWinningPath && winner === 1 && "ring-player1 shadow-[0_0_20px_rgba(239,68,68,0.5)]",
-                    isWinningPath && winner === 2 && "ring-player2 shadow-[0_0_20px_rgba(59,130,246,0.5)]",
+                    isWinningPath && "ring-4 scale-110 z-10 ring-green-500 shadow-[0_0_20px_rgba(34,197,94,0.5)]",
                     !isWinningPath && "opacity-60"
                   )}
                 >

@@ -159,7 +159,7 @@ export const WinScreen = memo(function WinScreen({
               className="font-western text-xl px-12 py-7 border-2 border-gold/50 text-gold bg-card/50 hover:bg-gold/20 shadow-[0_4px_0_hsl(30,40%,12%),0_8px_20px_rgba(0,0,0,0.4)] transition-all hover:translate-y-1"
               style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
             >
-              🃏 See All Cards
+              🃏 Reveal the Board
             </Button>
           )}
           {canPlayAgain ? (
