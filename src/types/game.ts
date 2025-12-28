@@ -95,6 +95,7 @@ export interface SeriesState {
   enabled: boolean;
   scores: { posse1: number; posse2: number };
   currentGame: number; // 1, 2, or 3
+  lastCountedGame: number; // Track which game's result was last counted
   isComplete: boolean;
   seriesWinner: 1 | 2 | null;
 }
@@ -103,6 +104,7 @@ export const INITIAL_SERIES_STATE: SeriesState = {
   enabled: false,
   scores: { posse1: 0, posse2: 0 },
   currentGame: 1,
+  lastCountedGame: 0,
   isComplete: false,
   seriesWinner: null,
 };
