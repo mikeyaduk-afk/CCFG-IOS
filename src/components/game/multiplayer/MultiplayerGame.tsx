@@ -351,7 +351,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         </div>
       )}
 
-      {/* Deputy overlay for action cards - shows card AND choice buttons */}
+      {/* Deputy overlay for action cards - shows card AND choice buttons (or continue for sheriff) */}
       {isDeputy && gameState.revealedActionCard && (
         <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background/80 backdrop-blur-xl p-4">
           {/* Card display */}
@@ -363,27 +363,45 @@ export const MultiplayerGame = memo(function MultiplayerGame({
             />
           </div>
           
-          <div className="bg-card border-2 border-gold rounded-lg p-6 max-w-sm w-full text-center">
-            <Star className="w-8 h-8 text-gold mx-auto mb-2" />
-            <h2 className="font-title text-xl text-gold mb-2">DEPUTY'S CALL!</h2>
-            <p className="font-western text-sand/80 mb-4 text-sm">
-              Who reacted fastest?
-            </p>
-            <div className="flex gap-4">
+          {/* Sheriff card - just continue button, no decision needed */}
+          {gameState.revealedActionCard.type === 'sheriff' ? (
+            <div className="bg-card border-2 border-gold rounded-lg p-6 max-w-sm w-full text-center">
+              <Star className="w-8 h-8 text-gold mx-auto mb-2" />
+              <h2 className="font-title text-xl text-gold mb-2">SHERIFF!</h2>
+              <p className="font-western text-sand/80 mb-4 text-sm">
+                Turn passes to the other posse
+              </p>
               <Button
-                onClick={() => handleDeputyChoice(1)}
-                className="flex-1 py-4 font-western text-lg bg-blue-600 hover:bg-blue-700"
+                onClick={() => handleDeputyChoice(gameState.currentPlayer === 1 ? 2 : 1)}
+                className="w-full py-4 font-western text-lg bg-gold/80 hover:bg-gold text-background"
               >
-                Posse 1
-              </Button>
-              <Button
-                onClick={() => handleDeputyChoice(2)}
-                className="flex-1 py-4 font-western text-lg bg-red-600 hover:bg-red-700"
-              >
-                Posse 2
+                Continue
               </Button>
             </div>
-          </div>
+          ) : (
+            /* Other action cards - deputy decides which team reacted first */
+            <div className="bg-card border-2 border-gold rounded-lg p-6 max-w-sm w-full text-center">
+              <Star className="w-8 h-8 text-gold mx-auto mb-2" />
+              <h2 className="font-title text-xl text-gold mb-2">DEPUTY'S CALL!</h2>
+              <p className="font-western text-sand/80 mb-4 text-sm">
+                Who reacted fastest?
+              </p>
+              <div className="flex gap-4">
+                <Button
+                  onClick={() => handleDeputyChoice(1)}
+                  className="flex-1 py-4 font-western text-lg bg-blue-600 hover:bg-blue-700"
+                >
+                  Posse 1
+                </Button>
+                <Button
+                  onClick={() => handleDeputyChoice(2)}
+                  className="flex-1 py-4 font-western text-lg bg-red-600 hover:bg-red-700"
+                >
+                  Posse 2
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -414,7 +432,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
               <span className={`font-western text-lg ${
                 myTeam === 1 ? 'text-blue-400' : myTeam === 2 ? 'text-red-400' : 'text-gold'
               }`}>
-                Waiting for Deputy's decision...
+                Waiting for the Deputy...
               </span>
             </div>
           </div>
