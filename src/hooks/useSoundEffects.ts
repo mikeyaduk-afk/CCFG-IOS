@@ -1,4 +1,4 @@
-import { useCallback, useRef, useEffect } from 'react';
+import { useCallback, useRef } from 'react';
 import { AudioSettings } from '@/types/game';
 
 // Import regular sound files
@@ -133,35 +133,39 @@ export const voiceCardSoundMap: Record<string, SoundEffect> = {
   ride: 'voice_ride',
 };
 
-export function useSoundEffects(audioSettings?: AudioSettings) {
-  const audioCache = useRef<Map<SoundEffect, HTMLAudioElement>>(new Map());
-  const audioContextUnlocked = useRef(false);
-  const soundsPreloaded = useRef(false);
+// Preload sounds outside of React to avoid hook order issues during HMR
+const preloadedAudio = new Map<SoundEffect, HTMLAudioElement>();
+let soundsPreloaded = false;
 
-  // Preload all sounds on mount (not just on interaction)
-  useEffect(() => {
-    if (soundsPreloaded.current) return;
-    soundsPreloaded.current = true;
-    
-    // Preload ALL sounds immediately so they're ready when needed
-    const allSounds: SoundEffect[] = [
-      'menu', 'rules', 'selectmode', 'startgame',
-      'draw', 'drink', 'lasso', 'stickem', 'ride', 'sheriff', 'pathway',
-      'gameover', 'losepath', 'claimgold',
-      'voice_draw', 'voice_drink', 'voice_lasso', 'voice_stickem', 
-      'voice_ride', 'voice_sheriff', 'voice_pathway',
-      'voice_posse1wins', 'voice_posse2wins'
-    ];
-    
-    allSounds.forEach(sound => {
-      if (!audioCache.current.has(sound)) {
-        const audio = new Audio(soundFiles[sound]);
-        audio.preload = 'auto';
-        audio.load();
-        audioCache.current.set(sound, audio);
-      }
-    });
-  }, []);
+function preloadAllSounds() {
+  if (soundsPreloaded) return;
+  soundsPreloaded = true;
+  
+  const allSounds: SoundEffect[] = [
+    'menu', 'rules', 'selectmode', 'startgame',
+    'draw', 'drink', 'lasso', 'stickem', 'ride', 'sheriff', 'pathway',
+    'gameover', 'losepath', 'claimgold',
+    'voice_draw', 'voice_drink', 'voice_lasso', 'voice_stickem', 
+    'voice_ride', 'voice_sheriff', 'voice_pathway',
+    'voice_posse1wins', 'voice_posse2wins'
+  ];
+  
+  allSounds.forEach(sound => {
+    if (!preloadedAudio.has(sound)) {
+      const audio = new Audio(soundFiles[sound]);
+      audio.preload = 'auto';
+      audio.load();
+      preloadedAudio.set(sound, audio);
+    }
+  });
+}
+
+// Start preloading immediately when module loads
+preloadAllSounds();
+
+export function useSoundEffects(audioSettings?: AudioSettings) {
+  const audioCache = useRef<Map<SoundEffect, HTMLAudioElement>>(preloadedAudio);
+  const audioContextUnlocked = useRef(false);
 
   // Unlock audio context on first user interaction (for mobile)
   const unlockAudio = useCallback(() => {
