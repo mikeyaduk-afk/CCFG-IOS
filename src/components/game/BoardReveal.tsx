@@ -48,38 +48,9 @@ const getRowGapClass = (rowSize: number): string => {
   }
 };
 
-// Hook to calculate auto board scale based on viewport
+// Fixed auto scale for reveal screen
 function useAutoScale() {
-  const [autoScale, setAutoScale] = useState(1);
-
-  useEffect(() => {
-    const calculateScale = () => {
-      const vh = window.innerHeight;
-      const vw = window.innerWidth;
-      
-      const baseCardHeight = 112;
-      const baseCardWidth = 80;
-      const baseGap = 12;
-      
-      const boardHeight = (baseCardHeight * 7) + (baseGap * 6) + 160;
-      const boardWidth = (baseCardWidth * 4) + (baseGap * 3) + 40;
-      
-      const availableHeight = vh - 180;
-      const availableWidth = vw - 32;
-      
-      const scaleH = availableHeight / boardHeight;
-      const scaleW = availableWidth / boardWidth;
-      
-      const newScale = Math.min(scaleH, scaleW, 1.3);
-      setAutoScale(Math.max(0.4, newScale));
-    };
-
-    calculateScale();
-    window.addEventListener('resize', calculateScale);
-    return () => window.removeEventListener('resize', calculateScale);
-  }, []);
-
-  return autoScale;
+  return 1.0; // 100% for reveal screen
 }
 
 export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(

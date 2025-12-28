@@ -16,38 +16,9 @@ import { HelpCircle, Settings, Home, ZoomIn, ZoomOut, RotateCcw } from 'lucide-r
 
 type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | 'rulesFromGame';
 
-// Hook to calculate auto board scale based on viewport
+// Fixed auto scale for game screen
 function useAutoScale() {
-  const [autoScale, setAutoScale] = useState(1);
-
-  useEffect(() => {
-    const calculateScale = () => {
-      const vh = window.innerHeight;
-      const vw = window.innerWidth;
-      
-      const baseCardHeight = 158;
-      const baseCardWidth = 115;
-      const baseGap = 16;
-      
-      const boardHeight = (baseCardHeight * 7) + (baseGap * 6) + 100;
-      const boardWidth = (baseCardWidth * 4) + (baseGap * 3) + 40;
-      
-      const availableHeight = vh - 80;
-      const availableWidth = vw - 32;
-      
-      const scaleH = availableHeight / boardHeight;
-      const scaleW = availableWidth / boardWidth;
-      
-      const newScale = Math.min(scaleH, scaleW, 1.2);
-      setAutoScale(Math.max(0.4, newScale));
-    };
-
-    calculateScale();
-    window.addEventListener('resize', calculateScale);
-    return () => window.removeEventListener('resize', calculateScale);
-  }, []);
-
-  return autoScale;
+  return 0.75; // 75% for game screen
 }
 
 export function Game() {
