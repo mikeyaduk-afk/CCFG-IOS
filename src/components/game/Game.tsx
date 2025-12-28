@@ -10,9 +10,45 @@ import { GameBoard } from './GameBoard';
 import { ActionReveal } from './ActionReveal';
 import { WinScreen } from './WinScreen';
 import { Button } from '@/components/ui/button';
-import { HelpCircle, Settings, Home } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Slider } from '@/components/ui/slider';
+import { HelpCircle, Settings, Home, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 
 type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | 'rulesFromGame';
+
+// Hook to calculate auto board scale based on viewport
+function useAutoScale() {
+  const [autoScale, setAutoScale] = useState(1);
+
+  useEffect(() => {
+    const calculateScale = () => {
+      const vh = window.innerHeight;
+      const vw = window.innerWidth;
+      
+      const baseCardHeight = 158;
+      const baseCardWidth = 115;
+      const baseGap = 16;
+      
+      const boardHeight = (baseCardHeight * 7) + (baseGap * 6) + 100;
+      const boardWidth = (baseCardWidth * 4) + (baseGap * 3) + 40;
+      
+      const availableHeight = vh - 80;
+      const availableWidth = vw - 32;
+      
+      const scaleH = availableHeight / boardHeight;
+      const scaleW = availableWidth / boardWidth;
+      
+      const newScale = Math.min(scaleH, scaleW, 1.2);
+      setAutoScale(Math.max(0.4, newScale));
+    };
+
+    calculateScale();
+    window.addEventListener('resize', calculateScale);
+    return () => window.removeEventListener('resize', calculateScale);
+  }, []);
+
+  return autoScale;
+}
 
 export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
@@ -20,6 +56,13 @@ export function Game() {
   const [gameMode, setGameMode] = useState<GameMode>('classic');
   const [audioSettings, setAudioSettings] = useState<AudioSettings>(DEFAULT_AUDIO_SETTINGS);
   const [isDealing, setIsDealing] = useState(false);
+  const [showZoomDialog, setShowZoomDialog] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState<number | null>(null);
+  const autoScale = useAutoScale();
+  
+  // Use manual zoom if set, otherwise auto
+  const currentZoom = zoomLevel ?? autoScale;
+  
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
   const { imagesLoaded, loadProgress } = useImagePreloader();
   const { playSound, playCardSound, playWinSound } = useSoundEffects(audioSettings);
@@ -170,15 +213,27 @@ export function Game() {
       
       {/* Top Bar */}
       <div className="flex items-center justify-between p-2 shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleGoToTitle}
-          className="text-sand/70 hover:text-gold font-western"
-        >
-          <Home className="w-4 h-4 mr-1" />
-          Menu
-        </Button>
+        <div className="flex gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleGoToTitle}
+            className="text-sand/70 hover:text-gold font-western"
+          >
+            <Home className="w-4 h-4 mr-1" />
+            Menu
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowZoomDialog(true)}
+            className="text-sand/70 hover:text-gold font-western"
+          >
+            <ZoomIn className="w-4 h-4 mr-1" />
+            Zoom
+          </Button>
+        </div>
         
         {/* Sheriff Tracker for Law mode */}
         {gameMode === 'law' && (
@@ -211,6 +266,50 @@ export function Game() {
         </div>
       </div>
 
+      {/* Zoom Dialog */}
+      <Dialog open={showZoomDialog} onOpenChange={setShowZoomDialog}>
+        <DialogContent className="sm:max-w-md bg-card border-border">
+          <DialogHeader>
+            <DialogTitle className="font-western text-gold text-xl">Adjust Board Size</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6 py-4">
+            <div className="flex items-center gap-4">
+              <ZoomOut className="w-5 h-5 text-muted-foreground shrink-0" />
+              <Slider
+                value={[currentZoom]}
+                onValueChange={([v]) => setZoomLevel(v)}
+                min={0.3}
+                max={1.5}
+                step={0.05}
+                className="flex-1"
+              />
+              <ZoomIn className="w-5 h-5 text-muted-foreground shrink-0" />
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">
+                Current: {Math.round(currentZoom * 100)}%
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setZoomLevel(null)}
+                disabled={zoomLevel === null}
+                className="text-gold hover:text-gold/80"
+              >
+                <RotateCcw className="w-4 h-4 mr-1" />
+                Reset to Auto
+              </Button>
+            </div>
+            <Button 
+              onClick={() => setShowZoomDialog(false)}
+              className="w-full bg-gold hover:bg-gold/90 text-background font-western"
+            >
+              OK
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Game Board */}
       <div className="flex-1 overflow-hidden">
         <GameBoard
@@ -221,6 +320,7 @@ export function Game() {
           lossPathCards={gameState.lossPathCards}
           showingPath={gameState.showingVictoryPath || gameState.showingLossPath}
           isDealing={isDealing}
+          zoomLevel={currentZoom}
           onCardClick={handleFlipCard}
         />
       </div>
