@@ -93,6 +93,9 @@ export const MultiplayerGame = memo(function MultiplayerGame({
   // Find current active player's name
   const activePlayer = players.find(p => p.player_id === currentTurnPlayerId);
   const activeTeam = gameState.currentPlayer;
+  
+  // Recalculate isMyTurn from fresh gameState to avoid stale state issues
+  const actuallyMyTurn = gameState.currentPlayer === myTeam && !isDeputy && !gameState.revealedActionCard && !gameState.showingLossPath && !gameState.showingVictoryPath;
 
   // Dealing animation
   useEffect(() => {
@@ -142,7 +145,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
   // Handle card flip with sound - ONLY the player who flips hears the sound immediately
   // This prevents sound sync issues across devices
   const handleFlipCard = (cardId: string) => {
-    if (!isMyTurn) return;
+    if (!actuallyMyTurn) return;
     
     const card = gameState.cards.find(c => c.id === cardId);
     if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
@@ -243,7 +246,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         
         {/* Current turn indicator - color coded by team */}
         <div className={`flex items-center gap-2 px-3 py-1 rounded-lg border ${
-          isMyTurn 
+          actuallyMyTurn 
             ? 'bg-primary/20 border-primary/50 animate-pulse' 
             : activeTeam === 1
               ? 'bg-blue-500/20 border-blue-500/50'
@@ -257,12 +260,12 @@ export const MultiplayerGame = memo(function MultiplayerGame({
           ) : (
             <>
               <Users className={`w-4 h-4 ${
-                isMyTurn ? 'text-primary' : activeTeam === 1 ? 'text-blue-400' : 'text-red-400'
+                actuallyMyTurn ? 'text-primary' : activeTeam === 1 ? 'text-blue-400' : 'text-red-400'
               }`} />
               <span className={`font-western text-sm ${
-                isMyTurn ? 'text-primary' : activeTeam === 1 ? 'text-blue-400' : 'text-red-400'
+                actuallyMyTurn ? 'text-primary' : activeTeam === 1 ? 'text-blue-400' : 'text-red-400'
               }`}>
-                {isMyTurn ? 'YOUR TURN!' : `${activePlayer?.player_name || 'Waiting...'}'s turn`}
+                {actuallyMyTurn ? 'YOUR TURN!' : `${activePlayer?.player_name || 'Waiting...'}'s turn`}
               </span>
             </>
           )}
@@ -334,7 +337,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
       <div className="flex-1 overflow-hidden px-8">
         <GameBoard
           cards={gameState.cards}
-          validMoves={isMyTurn ? gameState.validMoves : []}
+          validMoves={actuallyMyTurn ? gameState.validMoves : []}
           currentPlayer={gameState.currentPlayer}
           victoryPathCards={gameState.victoryPathCards}
           lossPathCards={gameState.lossPathCards}
