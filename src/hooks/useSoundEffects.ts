@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useEffect } from 'react';
 import { AudioSettings } from '@/types/game';
 
 // Import regular sound files
@@ -136,8 +136,34 @@ export const voiceCardSoundMap: Record<string, SoundEffect> = {
 export function useSoundEffects(audioSettings?: AudioSettings) {
   const audioCache = useRef<Map<SoundEffect, HTMLAudioElement>>(new Map());
   const audioContextUnlocked = useRef(false);
+  const soundsPreloaded = useRef(false);
 
-  // Preload and unlock audio on first call
+  // Preload all sounds on mount (not just on interaction)
+  useEffect(() => {
+    if (soundsPreloaded.current) return;
+    soundsPreloaded.current = true;
+    
+    // Preload ALL sounds immediately so they're ready when needed
+    const allSounds: SoundEffect[] = [
+      'menu', 'rules', 'selectmode', 'startgame',
+      'draw', 'drink', 'lasso', 'stickem', 'ride', 'sheriff', 'pathway',
+      'gameover', 'losepath', 'claimgold',
+      'voice_draw', 'voice_drink', 'voice_lasso', 'voice_stickem', 
+      'voice_ride', 'voice_sheriff', 'voice_pathway',
+      'voice_posse1wins', 'voice_posse2wins'
+    ];
+    
+    allSounds.forEach(sound => {
+      if (!audioCache.current.has(sound)) {
+        const audio = new Audio(soundFiles[sound]);
+        audio.preload = 'auto';
+        audio.load();
+        audioCache.current.set(sound, audio);
+      }
+    });
+  }, []);
+
+  // Unlock audio context on first user interaction (for mobile)
   const unlockAudio = useCallback(() => {
     if (audioContextUnlocked.current) return;
     
@@ -157,17 +183,6 @@ export function useSoundEffects(audioSettings?: AudioSettings) {
     } catch (e) {
       // Ignore errors
     }
-    
-    // Preload common sounds
-    const preloadSounds: SoundEffect[] = ['draw', 'drink', 'lasso', 'stickem', 'ride', 'sheriff', 'gameover', 'losepath'];
-    preloadSounds.forEach(sound => {
-      if (!audioCache.current.has(sound)) {
-        const audio = new Audio(soundFiles[sound]);
-        audio.preload = 'auto';
-        audio.load();
-        audioCache.current.set(sound, audio);
-      }
-    });
   }, []);
 
   const playSound = useCallback((sound: SoundEffect) => {
