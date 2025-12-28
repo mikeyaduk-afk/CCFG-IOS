@@ -119,7 +119,8 @@ export function Game() {
     setPhase('playing');
   };
 
-  const handleResumeGame = () => {
+  const handleResumeGame = (newAudioSettings: AudioSettings) => {
+    setAudioSettings(newAudioSettings);
     setPhase('playing');
   };
 
