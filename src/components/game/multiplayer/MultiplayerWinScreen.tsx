@@ -123,7 +123,7 @@ export const MultiplayerWinScreen = memo(function MultiplayerWinScreen({
               className="w-full font-western text-lg py-6 bg-gradient-to-b from-primary to-rust text-primary-foreground border-t border-gold/30"
             >
               <RefreshCw className="w-5 h-5 mr-2" />
-              Same Teams
+              Same Posses
             </Button>
             
             <Button
@@ -132,7 +132,7 @@ export const MultiplayerWinScreen = memo(function MultiplayerWinScreen({
               className="w-full font-western text-lg py-6 border-2 border-gold/50 text-gold bg-card/50 hover:bg-gold/20"
             >
               <Shuffle className="w-5 h-5 mr-2" />
-              Random Teams
+              Random Posses
             </Button>
             
             <Button
@@ -141,7 +141,7 @@ export const MultiplayerWinScreen = memo(function MultiplayerWinScreen({
               className="w-full font-western text-lg py-6 border-2 border-sand/30 text-sand/70 bg-card/30 hover:bg-card/50"
             >
               <Users className="w-5 h-5 mr-2" />
-              Assign New Teams
+              Assign New Posses
             </Button>
             
             <Button

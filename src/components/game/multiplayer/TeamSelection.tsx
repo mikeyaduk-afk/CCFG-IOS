@@ -75,10 +75,10 @@ export const TeamSelection = memo(function TeamSelection({
           className="font-title text-3xl text-gold mb-2"
           style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.5)' }}
         >
-          PICK YOUR TEAM
+          PICK YOUR POSSE
         </h1>
         <p className="font-western text-sand/70 text-sm">
-          {myTeam ? `You're on Team ${myTeam}!` : 'Choose a side, partner'}
+          {myTeam ? `You're in Posse ${myTeam}!` : 'Choose a side, partner'}
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export const TeamSelection = memo(function TeamSelection({
             className="flex-1 py-6 font-western text-lg border-2 border-blue-500/60 text-blue-400 bg-blue-500/10 hover:bg-blue-500/20"
           >
             <Users className="w-5 h-5 mr-2" />
-            Team 1
+            Posse 1
           </Button>
           <Button
             onClick={() => handleTeamSelect(2)}
@@ -106,7 +106,7 @@ export const TeamSelection = memo(function TeamSelection({
             className="flex-1 py-6 font-western text-lg border-2 border-red-500/60 text-red-400 bg-red-500/10 hover:bg-red-500/20"
           >
             <Users className="w-5 h-5 mr-2" />
-            Team 2
+            Posse 2
           </Button>
         </div>
       )}
@@ -118,18 +118,18 @@ export const TeamSelection = memo(function TeamSelection({
           className="relative z-10 mb-6 font-western text-sand/70 hover:text-gold"
         >
           <Shuffle className="w-4 h-4 mr-2" />
-          Random Team
+          Random Posse
         </Button>
       )}
 
       {/* Teams display */}
       <div className="relative z-10 flex-1 grid grid-cols-2 gap-4 overflow-auto">
-        {/* Team 1 */}
+        {/* Posse 1 */}
         <div className="flex flex-col">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-3 h-3 rounded-full bg-blue-500" />
             <h3 className="font-western text-blue-400 text-sm">
-              TEAM 1 ({team1Players.length})
+              POSSE 1 ({team1Players.length})
             </h3>
           </div>
           <div className="space-y-2 flex-1">
@@ -144,12 +144,12 @@ export const TeamSelection = memo(function TeamSelection({
           </div>
         </div>
 
-        {/* Team 2 */}
+        {/* Posse 2 */}
         <div className="flex flex-col">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-3 h-3 rounded-full bg-red-500" />
             <h3 className="font-western text-red-400 text-sm">
-              TEAM 2 ({team2Players.length})
+              POSSE 2 ({team2Players.length})
             </h3>
           </div>
           <div className="space-y-2 flex-1">
@@ -193,7 +193,7 @@ export const TeamSelection = memo(function TeamSelection({
             className="w-full font-western text-xl py-8 bg-gradient-to-b from-primary via-primary to-rust text-primary-foreground shadow-[0_4px_0_hsl(8,75%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/30 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(8,75%,30%),0_4px_10px_rgba(0,0,0,0.5)] disabled:opacity-50 disabled:hover:translate-y-0"
           >
             <Play className="w-6 h-6 mr-3" />
-            {canStart ? 'START GAME' : 'WAITING FOR TEAMS'}
+            {canStart ? 'START GAME' : 'WAITING FOR POSSES'}
           </Button>
         </div>
       )}
@@ -201,7 +201,7 @@ export const TeamSelection = memo(function TeamSelection({
       {!isHost && (
         <div className="relative z-10 mt-6 text-center">
           <p className="font-western text-sand/60 text-sm">
-            {myTeam ? 'Waiting for host to start...' : 'Pick your team!'}
+            {myTeam ? 'Waiting for host to start...' : 'Pick your posse!'}
           </p>
         </div>
       )}

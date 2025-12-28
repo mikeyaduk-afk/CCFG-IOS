@@ -57,14 +57,14 @@ export const HostControlsModal = memo(function HostControlsModal({
       {player.is_host && <Crown className="w-4 h-4 text-gold" />}
       {player.is_deputy && <Star className="w-4 h-4 text-yellow-400" />}
       
-      {/* Team swap button */}
+      {/* Posse swap button */}
       {!player.is_deputy && player.team && (
         <Button
           variant="ghost"
           size="sm"
           onClick={() => handleTeamChange(player.id, player.team === 1 ? 2 : 1)}
           className="text-sand/50 hover:text-gold p-1 h-7"
-          title="Swap team"
+          title="Swap posse"
         >
           <ArrowLeftRight className="w-4 h-4" />
         </Button>
@@ -90,12 +90,12 @@ export const HostControlsModal = memo(function HostControlsModal({
       <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto bg-gradient-to-b from-card to-background border-gold/30">
         <DialogHeader>
           <DialogTitle className="font-western text-2xl text-gold text-center">
-            Team Management
+            Posse Management
           </DialogTitle>
         </DialogHeader>
 
         <p className="text-sand/70 text-sm text-center mb-4">
-          Tap the arrows to swap teams, or the star to make someone deputy
+          Tap the arrows to swap posses, or the star to make someone deputy
         </p>
 
         {/* Current Deputy */}
@@ -109,14 +109,14 @@ export const HostControlsModal = memo(function HostControlsModal({
           </div>
         )}
 
-        {/* Teams display */}
+        {/* Posses display */}
         <div className="grid grid-cols-2 gap-4 mb-6">
-          {/* Team 1 */}
+          {/* Posse 1 */}
           <div>
             <div className="flex items-center gap-2 mb-2">
               <div className="w-3 h-3 rounded-full bg-blue-500" />
               <h3 className="font-western text-blue-400 text-sm">
-                Team 1 ({team1Players.length})
+                Posse 1 ({team1Players.length})
               </h3>
             </div>
             <div className="space-y-2">
@@ -129,12 +129,12 @@ export const HostControlsModal = memo(function HostControlsModal({
             </div>
           </div>
 
-          {/* Team 2 */}
+          {/* Posse 2 */}
           <div>
             <div className="flex items-center gap-2 mb-2">
               <div className="w-3 h-3 rounded-full bg-red-500" />
               <h3 className="font-western text-red-400 text-sm">
-                Team 2 ({team2Players.length})
+                Posse 2 ({team2Players.length})
               </h3>
             </div>
             <div className="space-y-2">

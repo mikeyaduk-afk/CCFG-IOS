@@ -276,7 +276,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
               myTeam === 1 ? 'bg-blue-500/20 border border-blue-500/50' : 'bg-red-500/20 border border-red-500/50'
             }`}>
               <span className={`font-western text-xs ${myTeam === 1 ? 'text-blue-400' : 'text-red-400'}`}>
-                Team {myTeam}
+                Posse {myTeam}
               </span>
             </div>
           )}
@@ -293,19 +293,19 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         </div>
       )}
 
-      {/* Team indicators on sides */}
+      {/* Posse indicators on sides */}
       <div className="absolute left-2 top-1/2 -translate-y-1/2 z-10">
         <div className={`writing-mode-vertical-rl rotate-180 px-2 py-4 rounded-lg ${
           activeTeam === 1 ? 'bg-blue-500/30 border-2 border-blue-500/60' : 'bg-blue-500/10 border border-blue-500/30'
         }`}>
-          <span className="font-western text-blue-400 text-xs">TEAM 1</span>
+          <span className="font-western text-blue-400 text-xs">POSSE 1</span>
         </div>
       </div>
       <div className="absolute right-2 top-1/2 -translate-y-1/2 z-10">
         <div className={`writing-mode-vertical-lr px-2 py-4 rounded-lg ${
           activeTeam === 2 ? 'bg-red-500/30 border-2 border-red-500/60' : 'bg-red-500/10 border border-red-500/30'
         }`}>
-          <span className="font-western text-red-400 text-xs">TEAM 2</span>
+          <span className="font-western text-red-400 text-xs">POSSE 2</span>
         </div>
       </div>
 
@@ -363,13 +363,13 @@ export const MultiplayerGame = memo(function MultiplayerGame({
                 onClick={() => handleDeputyChoice(1)}
                 className="flex-1 py-4 font-western text-lg bg-blue-600 hover:bg-blue-700"
               >
-                Team 1
+                Posse 1
               </Button>
               <Button
                 onClick={() => handleDeputyChoice(2)}
                 className="flex-1 py-4 font-western text-lg bg-red-600 hover:bg-red-700"
               >
-                Team 2
+                Posse 2
               </Button>
             </div>
           </div>
