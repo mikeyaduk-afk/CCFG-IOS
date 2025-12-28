@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode, AudioSettings, DEFAULT_AUDIO_SETTINGS, SeriesState, INITIAL_SERIES_STATE } from '@/types/game';
 import { useGameState } from '@/hooks/useGameState';
 import { useImagePreloader } from '@/hooks/useImagePreloader';
@@ -30,6 +30,7 @@ export function Game() {
   const [showZoomDialog, setShowZoomDialog] = useState(false);
   const [zoomLevel, setZoomLevel] = useState<number | null>(null);
   const [seriesState, setSeriesState] = useState<SeriesState>(INITIAL_SERIES_STATE);
+  const hasCountedCurrentGameOverRef = useRef(false);
   const autoScale = useAutoScale();
   
   // Use manual zoom if set, otherwise auto
@@ -89,29 +90,34 @@ export function Game() {
     }
   }, [gameState.showingLossPath, playSound]);
 
-  // Update series state when a game ends
+  // Reset the per-game "counted" guard when a new game starts
+  useEffect(() => {
+    if (!gameState.gameOver) {
+      hasCountedCurrentGameOverRef.current = false;
+    }
+  }, [gameState.gameOver]);
+
+  // Update series state when a game ends (only once per game over)
   useEffect(() => {
     if (gameState.gameOver && gameState.winner && seriesState.enabled && !seriesState.isComplete) {
-      // Check if we already counted this game's result using lastCountedGame
-      if (seriesState.lastCountedGame < seriesState.currentGame) {
-        const newScores = {
-          posse1: seriesState.scores.posse1 + (gameState.winner === 1 ? 1 : 0),
-          posse2: seriesState.scores.posse2 + (gameState.winner === 2 ? 1 : 0),
-        };
-        
-        // Check if someone won the series
-        const seriesWinner = newScores.posse1 >= 2 ? 1 : newScores.posse2 >= 2 ? 2 : null;
-        
-        setSeriesState(prev => ({
-          ...prev,
-          scores: newScores,
-          lastCountedGame: prev.currentGame, // Mark this game as counted
-          isComplete: seriesWinner !== null,
-          seriesWinner,
-        }));
-      }
+      if (hasCountedCurrentGameOverRef.current) return;
+      hasCountedCurrentGameOverRef.current = true;
+
+      const newScores = {
+        posse1: seriesState.scores.posse1 + (gameState.winner === 1 ? 1 : 0),
+        posse2: seriesState.scores.posse2 + (gameState.winner === 2 ? 1 : 0),
+      };
+
+      const seriesWinner = newScores.posse1 >= 2 ? 1 : newScores.posse2 >= 2 ? 2 : null;
+
+      setSeriesState(prev => ({
+        ...prev,
+        scores: newScores,
+        isComplete: seriesWinner !== null,
+        seriesWinner,
+      }));
     }
-  }, [gameState.gameOver, gameState.winner, seriesState.enabled, seriesState.isComplete, seriesState.currentGame, seriesState.lastCountedGame]);
+  }, [gameState.gameOver, gameState.winner, seriesState.enabled, seriesState.isComplete, seriesState.scores.posse1, seriesState.scores.posse2]);
 
   // Only show resume button when coming from game screen (configFromGame phase)
   const showResumeButton = phase === 'configFromGame' && !gameState.gameOver;
