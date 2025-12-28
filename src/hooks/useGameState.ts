@@ -32,7 +32,51 @@ function createDeck(config: DeckConfig): CardType[] {
   return shuffleArray(deck);
 }
 
-function generateBoardCards(config: DeckConfig): Card[] {
+function isCustomDeck(config: DeckConfig): boolean {
+  // Check if this matches any preset deck
+  const presets = [
+    { pathway: 30, sheriff: 7, draw: 3, drink: 3, stickem: 3, lasso: 3, ride: 3 }, // classic
+    { pathway: 30, sheriff: 6, draw: 3, drink: 8, stickem: 3, lasso: 3, ride: 3 }, // drinking
+    { pathway: 30, sheriff: 16, draw: 3, drink: 3, stickem: 3, lasso: 3, ride: 3 }, // law
+    { pathway: 30, sheriff: 8, draw: 8, drink: 0, stickem: 0, lasso: 0, ride: 0 }, // luck
+  ];
+  
+  return !presets.some(preset => 
+    preset.pathway === config.pathway &&
+    preset.sheriff === config.sheriff &&
+    preset.draw === config.draw &&
+    preset.drink === config.drink &&
+    preset.stickem === config.stickem &&
+    preset.lasso === config.lasso &&
+    preset.ride === config.ride
+  );
+}
+
+function getRandomNonPathwayCard(config: DeckConfig): CardType {
+  // Build weighted list of non-pathway cards
+  const nonPathwayCards: { type: CardType; weight: number }[] = [];
+  if (config.sheriff > 0) nonPathwayCards.push({ type: 'sheriff' as CardType, weight: config.sheriff });
+  if (config.draw > 0) nonPathwayCards.push({ type: 'draw' as CardType, weight: config.draw });
+  if (config.drink > 0) nonPathwayCards.push({ type: 'drink' as CardType, weight: config.drink });
+  if (config.stickem > 0) nonPathwayCards.push({ type: 'stickem' as CardType, weight: config.stickem });
+  if (config.lasso > 0) nonPathwayCards.push({ type: 'lasso' as CardType, weight: config.lasso });
+  if (config.ride > 0) nonPathwayCards.push({ type: 'ride' as CardType, weight: config.ride });
+  
+  const totalWeight = nonPathwayCards.reduce((sum, c) => sum + c.weight, 0);
+  if (totalWeight === 0) return 'sheriff'; // Fallback
+  
+  let random = Math.random() * totalWeight;
+  for (const card of nonPathwayCards) {
+    random -= card.weight;
+    if (random <= 0) return card.type;
+  }
+  
+  return nonPathwayCards[nonPathwayCards.length - 1].type;
+}
+
+const MAX_TRAIL_CARDS = 10;
+
+function generateBoardCards(config: DeckConfig, enforceTrailLimit: boolean = true): Card[] {
   const deck = createDeck(config);
   const cards: Card[] = [];
   let cardIndex = 0;
@@ -48,6 +92,30 @@ function generateBoardCards(config: DeckConfig): Card[] {
       cardIndex++;
     }
   });
+  
+  // Skip trail limit enforcement for custom decks
+  if (!enforceTrailLimit || isCustomDeck(config)) {
+    return cards;
+  }
+  
+  // Count trail cards and replace excess with random other cards
+  const trailCardIndices = cards
+    .map((card, index) => ({ card, index }))
+    .filter(({ card }) => card.type === 'pathway')
+    .map(({ index }) => index);
+  
+  if (trailCardIndices.length > MAX_TRAIL_CARDS) {
+    // Shuffle indices to randomly pick which ones to replace
+    const shuffledIndices = shuffleArray([...trailCardIndices]);
+    const indicesToReplace = shuffledIndices.slice(MAX_TRAIL_CARDS);
+    
+    for (const index of indicesToReplace) {
+      cards[index] = {
+        ...cards[index],
+        type: getRandomNonPathwayCard(config),
+      };
+    }
+  }
   
   return cards;
 }
