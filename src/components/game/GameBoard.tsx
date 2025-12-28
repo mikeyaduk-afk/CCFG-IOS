@@ -13,6 +13,7 @@ interface GameBoardProps {
   isDealing?: boolean;
   rotateForTeam2?: boolean;
   hideTeamLabels?: boolean;
+  myTeam?: 1 | 2 | null;
   onCardClick: (cardId: string) => void;
 }
 
@@ -70,8 +71,11 @@ export const GameBoard = memo(function GameBoard({
   isDealing = false, 
   rotateForTeam2 = false,
   hideTeamLabels = false,
+  myTeam = null,
   onCardClick 
 }: GameBoardProps) {
+  // Determine if we should flip the perspective for team 2
+  const flipPerspective = myTeam === 2;
   // Memoize valid moves set for O(1) lookup
   const validMovesSet = useMemo(() => new Set(validMoves), [validMoves]);
   const victoryPathSet = useMemo(() => new Set(victoryPathCards), [victoryPathCards]);
@@ -133,31 +137,35 @@ export const GameBoard = memo(function GameBoard({
     onCardClick(cardId);
   }, [onCardClick]);
 
+  // Determine which team label goes where based on perspective
+  const topTeam = flipPerspective ? 1 : 2;
+  const bottomTeam = flipPerspective ? 2 : 1;
+  
   return (
     <div className={`relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 contain-layout ${rotateForTeam2 ? 'rotate-180' : ''}`}>
-      {/* Ambient sunset glow effects */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-gradient-to-b from-[hsl(35,80%,30%,0.1)] to-transparent rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-gradient-to-t from-[hsl(5,70%,20%,0.1)] to-transparent rounded-full blur-3xl pointer-events-none" />
+      {/* Ambient glow effects - swap colors based on perspective */}
+      <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] ${flipPerspective ? 'bg-gradient-to-b from-[hsl(5,70%,20%,0.1)]' : 'bg-gradient-to-b from-[hsl(35,80%,30%,0.1)]'} to-transparent rounded-full blur-3xl pointer-events-none`} />
+      <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] ${flipPerspective ? 'bg-gradient-to-t from-[hsl(35,80%,30%,0.1)]' : 'bg-gradient-to-t from-[hsl(5,70%,20%,0.1)]'} to-transparent rounded-full blur-3xl pointer-events-none`} />
       
       {/* Dust particles - memoized */}
       <DustParticles />
       
-      {/* Player 2 Zone (Top) */}
-      <div className="absolute top-0 left-0 right-0 h-1/4 player2-zone pointer-events-none" />
+      {/* Top Zone - swap based on perspective */}
+      <div className={`absolute top-0 left-0 right-0 h-1/4 ${flipPerspective ? 'player1-zone' : 'player2-zone'} pointer-events-none`} />
       
       {/* Diamond Board */}
       <div className="flex flex-col items-center gap-2 flex-1 justify-center relative">
-        {/* Player 2 Label - Top Right, Upside Down */}
+        {/* Top Label - shows opponent team when flipped */}
         {!hideTeamLabels && (
           <div 
             className={cn(
               "absolute -top-2 right-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
-              currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50",
+              currentPlayer === topTeam ? (topTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50",
               rotateForTeam2 ? "rotate-180" : ""
             )}
             style={!rotateForTeam2 ? { transform: 'rotate(180deg)' } : undefined}
           >
-            {currentPlayer === 2 && "🎯 "}Posse 2
+            {currentPlayer === topTeam && "🎯 "}Posse {topTeam}
           </div>
         )}
 
@@ -187,22 +195,22 @@ export const GameBoard = memo(function GameBoard({
           </div>
         ))}
 
-        {/* Player 1 Label - Bottom Left */}
+        {/* Bottom Label - shows player's team when flipped */}
         {!hideTeamLabels && (
           <div 
             className={cn(
               "absolute -bottom-2 left-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
-              currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50",
+              currentPlayer === bottomTeam ? (bottomTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50",
               rotateForTeam2 ? "rotate-180" : ""
             )}
           >
-            {currentPlayer === 1 && "🎯 "}Posse 1
+            {currentPlayer === bottomTeam && "🎯 "}Posse {bottomTeam}
           </div>
         )}
       </div>
       
-      {/* Player 1 Zone (Bottom) */}
-      <div className="absolute bottom-0 left-0 right-0 h-1/4 player1-zone pointer-events-none" />
+      {/* Bottom Zone - swap based on perspective */}
+      <div className={`absolute bottom-0 left-0 right-0 h-1/4 ${flipPerspective ? 'player2-zone' : 'player1-zone'} pointer-events-none`} />
     </div>
   );
 });

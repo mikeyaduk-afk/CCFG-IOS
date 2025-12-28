@@ -374,6 +374,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
           isDealing={isDealing}
           rotateForTeam2={myTeam === 2}
           hideTeamLabels={true}
+          myTeam={myTeam}
           onCardClick={handleFlipCard}
         />
       </div>
