@@ -172,7 +172,7 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
             winner === 2 ? "text-player2" : "text-player2 opacity-70",
           )}
         >
-          {winner === 2 ? "🤠 Posse 2 🤠" : "💀 Posse 2 💀"}
+          {winner === 2 ? "🤠 Blue Posse 🤠" : "💀 Blue Posse 💀"}
         </div>
 
         {cardsByRow.map((rowCards, rowIndex) => (
@@ -211,7 +211,7 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
             winner === 1 ? "text-player1" : "text-player1 opacity-70",
           )}
         >
-          {winner === 1 ? "🤠 Posse 1 🤠" : "💀 Posse 1 💀"}
+          {winner === 1 ? "🤠 Red Posse 🤠" : "💀 Red Posse 💀"}
         </div>
       </div>
     </div>
