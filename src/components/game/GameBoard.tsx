@@ -11,7 +11,6 @@ interface GameBoardProps {
   lossPathCards: string[];
   showingPath: boolean;
   isDealing?: boolean;
-  myTeam?: 1 | 2 | null;
   onCardClick: (cardId: string) => void;
 }
 
@@ -45,17 +44,17 @@ const DustParticles = memo(function DustParticles() {
   );
 });
 
-// Get gap class based on row size - memoized with tablet/desktop optimization
+// Get gap class based on row size - memoized with tablet optimization
 const getRowGapClass = (rowSize: number): string => {
   switch (rowSize) {
     case 2:
-      return 'gap-8 sm:gap-16 md:gap-24 lg:gap-12 xl:gap-14';
+      return 'gap-8 sm:gap-16 md:gap-24 lg:gap-16';
     case 3:
-      return 'gap-5 sm:gap-12 md:gap-16 lg:gap-8 xl:gap-10';
+      return 'gap-5 sm:gap-12 md:gap-16 lg:gap-10';
     case 4:
-      return 'gap-4 sm:gap-8 md:gap-12 lg:gap-6 xl:gap-8';
+      return 'gap-4 sm:gap-8 md:gap-12 lg:gap-8';
     default:
-      return 'gap-2 sm:gap-6 md:gap-8 lg:gap-3 xl:gap-4';
+      return 'gap-2 sm:gap-6 md:gap-8 lg:gap-4';
   }
 };
 
@@ -66,13 +65,9 @@ export const GameBoard = memo(function GameBoard({
   victoryPathCards, 
   lossPathCards, 
   showingPath, 
-  isDealing = false,
-  myTeam,
+  isDealing = false, 
   onCardClick 
 }: GameBoardProps) {
-  // Determine if board should be rotated (for Posse 2 in multiplayer)
-  const shouldRotate = myTeam === 2;
-
   // Memoize valid moves set for O(1) lookup
   const validMovesSet = useMemo(() => new Set(validMoves), [validMoves]);
   const victoryPathSet = useMemo(() => new Set(victoryPathCards), [victoryPathCards]);
@@ -135,10 +130,7 @@ export const GameBoard = memo(function GameBoard({
   }, [onCardClick]);
 
   return (
-    <div className={cn(
-      "relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 lg:py-2 contain-layout",
-      shouldRotate && "rotate-180"
-    )}>
+    <div className="relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 contain-layout">
       {/* Ambient sunset glow effects */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-gradient-to-b from-[hsl(35,80%,30%,0.1)] to-transparent rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-gradient-to-t from-[hsl(5,70%,20%,0.1)] to-transparent rounded-full blur-3xl pointer-events-none" />
@@ -149,88 +141,54 @@ export const GameBoard = memo(function GameBoard({
       {/* Player 2 Zone (Top) */}
       <div className="absolute top-0 left-0 right-0 h-1/4 player2-zone pointer-events-none" />
       
-      {/* Diamond Board with side labels for singleplayer */}
-      <div className="flex items-center justify-center gap-2 lg:gap-1 flex-1 relative">
-        {/* Singleplayer: Side labels */}
-        {!myTeam && (
-          <div 
-            className={cn(
-              "absolute left-2 md:left-4 top-1/2 -translate-y-1/2 font-western text-xl md:text-2xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] rotate-180 writing-mode-vertical",
-              currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50"
-            )}
-            style={{ writingMode: 'vertical-rl' }}
-          >
-            {currentPlayer === 2 && "🎯 "}Posse 2
-          </div>
-        )}
-
-        {/* Card grid */}
-        <div className="flex flex-col items-center gap-2 lg:gap-1">
-          {/* Multiplayer: Top label for Posse 2 */}
-          {myTeam && (
-            <div 
-              className={cn(
-                "absolute -top-2 left-1/2 -translate-x-1/2 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
-                currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50",
-                shouldRotate && "rotate-180"
-              )}
-            >
-              {currentPlayer === 2 && "🎯 "}Posse 2
-            </div>
+      {/* Diamond Board */}
+      <div className="flex flex-col items-center gap-2 flex-1 justify-center relative">
+        {/* Player 2 Label - Top Right, Upside Down */}
+        <div 
+          className={cn(
+            "absolute -top-2 right-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+            currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50"
           )}
-
-          {cardsByRow.map((rowCards, rowIndex) => (
-            <div 
-              key={rowIndex} 
-              className={`flex items-center justify-center ${getRowGapClass(rowCards.length)}`}
-            >
-              {rowCards.map((card, cardIndexInRow) => {
-                const totalCardIndex = cardsByRow.slice(0, rowIndex).reduce((sum, row) => sum + row.length, 0) + cardIndexInRow;
-                const dealDelay = totalCardIndex * 60;
-                
-                return (
-                  <GameCard
-                    key={card.id}
-                    card={card}
-                    isValidMove={validMovesSet.has(card.id)}
-                    isVictoryPath={victoryPathSet.has(card.id)}
-                    isLossPath={lossPathSet.has(card.id)}
-                    isDimmed={getDimmedState(card)}
-                    isDealing={isDealing}
-                    dealDelay={dealDelay}
-                    onClick={() => handleCardClick(card.id)}
-                  />
-                );
-              })}
-            </div>
-          ))}
-
-          {/* Multiplayer: Bottom label for Posse 1 */}
-          {myTeam && (
-            <div 
-              className={cn(
-                "absolute -bottom-2 left-1/2 -translate-x-1/2 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
-                currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50",
-                shouldRotate && "rotate-180"
-              )}
-            >
-              {currentPlayer === 1 && "🎯 "}Posse 1
-            </div>
-          )}
+          style={{ transform: 'rotate(180deg)' }}
+        >
+          {currentPlayer === 2 && "🎯 "}Posse 2
         </div>
 
-        {/* Singleplayer: Side labels */}
-        {!myTeam && (
+        {cardsByRow.map((rowCards, rowIndex) => (
           <div 
-            className={cn(
-              "absolute right-2 md:right-4 top-1/2 -translate-y-1/2 font-western text-xl md:text-2xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
-              currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50"
-            )}
-            style={{ writingMode: 'vertical-rl' }}
+            key={rowIndex} 
+            className={`flex items-center justify-center ${getRowGapClass(rowCards.length)}`}
           >
-            {currentPlayer === 1 && "🎯 "}Posse 1
+            {rowCards.map((card, cardIndexInRow) => {
+              const totalCardIndex = cardsByRow.slice(0, rowIndex).reduce((sum, row) => sum + row.length, 0) + cardIndexInRow;
+              const dealDelay = totalCardIndex * 60;
+              
+              return (
+                <GameCard
+                  key={card.id}
+                  card={card}
+                  isValidMove={validMovesSet.has(card.id)}
+                  isVictoryPath={victoryPathSet.has(card.id)}
+                  isLossPath={lossPathSet.has(card.id)}
+                  isDimmed={getDimmedState(card)}
+                  isDealing={isDealing}
+                  dealDelay={dealDelay}
+                  onClick={() => handleCardClick(card.id)}
+                />
+              );
+            })}
           </div>
-        )}
+        ))}
+
+        {/* Player 1 Label - Bottom Left */}
+        <div 
+          className={cn(
+            "absolute -bottom-2 left-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+            currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50"
+          )}
+        >
+          {currentPlayer === 1 && "🎯 "}Posse 1
+        </div>
       </div>
       
       {/* Player 1 Zone (Bottom) */}

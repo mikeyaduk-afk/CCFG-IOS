@@ -397,36 +397,21 @@ export function useMultiplayer() {
   }, [room?.id, isHost, playerId]);
 
   // Select team - uses RPC for server-side validation
-  const selectTeam = useCallback(async (team: 1 | 2 | 'deputy') => {
+  const selectTeam = useCallback(async (team: 1 | 2 | 'random') => {
     if (!room?.id || !currentPlayer) return;
 
+    const actualTeam = team === 'random' 
+      ? (Math.random() < 0.5 ? 1 : 2) 
+      : team;
+
     try {
-      if (team === 'deputy') {
-        console.log('[Multiplayer] Selecting deputy role via RPC');
-        // For deputy, we need host privileges or use self update
-        const { error } = await supabase.rpc('update_player_self', {
-          p_player_record_id: currentPlayer.id,
-          p_player_id: playerId,
-          p_team: null,
-        });
-        if (error) throw error;
-        
-        // Set is_deputy flag via host (if not host, this is done server-side on team = null)
-        // For now, update via a direct update since we need is_deputy
-        await supabase
-          .from('game_players')
-          .update({ is_deputy: true, team: null })
-          .eq('id', currentPlayer.id)
-          .eq('player_id', playerId);
-      } else {
-        console.log('[Multiplayer] Selecting team via RPC:', team);
-        // Clear deputy status when selecting a team
-        await supabase
-          .from('game_players')
-          .update({ team: team, is_deputy: false })
-          .eq('id', currentPlayer.id)
-          .eq('player_id', playerId);
-      }
+      console.log('[Multiplayer] Selecting team via RPC:', actualTeam);
+      const { error } = await supabase.rpc('update_player_self', {
+        p_player_record_id: currentPlayer.id,
+        p_player_id: playerId,
+        p_team: actualTeam,
+      });
+      if (error) throw error;
     } catch (err) {
       console.error('[Multiplayer] Error selecting team:', err);
     }
@@ -798,50 +783,6 @@ export function useMultiplayer() {
     }
   }, [room, gameState, players, playerId, isHost]);
 
-  // Swap two players' teams (host only)
-  const swapPlayers = useCallback(async (player1Id: string, player2Id: string) => {
-    if (!room?.id || !isHost) return;
-
-    try {
-      console.log('[Multiplayer] Swapping players:', player1Id, player2Id);
-      const player1 = players.find(p => p.id === player1Id);
-      const player2 = players.find(p => p.id === player2Id);
-      
-      if (!player1 || !player2) return;
-      
-      // Swap their teams
-      await supabase.rpc('update_player_host', {
-        p_player_record_id: player1Id,
-        p_host_player_id: playerId,
-        p_team: player2.team,
-      });
-      await supabase.rpc('update_player_host', {
-        p_player_record_id: player2Id,
-        p_host_player_id: playerId,
-        p_team: player1.team,
-      });
-    } catch (err) {
-      console.error('[Multiplayer] Error swapping players:', err);
-    }
-  }, [room?.id, isHost, players, playerId]);
-
-  // Go back to lobby from team selection
-  const goToLobby = useCallback(async () => {
-    if (!room?.id || !isHost) return;
-
-    try {
-      console.log('[Multiplayer] Going back to lobby');
-      const { error } = await supabase.rpc('update_game_room_host', {
-        p_room_id: room.id,
-        p_player_id: playerId,
-        p_status: 'waiting',
-      });
-      if (error) throw error;
-    } catch (err) {
-      console.error('[Multiplayer] Error going to lobby:', err);
-    }
-  }, [room?.id, isHost, playerId]);
-
   return {
     // State
     room,
@@ -868,14 +809,14 @@ export function useMultiplayer() {
     selectTeam,
     startGame,
     goToTeamSelection,
-    goToLobby,
     
     // In-game actions
     flipCard,
     declareActionWinner,
     handleBoardReset,
     handleVictoryFinalize,
-    playAgain: playAgainSameTeams,
+    passTurn,
+    playAgain,
     playAgainSameTeams,
     playAgainRandomTeams,
     restartGame,
@@ -883,7 +824,6 @@ export function useMultiplayer() {
     // Team management (host only)
     updatePlayerTeam,
     setPlayerDeputy,
-    swapPlayers,
     
     // Utilities
     clearError: () => setError(null),
