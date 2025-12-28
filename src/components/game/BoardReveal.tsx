@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, forwardRef } from 'react';
 import { Card, BOARD_LAYOUT } from '@/types/game';
 import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -45,40 +45,36 @@ const getRowGapClass = (rowSize: number): string => {
   }
 };
 
-export const BoardReveal = memo(function BoardReveal({ 
-  cards, 
-  victoryPathCards, 
-  winner,
-  onBack 
-}: BoardRevealProps) {
-  const victoryPathSet = useMemo(() => new Set(victoryPathCards), [victoryPathCards]);
+export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
+  function BoardReveal({ cards, victoryPathCards, winner, onBack }, ref) {
+    const victoryPathSet = useMemo(() => new Set(victoryPathCards), [victoryPathCards]);
 
-  // Organize cards by row
-  const cardsByRow = useMemo(() => {
-    const result: Card[][] = [];
-    let cardIndex = 0;
-    
-    BOARD_LAYOUT.forEach((cardsInRow, rowIndex) => {
-      result[rowIndex] = [];
-      for (let i = 0; i < cardsInRow; i++) {
-        if (cards[cardIndex]) {
-          result[rowIndex].push(cards[cardIndex]);
+    // Organize cards by row
+    const cardsByRow = useMemo(() => {
+      const result: Card[][] = [];
+      let cardIndex = 0;
+      
+      BOARD_LAYOUT.forEach((cardsInRow, rowIndex) => {
+        result[rowIndex] = [];
+        for (let i = 0; i < cardsInRow; i++) {
+          if (cards[cardIndex]) {
+            result[rowIndex].push(cards[cardIndex]);
+          }
+          cardIndex++;
         }
-        cardIndex++;
-      }
-    });
-    
-    return result;
-  }, [cards]);
+      });
+      
+      return result;
+    }, [cards]);
 
-  // Count card types for luck display
-  const cardCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    cards.forEach(card => {
-      counts[card.type] = (counts[card.type] || 0) + 1;
-    });
-    return counts;
-  }, [cards]);
+    // Count card types for luck display
+    const cardCounts = useMemo(() => {
+      const counts: Record<string, number> = {};
+      cards.forEach(card => {
+        counts[card.type] = (counts[card.type] || 0) + 1;
+      });
+      return counts;
+    }, [cards]);
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col bg-gradient-to-b from-[hsl(25,50%,8%)] via-background to-[hsl(15,60%,10%)] p-4 overflow-hidden animate-[fade-in_0.2s_ease-out]">
@@ -155,4 +151,4 @@ export const BoardReveal = memo(function BoardReveal({
       </div>
     </div>
   );
-});
+}));
