@@ -52,18 +52,18 @@ function isCustomDeck(config: DeckConfig): boolean {
   );
 }
 
-function getRandomNonPathwayCard(config: DeckConfig): CardType {
+function getRandomNonPathwayCard(config: DeckConfig, excludeTypes: CardType[] = []): CardType {
   // Build weighted list of non-pathway cards
   const nonPathwayCards: { type: CardType; weight: number }[] = [];
-  if (config.sheriff > 0) nonPathwayCards.push({ type: 'sheriff' as CardType, weight: config.sheriff });
-  if (config.draw > 0) nonPathwayCards.push({ type: 'draw' as CardType, weight: config.draw });
-  if (config.drink > 0) nonPathwayCards.push({ type: 'drink' as CardType, weight: config.drink });
-  if (config.stickem > 0) nonPathwayCards.push({ type: 'stickem' as CardType, weight: config.stickem });
-  if (config.lasso > 0) nonPathwayCards.push({ type: 'lasso' as CardType, weight: config.lasso });
-  if (config.ride > 0) nonPathwayCards.push({ type: 'ride' as CardType, weight: config.ride });
+  if (config.sheriff > 0 && !excludeTypes.includes('sheriff')) nonPathwayCards.push({ type: 'sheriff' as CardType, weight: config.sheriff });
+  if (config.draw > 0 && !excludeTypes.includes('draw')) nonPathwayCards.push({ type: 'draw' as CardType, weight: config.draw });
+  if (config.drink > 0 && !excludeTypes.includes('drink')) nonPathwayCards.push({ type: 'drink' as CardType, weight: config.drink });
+  if (config.stickem > 0 && !excludeTypes.includes('stickem')) nonPathwayCards.push({ type: 'stickem' as CardType, weight: config.stickem });
+  if (config.lasso > 0 && !excludeTypes.includes('lasso')) nonPathwayCards.push({ type: 'lasso' as CardType, weight: config.lasso });
+  if (config.ride > 0 && !excludeTypes.includes('ride')) nonPathwayCards.push({ type: 'ride' as CardType, weight: config.ride });
   
   const totalWeight = nonPathwayCards.reduce((sum, c) => sum + c.weight, 0);
-  if (totalWeight === 0) return 'sheriff'; // Fallback
+  if (totalWeight === 0) return 'pathway'; // Fallback if all excluded
   
   let random = Math.random() * totalWeight;
   for (const card of nonPathwayCards) {
@@ -74,11 +74,87 @@ function getRandomNonPathwayCard(config: DeckConfig): CardType {
   return nonPathwayCards[nonPathwayCards.length - 1].type;
 }
 
-const MAX_TRAIL_CARDS = 9;
+const MAX_TRAIL_CARDS = 8;
+
+function applySheriffRules(cards: Card[], config: DeckConfig): Card[] {
+  const isCustom = isCustomDeck(config);
+  if (isCustom) return cards;
+  
+  const result = [...cards.map(c => ({ ...c }))];
+  
+  // Rule 1: Row of 1 cards (rows 0 and 6) - half chance of sheriff for FIRST card only
+  // Row 0 is end for player 1 (coming from row 1), start for player 2
+  // Row 6 is end for player 2 (coming from row 5), start for player 1
+  // "First card" means the starting row for each player
+  // Player 1 starts at row 6, Player 2 starts at row 0
+  // So we reduce sheriff chance on rows 0 and 6 when they're the starting position
+  [0, 6].forEach(rowIndex => {
+    const rowCards = result.filter(c => c.position.row === rowIndex);
+    rowCards.forEach(card => {
+      if (card.type === 'sheriff') {
+        // 50% chance to replace sheriff with non-sheriff
+        if (Math.random() < 0.5) {
+          const cardIndex = result.findIndex(c => c.id === card.id);
+          result[cardIndex] = {
+            ...result[cardIndex],
+            type: getRandomNonPathwayCard(config, ['sheriff']),
+          };
+        }
+      }
+    });
+  });
+  
+  // Rule 2: Row of 2 cards (rows 1 and 5) - no 2 sheriffs next to each other
+  [1, 5].forEach(rowIndex => {
+    const rowCards = result.filter(c => c.position.row === rowIndex);
+    if (rowCards.length === 2 && rowCards[0].type === 'sheriff' && rowCards[1].type === 'sheriff') {
+      // Replace one of them randomly
+      const indexToReplace = Math.random() < 0.5 ? 0 : 1;
+      const cardToReplace = rowCards[indexToReplace];
+      const cardIndex = result.findIndex(c => c.id === cardToReplace.id);
+      result[cardIndex] = {
+        ...result[cardIndex],
+        type: getRandomNonPathwayCard(config, ['sheriff']),
+      };
+    }
+  });
+  
+  // Rule 3: Row of 3 cards (rows 2 and 4) - max 2 sheriffs (no 3 in a row)
+  [2, 4].forEach(rowIndex => {
+    const rowCards = result.filter(c => c.position.row === rowIndex);
+    const sheriffCount = rowCards.filter(c => c.type === 'sheriff').length;
+    if (sheriffCount === 3) {
+      // Replace one sheriff randomly
+      const sheriffCards = rowCards.filter(c => c.type === 'sheriff');
+      const cardToReplace = sheriffCards[Math.floor(Math.random() * sheriffCards.length)];
+      const cardIndex = result.findIndex(c => c.id === cardToReplace.id);
+      result[cardIndex] = {
+        ...result[cardIndex],
+        type: getRandomNonPathwayCard(config, ['sheriff']),
+      };
+    }
+  });
+  
+  // Rule 4: Row of 4 cards (row 3) - max 3 sheriffs (no 4 sheriffs)
+  const row3Cards = result.filter(c => c.position.row === 3);
+  const row3SheriffCount = row3Cards.filter(c => c.type === 'sheriff').length;
+  if (row3SheriffCount === 4) {
+    // Replace one sheriff randomly
+    const sheriffCards = row3Cards.filter(c => c.type === 'sheriff');
+    const cardToReplace = sheriffCards[Math.floor(Math.random() * sheriffCards.length)];
+    const cardIndex = result.findIndex(c => c.id === cardToReplace.id);
+    result[cardIndex] = {
+      ...result[cardIndex],
+      type: getRandomNonPathwayCard(config, ['sheriff']),
+    };
+  }
+  
+  return result;
+}
 
 function generateBoardCards(config: DeckConfig, enforceTrailLimit: boolean = true): Card[] {
   const deck = createDeck(config);
-  const cards: Card[] = [];
+  let cards: Card[] = [];
   let cardIndex = 0;
   
   BOARD_LAYOUT.forEach((cardsInRow, rowIndex) => {
@@ -93,29 +169,33 @@ function generateBoardCards(config: DeckConfig, enforceTrailLimit: boolean = tru
     }
   });
   
-  // Skip trail limit enforcement for custom decks
-  if (!enforceTrailLimit || isCustomDeck(config)) {
+  // Skip limits for custom decks
+  if (isCustomDeck(config)) {
     return cards;
   }
   
-  // Count trail cards and replace excess with random other cards
-  const trailCardIndices = cards
-    .map((card, index) => ({ card, index }))
-    .filter(({ card }) => card.type === 'pathway')
-    .map(({ index }) => index);
-  
-  if (trailCardIndices.length > MAX_TRAIL_CARDS) {
-    // Shuffle indices to randomly pick which ones to replace
-    const shuffledIndices = shuffleArray([...trailCardIndices]);
-    const indicesToReplace = shuffledIndices.slice(MAX_TRAIL_CARDS);
+  // Apply trail limit for non-custom decks
+  if (enforceTrailLimit) {
+    const trailCardIndices = cards
+      .map((card, index) => ({ card, index }))
+      .filter(({ card }) => card.type === 'pathway')
+      .map(({ index }) => index);
     
-    for (const index of indicesToReplace) {
-      cards[index] = {
-        ...cards[index],
-        type: getRandomNonPathwayCard(config),
-      };
+    if (trailCardIndices.length > MAX_TRAIL_CARDS) {
+      const shuffledIndices = shuffleArray([...trailCardIndices]);
+      const indicesToReplace = shuffledIndices.slice(MAX_TRAIL_CARDS);
+      
+      for (const index of indicesToReplace) {
+        cards[index] = {
+          ...cards[index],
+          type: getRandomNonPathwayCard(config),
+        };
+      }
     }
   }
+  
+  // Apply sheriff placement rules
+  cards = applySheriffRules(cards, config);
   
   return cards;
 }
