@@ -81,7 +81,7 @@ export const BoardReveal = memo(function BoardReveal({
   }, [cards]);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-gradient-to-b from-[hsl(25,50%,8%)] via-background to-[hsl(15,60%,10%)] p-4 overflow-hidden animate-[fade-in_0.3s_ease-out]">
+    <div className="fixed inset-0 z-[60] flex flex-col bg-gradient-to-b from-[hsl(25,50%,8%)] via-background to-[hsl(15,60%,10%)] p-4 overflow-hidden animate-[fade-in_0.2s_ease-out]">
       {/* Back button and title */}
       <div className="mb-4">
         <button
