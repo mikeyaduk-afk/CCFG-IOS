@@ -314,6 +314,7 @@ export function Game() {
         <WinScreen
           winner={gameState.winner}
           onPlayAgain={handlePlayAgain}
+          onChangeDeck={() => setPhase('config')}
           onNewGame={handleGoToTitle}
           cards={gameState.cards}
           victoryPathCards={gameState.victoryPathCards}

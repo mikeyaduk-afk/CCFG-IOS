@@ -7,6 +7,7 @@ import { BoardReveal } from './BoardReveal';
 interface WinScreenProps {
   winner: 1 | 2;
   onPlayAgain: () => void;
+  onChangeDeck: () => void;
   onNewGame: () => void;
   isMultiplayer?: boolean;
   isHost?: boolean;
@@ -54,6 +55,7 @@ const CelebrationParticles = memo(forwardRef<HTMLDivElement, { winner: 1 | 2 }>(
 export const WinScreen = memo(function WinScreen({ 
   winner, 
   onPlayAgain, 
+  onChangeDeck,
   onNewGame, 
   isMultiplayer = false, 
   isHost = false,
@@ -156,13 +158,25 @@ export const WinScreen = memo(function WinScreen({
             </Button>
           )}
           {canPlayAgain ? (
-            <Button
-              onClick={onPlayAgain}
-              className="font-western text-xl px-12 py-7 bg-gradient-to-b from-primary to-rust text-primary-foreground shadow-[0_4px_0_hsl(8,75%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/30 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(8,75%,30%),0_4px_10px_rgba(0,0,0,0.5)]"
-              style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
-            >
-              🔄 Play Again
-            </Button>
+            <>
+              <Button
+                onClick={onPlayAgain}
+                className="font-western text-xl px-12 py-7 bg-gradient-to-b from-primary to-rust text-primary-foreground shadow-[0_4px_0_hsl(8,75%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/30 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(8,75%,30%),0_4px_10px_rgba(0,0,0,0.5)]"
+                style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
+              >
+                🔄 Play Again
+              </Button>
+              {!isMultiplayer && (
+                <Button
+                  variant="outline"
+                  onClick={onChangeDeck}
+                  className="font-western text-xl px-12 py-7 border-2 border-gold/50 text-gold bg-card/50 hover:bg-gold/20 shadow-[0_4px_0_hsl(30,40%,12%),0_8px_20px_rgba(0,0,0,0.4)] transition-all hover:translate-y-1"
+                  style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
+                >
+                  🎴 Change Deck
+                </Button>
+              )}
+            </>
           ) : (
             <div className="font-western text-lg text-sand/70 text-center py-4">
               Waiting for host to start rematch...
