@@ -165,7 +165,7 @@ export const GameBoard = memo(function GameBoard({
             )}
             style={!rotateForTeam2 ? { transform: 'rotate(180deg)' } : undefined}
           >
-            {currentPlayer === topTeam && "🎯 "}Posse {topTeam}
+            {topTeam === 1 ? 'Red Posse' : 'Blue Posse'}
           </div>
         )}
 
@@ -207,7 +207,7 @@ export const GameBoard = memo(function GameBoard({
               rotateForTeam2 ? "rotate-180" : ""
             )}
           >
-            {currentPlayer === bottomTeam && "🎯 "}Posse {bottomTeam}
+            {bottomTeam === 1 ? 'Red Posse' : 'Blue Posse'}
           </div>
         )}
       </div>
