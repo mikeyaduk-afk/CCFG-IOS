@@ -242,11 +242,12 @@ export const DeckConfig = memo(function DeckConfig({
 
   const handleStartGame = () => {
     playSound('startgame');
+    const config = getConfigForMode();
     if (onContinueSeriesNewDeck) {
       // Continue the series with a new deck
-      onContinueSeriesNewDeck(getConfigForMode(), selectedMode, audioSettings);
+      onContinueSeriesNewDeck(config, selectedMode, audioSettings);
     } else {
-      onStartGame(getConfigForMode(), selectedMode, audioSettings, bestOf3Enabled);
+      onStartGame(config, selectedMode, audioSettings, bestOf3Enabled);
     }
   };
 
