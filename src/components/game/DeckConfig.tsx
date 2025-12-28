@@ -387,26 +387,32 @@ export const DeckConfig = memo(function DeckConfig({
       {/* Best of 3 Toggle - only show when not continuing a series */}
       {!isContinuingSeries && (
         <div className="w-full max-w-md mb-4 relative z-10">
-          <div 
-            className="p-4 rounded-xl border-2 border-border bg-card/80 cursor-pointer hover:border-gold/50 transition-colors"
-            onClick={(e) => {
-              e.stopPropagation();
-              setBestOf3Enabled(!bestOf3Enabled);
-            }}
+          <button 
+            type="button"
+            className="w-full p-4 rounded-xl border-2 border-border bg-card/80 cursor-pointer hover:border-gold/50 transition-colors text-left"
+            onClick={() => setBestOf3Enabled(!bestOf3Enabled)}
           >
             <div className="flex items-center gap-3">
-              <Checkbox
-                id="best-of-3"
-                checked={bestOf3Enabled}
-                onCheckedChange={(checked) => setBestOf3Enabled(checked === true)}
-                className="h-5 w-5 border-gold/50 data-[state=checked]:bg-gold data-[state=checked]:border-gold"
-              />
-              <label htmlFor="best-of-3" className="flex-1 cursor-pointer">
+              <div 
+                className={cn(
+                  "h-5 w-5 shrink-0 rounded border-2 flex items-center justify-center transition-colors",
+                  bestOf3Enabled 
+                    ? "bg-gold border-gold" 
+                    : "border-gold/50 bg-transparent"
+                )}
+              >
+                {bestOf3Enabled && (
+                  <svg className="w-3 h-3 text-background" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                )}
+              </div>
+              <div className="flex-1">
                 <span className="font-western text-lg text-gold">🏆 Best of 3</span>
                 <p className="text-sm text-muted-foreground">Play a series - first to 2 wins takes the crown!</p>
-              </label>
+              </div>
             </div>
-          </div>
+          </button>
         </div>
       )}
 
