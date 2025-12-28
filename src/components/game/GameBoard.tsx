@@ -14,6 +14,7 @@ interface GameBoardProps {
   rotateForTeam2?: boolean;
   hideTeamLabels?: boolean;
   myTeam?: 1 | 2 | null;
+  isDeputy?: boolean;
   onCardClick: (cardId: string) => void;
 }
 
@@ -72,10 +73,11 @@ export const GameBoard = memo(function GameBoard({
   rotateForTeam2 = false,
   hideTeamLabels = false,
   myTeam = null,
+  isDeputy = false,
   onCardClick 
 }: GameBoardProps) {
-  // Determine if we should flip the perspective for team 2
-  const flipPerspective = myTeam === 2;
+  // Determine if we should flip the perspective for team 2 (deputies always see standard view)
+  const flipPerspective = !isDeputy && myTeam === 2;
   // Memoize valid moves set for O(1) lookup
   const validMovesSet = useMemo(() => new Set(validMoves), [validMoves]);
   const victoryPathSet = useMemo(() => new Set(victoryPathCards), [victoryPathCards]);

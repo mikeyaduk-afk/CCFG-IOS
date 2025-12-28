@@ -151,9 +151,10 @@ export default function MultiplayerDemo() {
                   lossPathCards={[]}
                   showingPath={false}
                   isDealing={false}
-                  rotateForTeam2={player.team === 2}
+                  rotateForTeam2={!player.isDeputy && player.team === 2}
                   hideTeamLabels={true}
                   myTeam={player.team}
+                  isDeputy={player.isDeputy}
                   onCardClick={handleCardClick}
                 />
               </div>
