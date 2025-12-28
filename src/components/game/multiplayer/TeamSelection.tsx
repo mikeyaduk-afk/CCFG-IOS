@@ -237,7 +237,7 @@ export const TeamSelection = memo(function TeamSelection({
               variant="outline"
               size="sm"
               disabled={myTeam === 1}
-              className={`flex-1 font-western text-sm border-blue-500/60 text-blue-400 bg-blue-500/10 ${myTeam === 1 ? 'opacity-50' : 'hover:bg-blue-500/20'}`}
+              className={`flex-1 font-western text-sm border-blue-500/60 text-blue-400 ${myTeam === 1 ? 'bg-blue-500/40 opacity-100' : 'bg-blue-500/10 hover:bg-blue-500/20'}`}
             >
               Posse 1
             </Button>
@@ -246,7 +246,7 @@ export const TeamSelection = memo(function TeamSelection({
               variant="outline"
               size="sm"
               disabled={myTeam === 2}
-              className={`flex-1 font-western text-sm border-red-500/60 text-red-400 bg-red-500/10 ${myTeam === 2 ? 'opacity-50' : 'hover:bg-red-500/20'}`}
+              className={`flex-1 font-western text-sm border-red-500/60 text-red-400 ${myTeam === 2 ? 'bg-red-500/40 opacity-100' : 'bg-red-500/10 hover:bg-red-500/20'}`}
             >
               Posse 2
             </Button>
