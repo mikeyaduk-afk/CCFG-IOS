@@ -2,6 +2,8 @@ import { memo, useMemo, useCallback, useState, useEffect } from 'react';
 import { Card, BOARD_LAYOUT } from '@/types/game';
 import { GameCard } from './GameCard';
 import { cn } from '@/lib/utils';
+import { Slider } from '@/components/ui/slider';
+import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 
 interface GameBoardProps {
   cards: Card[];
@@ -48,9 +50,9 @@ const DustParticles = memo(function DustParticles() {
   );
 });
 
-// Hook to calculate board scale based on viewport
-function useBoardScale() {
-  const [scale, setScale] = useState(1);
+// Hook to calculate auto board scale based on viewport
+function useAutoScale() {
+  const [autoScale, setAutoScale] = useState(1);
 
   useEffect(() => {
     const calculateScale = () => {
@@ -63,10 +65,8 @@ function useBoardScale() {
       const baseGap = 16;
       
       // Diamond layout: 7 rows, max 4 cards wide
-      // Total height needed: 7 cards + 6 gaps + padding for labels
-      const boardHeight = (baseCardHeight * 7) + (baseGap * 6) + 100; // +100 for labels/padding
-      // Total width needed: 4 cards + 3 gaps
-      const boardWidth = (baseCardWidth * 4) + (baseGap * 3) + 40; // +40 for padding
+      const boardHeight = (baseCardHeight * 7) + (baseGap * 6) + 100;
+      const boardWidth = (baseCardWidth * 4) + (baseGap * 3) + 40;
       
       // Available space (accounting for top bar ~50px and padding)
       const availableHeight = vh - 80;
@@ -76,10 +76,8 @@ function useBoardScale() {
       const scaleH = availableHeight / boardHeight;
       const scaleW = availableWidth / boardWidth;
       
-      // Use the smaller scale to ensure it fits both dimensions
-      const newScale = Math.min(scaleH, scaleW, 1.2); // Cap at 1.2x max
-      
-      setScale(Math.max(0.4, newScale)); // Minimum 0.4x scale
+      const newScale = Math.min(scaleH, scaleW, 1.2);
+      setAutoScale(Math.max(0.4, newScale));
     };
 
     calculateScale();
@@ -87,8 +85,51 @@ function useBoardScale() {
     return () => window.removeEventListener('resize', calculateScale);
   }, []);
 
-  return scale;
+  return autoScale;
 }
+
+// Zoom control component
+const ZoomControl = memo(function ZoomControl({ 
+  value, 
+  onChange, 
+  autoScale,
+  onReset 
+}: { 
+  value: number; 
+  onChange: (value: number) => void;
+  autoScale: number;
+  onReset: () => void;
+}) {
+  const isAtAuto = Math.abs(value - autoScale) < 0.01;
+  
+  return (
+    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 bg-card/90 backdrop-blur-sm px-4 py-2 rounded-full border border-border shadow-lg">
+      <ZoomOut className="w-4 h-4 text-muted-foreground" />
+      <Slider
+        value={[value]}
+        onValueChange={([v]) => onChange(v)}
+        min={0.3}
+        max={1.5}
+        step={0.05}
+        className="w-24 sm:w-32"
+      />
+      <ZoomIn className="w-4 h-4 text-muted-foreground" />
+      <button
+        onClick={onReset}
+        className={cn(
+          "ml-2 p-1.5 rounded-full transition-colors",
+          isAtAuto 
+            ? "text-muted-foreground/50 cursor-default" 
+            : "text-gold hover:bg-gold/20"
+        )}
+        title="Reset to auto"
+        disabled={isAtAuto}
+      >
+        <RotateCcw className="w-4 h-4" />
+      </button>
+    </div>
+  );
+});
 
 export const GameBoard = memo(function GameBoard({ 
   cards, 
@@ -104,8 +145,23 @@ export const GameBoard = memo(function GameBoard({
   isDeputy = false,
   onCardClick 
 }: GameBoardProps) {
-  // Dynamic scaling based on viewport
-  const boardScale = useBoardScale();
+  // Auto scaling based on viewport
+  const autoScale = useAutoScale();
+  
+  // Manual zoom control - null means use auto
+  const [manualZoom, setManualZoom] = useState<number | null>(null);
+  
+  // Use manual zoom if set, otherwise auto
+  const boardScale = manualZoom ?? autoScale;
+  
+  // Reset to auto when auto scale changes significantly (e.g., rotation)
+  const handleResetZoom = useCallback(() => {
+    setManualZoom(null);
+  }, []);
+  
+  const handleZoomChange = useCallback((value: number) => {
+    setManualZoom(value);
+  }, []);
   
   // Determine if we should flip the perspective for team 2 (deputies always see standard view)
   const flipPerspective = !isDeputy && myTeam === 2;
@@ -254,6 +310,14 @@ export const GameBoard = memo(function GameBoard({
       
       {/* Bottom Zone - swap based on perspective */}
       <div className={`absolute bottom-0 left-0 right-0 h-1/4 ${flipPerspective ? 'player2-zone' : 'player1-zone'} pointer-events-none`} />
+      
+      {/* Zoom Control */}
+      <ZoomControl 
+        value={boardScale} 
+        onChange={handleZoomChange}
+        autoScale={autoScale}
+        onReset={handleResetZoom}
+      />
     </div>
   );
 });
