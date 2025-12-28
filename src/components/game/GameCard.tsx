@@ -49,8 +49,9 @@ export const GameCard = memo(function GameCard({
     <div
       className={cn(
         'relative cursor-pointer transition-all duration-300 rounded-md',
-        // Mobile-first sizing. Desktop-only override uses hover+fine pointer so iPad/tablet stays unchanged.
-        'w-[67px] h-[96px] min-[400px]:w-[82px] min-[400px]:h-[116px] sm:w-[58px] sm:h-[82px] md:w-[64px] md:h-[90px] lg:w-[115px] lg:h-[158px] lg:[@media(hover:hover)and(pointer:fine)]:w-[62px] lg:[@media(hover:hover)and(pointer:fine)]:h-[86px]',
+        // Mobile-first sizing with tablet and desktop optimization
+        // Mobile: larger cards, Tablet: medium, Desktop: scaled down to fit screen
+        'w-[67px] h-[96px] min-[400px]:w-[82px] min-[400px]:h-[116px] sm:w-[58px] sm:h-[82px] md:w-[64px] md:h-[90px] lg:w-[80px] lg:h-[110px] xl:w-[90px] xl:h-[124px]',
         isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
         isVictoryPath && 'victory-path-glow',
         isLossPath && 'loss-path-glow',
