@@ -257,7 +257,8 @@ export const WinScreen = memo(function WinScreen({
               >
                 🔄 Play Again
               </Button>
-              {!isMultiplayer && (
+              {/* Only show Change Deck for non-series games (series complete goes to menu via Play Again) */}
+              {!isMultiplayer && !isSeriesComplete && (
                 <Button
                   variant="outline"
                   onClick={onChangeDeck}
