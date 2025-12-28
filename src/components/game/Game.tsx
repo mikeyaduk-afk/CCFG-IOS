@@ -203,6 +203,7 @@ export function Game() {
           isHost={multiplayer.isHost}
           onSelectTeam={multiplayer.selectTeam}
           onStartGame={handleStartMultiplayerGame}
+          onBack={multiplayer.goToLobby}
         />
       );
     }
@@ -243,7 +244,6 @@ export function Game() {
             onDeclareWinner={multiplayer.declareActionWinner}
             onBoardReset={multiplayer.handleBoardReset}
             onVictoryFinalize={multiplayer.handleVictoryFinalize}
-            onPassTurn={multiplayer.passTurn}
             onPlayAgainSameTeams={multiplayer.playAgainSameTeams}
             onPlayAgainRandomTeams={multiplayer.playAgainRandomTeams}
             onAssignNewTeams={multiplayer.goToTeamSelection}
@@ -251,7 +251,10 @@ export function Game() {
             onUpdateConfig={multiplayer.updateGameConfig}
             onUpdatePlayerTeam={multiplayer.updatePlayerTeam}
             onSetDeputy={multiplayer.setPlayerDeputy}
+            onSwapPlayers={multiplayer.swapPlayers}
+            onKickPlayer={multiplayer.kickPlayer}
             onLeave={handleBackFromMultiplayer}
+            isGameInProgress={roomStatus === 'playing'}
           />
         );
     }

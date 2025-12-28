@@ -397,21 +397,28 @@ export function useMultiplayer() {
   }, [room?.id, isHost, playerId]);
 
   // Select team - uses RPC for server-side validation
-  const selectTeam = useCallback(async (team: 1 | 2 | 'random') => {
+  const selectTeam = useCallback(async (team: 1 | 2 | 'deputy') => {
     if (!room?.id || !currentPlayer) return;
 
-    const actualTeam = team === 'random' 
-      ? (Math.random() < 0.5 ? 1 : 2) 
-      : team;
-
     try {
-      console.log('[Multiplayer] Selecting team via RPC:', actualTeam);
-      const { error } = await supabase.rpc('update_player_self', {
-        p_player_record_id: currentPlayer.id,
-        p_player_id: playerId,
-        p_team: actualTeam,
-      });
-      if (error) throw error;
+      if (team === 'deputy') {
+        console.log('[Multiplayer] Selecting deputy role via RPC');
+        const { error } = await supabase.rpc('update_player_host', {
+          p_player_record_id: currentPlayer.id,
+          p_host_player_id: playerId,
+          p_team: null,
+          p_is_deputy: true,
+        });
+        if (error) throw error;
+      } else {
+        console.log('[Multiplayer] Selecting team via RPC:', team);
+        const { error } = await supabase.rpc('update_player_self', {
+          p_player_record_id: currentPlayer.id,
+          p_player_id: playerId,
+          p_team: team,
+        });
+        if (error) throw error;
+      }
     } catch (err) {
       console.error('[Multiplayer] Error selecting team:', err);
     }
@@ -783,6 +790,50 @@ export function useMultiplayer() {
     }
   }, [room, gameState, players, playerId, isHost]);
 
+  // Swap two players' teams (host only)
+  const swapPlayers = useCallback(async (player1Id: string, player2Id: string) => {
+    if (!room?.id || !isHost) return;
+
+    try {
+      console.log('[Multiplayer] Swapping players:', player1Id, player2Id);
+      const player1 = players.find(p => p.id === player1Id);
+      const player2 = players.find(p => p.id === player2Id);
+      
+      if (!player1 || !player2) return;
+      
+      // Swap their teams
+      await supabase.rpc('update_player_host', {
+        p_player_record_id: player1Id,
+        p_host_player_id: playerId,
+        p_team: player2.team,
+      });
+      await supabase.rpc('update_player_host', {
+        p_player_record_id: player2Id,
+        p_host_player_id: playerId,
+        p_team: player1.team,
+      });
+    } catch (err) {
+      console.error('[Multiplayer] Error swapping players:', err);
+    }
+  }, [room?.id, isHost, players, playerId]);
+
+  // Go back to lobby from team selection
+  const goToLobby = useCallback(async () => {
+    if (!room?.id || !isHost) return;
+
+    try {
+      console.log('[Multiplayer] Going back to lobby');
+      const { error } = await supabase.rpc('update_game_room_host', {
+        p_room_id: room.id,
+        p_player_id: playerId,
+        p_status: 'waiting',
+      });
+      if (error) throw error;
+    } catch (err) {
+      console.error('[Multiplayer] Error going to lobby:', err);
+    }
+  }, [room?.id, isHost, playerId]);
+
   return {
     // State
     room,
@@ -809,14 +860,14 @@ export function useMultiplayer() {
     selectTeam,
     startGame,
     goToTeamSelection,
+    goToLobby,
     
     // In-game actions
     flipCard,
     declareActionWinner,
     handleBoardReset,
     handleVictoryFinalize,
-    passTurn,
-    playAgain,
+    playAgain: playAgainSameTeams,
     playAgainSameTeams,
     playAgainRandomTeams,
     restartGame,
@@ -824,6 +875,7 @@ export function useMultiplayer() {
     // Team management (host only)
     updatePlayerTeam,
     setPlayerDeputy,
+    swapPlayers,
     
     // Utilities
     clearError: () => setError(null),
