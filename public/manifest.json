@@ -1,0 +1,20 @@
+{
+  "name": "Cardy Cardy Flip Game",
+  "short_name": "Cardy Cardy",
+  "description": "The fast flipping card game that tests who has the fastest hand in the West!",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ],
+  "screenshots": [],
+  "prefer_related_applications": false
+}

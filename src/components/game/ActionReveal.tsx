@@ -100,12 +100,19 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
       {/* Player 2 Tap Zone (Top) - 70% size */}
       <button
         onClick={() => handleClaim(2)}
+        onTouchEnd={(e) => {
+          e.preventDefault();
+          handleClaim(2);
+        }}
         className={cn(
-          "flex-[0.4] flex flex-col items-center justify-center p-2 transition-all duration-200 relative",
+          "flex-[0.4] flex flex-col items-center justify-center p-2 transition-all duration-200 relative touch-target game-element",
           "active:bg-player2/40",
           "border-t-4 border-player2/60"
         )}
-        style={{ transform: 'rotate(180deg)' }}
+        style={{ 
+          transform: 'rotate(180deg)',
+          WebkitTapHighlightColor: 'transparent',
+        }}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-player2/15 to-transparent" />
         <span 
@@ -185,11 +192,16 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
       {/* Player 1 Tap Zone (Bottom) - 70% size */}
       <button
         onClick={() => handleClaim(1)}
+        onTouchEnd={(e) => {
+          e.preventDefault();
+          handleClaim(1);
+        }}
         className={cn(
-          "flex-[0.4] flex flex-col items-center justify-center p-2 transition-all duration-200 relative",
+          "flex-[0.4] flex flex-col items-center justify-center p-2 transition-all duration-200 relative touch-target game-element",
           "active:bg-player1/40",
           "border-t-4 border-player1/60"
         )}
+        style={{ WebkitTapHighlightColor: 'transparent' }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-player1/15 to-transparent" />
         <span 

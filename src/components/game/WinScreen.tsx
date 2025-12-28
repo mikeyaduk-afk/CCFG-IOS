@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo, useState, forwardRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Card } from '@/types/game';
@@ -14,40 +14,42 @@ interface WinScreenProps {
   victoryPathCards?: string[];
 }
 
-// Memoized celebration particles
-const CelebrationParticles = memo(function CelebrationParticles({ winner }: { winner: 1 | 2 }) {
-  const particles = useMemo(() => 
-    Array.from({ length: 30 }, (_, i) => ({
-      id: i,
-      top: `${Math.random() * 100}%`,
-      left: `${Math.random() * 100}%`,
-      duration: `${2 + Math.random() * 3}s`,
-      delay: `${0.5 + Math.random() * 2}s`,
-    })), []
-  );
+// Memoized celebration particles with forwardRef
+const CelebrationParticles = memo(forwardRef<HTMLDivElement, { winner: 1 | 2 }>(
+  function CelebrationParticles({ winner }, ref) {
+    const particles = useMemo(() => 
+      Array.from({ length: 30 }, (_, i) => ({
+        id: i,
+        top: `${Math.random() * 100}%`,
+        left: `${Math.random() * 100}%`,
+        duration: `${2 + Math.random() * 3}s`,
+        delay: `${0.5 + Math.random() * 2}s`,
+      })), []
+    );
 
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {particles.map((p) => (
-        <div
-          key={p.id}
-          className={cn(
-            "absolute w-2 h-2 rounded-full will-change-transform",
-            winner === 1 ? "bg-player1" : "bg-player2"
-          )}
-          style={{
-            top: p.top,
-            left: p.left,
-            animation: `float ${p.duration} ease-in-out infinite`,
-            animationDelay: p.delay,
-            opacity: 0,
-            animationFillMode: 'forwards',
-          }}
-        />
-      ))}
-    </div>
-  );
-});
+    return (
+      <div ref={ref} className="absolute inset-0 overflow-hidden pointer-events-none">
+        {particles.map((p) => (
+          <div
+            key={p.id}
+            className={cn(
+              "absolute w-2 h-2 rounded-full will-change-transform gpu-accelerated",
+              winner === 1 ? "bg-player1" : "bg-player2"
+            )}
+            style={{
+              top: p.top,
+              left: p.left,
+              animation: `float ${p.duration} ease-in-out infinite`,
+              animationDelay: p.delay,
+              opacity: 0,
+              animationFillMode: 'forwards',
+            }}
+          />
+        ))}
+      </div>
+    );
+  }
+));
 
 export const WinScreen = memo(function WinScreen({ 
   winner, 
