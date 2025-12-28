@@ -208,13 +208,33 @@
 
   .card-front,
   .card-back {
+    -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
     position: absolute;
     inset: 0;
   }
 
+  .card-back {
+    transform: rotateY(0deg);
+    z-index: 2;
+  }
+
   .card-front {
     transform: rotateY(180deg);
+    z-index: 1;
+  }
+
+  /* Ensure the back face stays on top until halfway through flip */
+  .card-flip:not(.flipped) .card-back {
+    z-index: 2;
+  }
+
+  .card-flip.flipped .card-front {
+    z-index: 2;
+  }
+
+  .card-flip.flipped .card-back {
+    z-index: 1;
   }
 
   .valid-move-glow {
