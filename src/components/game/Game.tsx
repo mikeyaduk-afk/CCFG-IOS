@@ -29,7 +29,7 @@ export function Game() {
   // Multiplayer state
   const multiplayer = useMultiplayer();
 
-  // Wrapper for flipCard that plays sounds
+  // Wrapper for flipCard that plays sounds - immediate playback, no delay
   const handleFlipCard = (cardId: string) => {
     const card = gameState.cards.find(c => c.id === cardId);
     if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
@@ -37,12 +37,9 @@ export function Game() {
       const isWinningPathway = card.type === 'pathway' && 
         card.position.row === (gameState.currentPlayer === 1 ? 0 : 6);
       
-      // Play sound at 90 degrees (halfway through 400ms flip = 200ms)
-      // Skip pathway sound if it's the winning card - the win sound will play instead
+      // Play sound immediately - skip pathway sound if it's the winning card
       if (!isWinningPathway) {
-        setTimeout(() => {
-          playCardSound(card.type);
-        }, 200);
+        playCardSound(card.type);
       }
     }
     flipCard(cardId);
