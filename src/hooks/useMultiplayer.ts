@@ -553,17 +553,19 @@ export function useMultiplayer() {
   // Check if there's a deputy in the current game
   const hasDeputy = players.some(p => p.is_deputy);
 
-  // Declare winner for action card - deputy declares if there is one, otherwise host can
+  // Declare winner for action card - deputy declares if there is one, otherwise any player can
   const declareActionWinner = useCallback(async (winningTeam: 1 | 2) => {
     if (!room?.id || !gameState || pendingUpdateRef.current) return;
     
-    // Must be deputy if there is one, otherwise must be host
-    const canDeclare = hasDeputy ? isDeputy : isHost;
-    if (!canDeclare) return;
+    // If there's no action card revealed, ignore
+    if (!gameState.revealedActionCard) return;
+    
+    // If there's a deputy, only deputy can declare. Otherwise any player can (first tap wins)
+    if (hasDeputy && !isDeputy) return;
 
     try {
       pendingUpdateRef.current = true;
-      console.log('[Multiplayer] Declaring winner via RPC:', winningTeam, hasDeputy ? '(deputy)' : '(host, no deputy)');
+      console.log('[Multiplayer] Declaring winner via RPC:', winningTeam, hasDeputy ? '(deputy)' : '(no deputy - first tap)');
       
       const newState = processActionClaim(gameState, winningTeam, room.deck_config);
       
@@ -578,7 +580,7 @@ export function useMultiplayer() {
     } finally {
       pendingUpdateRef.current = false;
     }
-  }, [room?.id, room?.deck_config, gameState, hasDeputy, isDeputy, isHost, playerId]);
+  }, [room?.id, room?.deck_config, gameState, hasDeputy, isDeputy, playerId]);
 
   // Handle board reset after loss path animation - uses RPC for server-side validation
   const handleBoardReset = useCallback(async () => {
