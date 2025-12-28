@@ -74,7 +74,7 @@ function getRandomNonPathwayCard(config: DeckConfig): CardType {
   return nonPathwayCards[nonPathwayCards.length - 1].type;
 }
 
-const MAX_TRAIL_CARDS = 10;
+const MAX_TRAIL_CARDS = 9;
 
 function generateBoardCards(config: DeckConfig, enforceTrailLimit: boolean = true): Card[] {
   const deck = createDeck(config);
