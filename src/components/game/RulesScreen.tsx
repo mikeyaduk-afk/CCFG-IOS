@@ -100,12 +100,24 @@ export function RulesScreen({
           {/* How to Play */}
           <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
             <h2 className="font-western text-xl text-primary mb-2">🃏 GAMEPLAY</h2>
-            <ul className="text-white space-y-2 leading-relaxed">
-              <li>• Sit on opposite ends of the phone</li>
-              <li>• Take turns flipping cards to make a path</li>
-              <li>• You can only move forward or sideways</li>
-              <li>• Highlighted cards show your valid moves</li>
-            </ul>
+            <div className="flex gap-4">
+              <ul className="text-white space-y-2 leading-relaxed flex-1">
+                <li>• Sit on opposite ends of the phone</li>
+                <li>• Take turns flipping cards to make a path</li>
+                <li>• You can only move forward or sideways</li>
+                <li>• Highlighted cards show your valid moves</li>
+              </ul>
+              {/* Phone diagram */}
+              <div className="flex flex-col items-center gap-1 shrink-0">
+                <span className="text-red-400 font-bold text-lg">✕</span>
+                <div className="w-12 h-20 rounded-lg border-2 border-sand/50 bg-background/50 flex items-center justify-center relative">
+                  <div className="absolute top-1 left-1/2 -translate-x-1/2 w-4 h-1 bg-sand/30 rounded-full" />
+                  <span className="text-sand/50 text-[8px] font-western">PHONE</span>
+                  <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-3 h-3 border border-sand/30 rounded-full" />
+                </div>
+                <span className="text-blue-400 font-bold text-lg">✕</span>
+              </div>
+            </div>
           </section>
 
           {/* Card Types */}
