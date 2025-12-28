@@ -326,7 +326,6 @@ export function Game() {
             <span className="font-western text-player1 text-sm">{seriesState.scores.posse1}</span>
             <span className="text-gold text-xs">-</span>
             <span className="font-western text-player2 text-sm">{seriesState.scores.posse2}</span>
-            <span className="text-xs text-muted-foreground ml-1">Game {seriesState.currentGame}</span>
           </div>
         )}
 

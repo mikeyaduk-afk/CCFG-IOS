@@ -424,9 +424,9 @@ export const DeckConfig = memo(function DeckConfig({
             <div className="text-center">
               <p className="font-western text-sm text-sand/70 mb-2">Series Score</p>
               <div className="flex items-center justify-center gap-4">
-                <span className="font-western text-2xl text-player1">Posse 1: {seriesState.scores.posse1}</span>
+                <span className="font-western text-2xl text-player1">{seriesState.scores.posse1}</span>
                 <span className="text-gold text-xl">vs</span>
-                <span className="font-western text-2xl text-player2">Posse 2: {seriesState.scores.posse2}</span>
+                <span className="font-western text-2xl text-player2">{seriesState.scores.posse2}</span>
               </div>
               <p className="font-western text-sm text-gold mt-2">
                 {seriesState.scores.posse1 === seriesState.scores.posse2 
