@@ -36,7 +36,7 @@ interface Player {
 const PLAYERS: Player[] = [
   { name: 'Player 1 (Team 1)', team: 1, isDeputy: false },
   { name: 'Player 2 (Team 2)', team: 2, isDeputy: false },
-  { name: 'Player 3 (Team 1)', team: 1, isDeputy: false },
+  { name: 'Deputy (No Team)', team: 1, isDeputy: true },
 ];
 
 export default function MultiplayerDemo() {
@@ -114,10 +114,10 @@ export default function MultiplayerDemo() {
           
           return (
             <div key={index} className="flex flex-col border border-border rounded-lg overflow-hidden">
-              <div className={'p-3 text-center font-western ' + (player.team === 1 ? 'bg-blue-600/30 text-blue-400' : 'bg-red-600/30 text-red-400')}>
+              <div className={'p-3 text-center font-western ' + (player.isDeputy ? 'bg-gold/30 text-gold' : player.team === 1 ? 'bg-blue-600/30 text-blue-400' : 'bg-red-600/30 text-red-400')}>
                 <div className="text-lg">{player.name}</div>
                 <div className="text-xs opacity-70">
-                  {isMyTeamTurn ? 'Their team turn' : 'Waiting...'}
+                  {player.isDeputy ? 'Judges action cards' : isMyTeamTurn ? 'Their team turn' : 'Waiting...'}
                 </div>
               </div>
               
