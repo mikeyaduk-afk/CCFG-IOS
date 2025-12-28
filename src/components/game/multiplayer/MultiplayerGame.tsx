@@ -1,4 +1,4 @@
-import { memo, useState, useEffect } from 'react';
+import { memo, useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Home, Users, Star, Settings, BookOpen, Volume2 } from 'lucide-react';
 import { GameBoard } from '../GameBoard';
@@ -91,6 +91,9 @@ export const MultiplayerGame = memo(function MultiplayerGame({
   const [showSoundSettings, setShowSoundSettings] = useState(false);
   const { playSound, playCardSound, playWinSound } = useSoundEffects(audioSettings);
   
+  // Track previous revealed card to detect new reveals
+  const prevRevealedCardRef = useRef<string | null>(null);
+  
   // Find current active player's name
   const activePlayer = players.find(p => p.player_id === currentTurnPlayerId);
   const activeTeam = gameState.currentPlayer;
@@ -115,6 +118,21 @@ export const MultiplayerGame = memo(function MultiplayerGame({
       return () => clearTimeout(timer);
     }
   }, [gameState.isResetting]);
+
+  // Play action/sheriff card sounds when revealed - ALL devices hear this at the same time
+  useEffect(() => {
+    const currentCardId = gameState.revealedActionCard?.id || null;
+    
+    // Only play sound if this is a NEW reveal (not just a re-render)
+    if (currentCardId && currentCardId !== prevRevealedCardRef.current) {
+      const cardType = gameState.revealedActionCard?.type;
+      if (cardType) {
+        playCardSound(cardType);
+      }
+    }
+    
+    prevRevealedCardRef.current = currentCardId;
+  }, [gameState.revealedActionCard?.id, gameState.revealedActionCard?.type, playCardSound]);
 
   // Play victory sound when game ends
   useEffect(() => {
@@ -146,15 +164,16 @@ export const MultiplayerGame = memo(function MultiplayerGame({
     }
   }, [gameState.showingLossPath, playSound, isHost, onBoardReset]);
 
-  // Handle card flip with sound - ONLY the player who flips hears the sound immediately
-  // This prevents sound sync issues across devices
+  // Handle card flip - pathway sounds play instantly, action/sheriff sounds play via useEffect for sync
   const handleFlipCard = (cardId: string) => {
     if (!actuallyMyTurn) return;
     
     const card = gameState.cards.find(c => c.id === cardId);
     if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
-      // Play sound immediately for the player doing the action (zero latency)
-      playCardSound(card.type);
+      // Only play pathway sound instantly (action/sheriff sounds handled by useEffect for sync)
+      if (card.type === 'pathway') {
+        playCardSound(card.type);
+      }
       
       onFlipCard(cardId);
     }
