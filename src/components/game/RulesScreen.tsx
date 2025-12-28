@@ -10,40 +10,46 @@ import sheriffCard from '@/assets/cards/small/sheriff.png';
 import pathwayCard from '@/assets/cards/small/pathway.png';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { CardExplainer } from './CardExplainer';
+
 interface RulesScreenProps {
   onBack: () => void;
   onPlay: () => void;
   isFromGame?: boolean;
 }
+
 export function RulesScreen({
   onBack,
   onPlay,
   isFromGame = false
 }: RulesScreenProps) {
-  const {
-    playSound
-  } = useSoundEffects();
+  const { playSound } = useSoundEffects();
   const [showCardExplainer, setShowCardExplainer] = useState(false);
+
   const handleBack = () => {
     playSound('menu');
     onBack();
   };
+
   const handlePlay = () => {
     playSound('menu');
     onPlay();
   };
+
   const handleOpenCardExplainer = () => {
     playSound('menu');
     setShowCardExplainer(true);
   };
+
   if (showCardExplainer) {
     return <CardExplainer onClose={() => setShowCardExplainer(false)} />;
   }
-  return <div className="min-h-screen bg-gradient-to-b from-[hsl(25,40%,12%)] via-background to-[hsl(20,45%,14%)] flex flex-col p-6 relative animate-[fade-in_0.4s_ease-out]">
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-[hsl(25,40%,12%)] via-background to-[hsl(20,45%,14%)] flex flex-col p-6 relative animate-[fade-in_0.4s_ease-out]">
       {/* Background vignette */}
       <div className="absolute inset-0 pointer-events-none" style={{
-      background: 'radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.5) 100%)'
-    }} />
+        background: 'radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.5) 100%)'
+      }} />
       
       {/* Lighter overlay for readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-[hsl(35,50%,20%,0.15)] via-transparent to-[hsl(30,50%,18%,0.15)] pointer-events-none" />
@@ -52,19 +58,26 @@ export function RulesScreen({
       <div className="relative z-10 flex flex-col flex-1">
         {/* Header */}
         <div className="mb-4">
-          <button onClick={handleBack} className="flex items-center gap-1 text-sand/70 hover:text-gold transition-colors font-western mb-3">
+          <button
+            onClick={handleBack}
+            className="flex items-center gap-1 text-sand/70 hover:text-gold transition-colors font-western mb-3"
+          >
             <ArrowLeft className="w-5 h-5" />
             <span className="text-sm">Back</span>
           </button>
-          <h1 className="font-title text-2xl text-gold tracking-wider text-center" style={{
-          textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)'
-        }}>
+          <h1 
+            className="font-title text-2xl text-gold tracking-wider text-center"
+            style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
+          >
             HOW TO PLAY
           </h1>
         </div>
 
         {/* Card Explainer Button - Prominent at top */}
-        <button onClick={handleOpenCardExplainer} className="w-full mb-6 p-4 rounded-xl border-2 border-gold bg-gradient-to-r from-gold/20 to-gold/10 hover:from-gold/30 hover:to-gold/20 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-gold/10">
+        <button
+          onClick={handleOpenCardExplainer}
+          className="w-full mb-6 p-4 rounded-xl border-2 border-gold bg-gradient-to-r from-gold/20 to-gold/10 hover:from-gold/30 hover:to-gold/20 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-gold/10"
+        >
           <div className="flex items-center justify-center gap-3">
             <Presentation className="w-6 h-6 text-gold" />
             <div className="text-left">
@@ -79,18 +92,38 @@ export function RulesScreen({
           {/* Goal */}
           <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
             <h2 className="font-western text-xl text-primary mb-2">🎯 GOAL</h2>
-            <p className="text-white leading-relaxed">Be the first posse to REACH THE OTHER POSSE'S HIDEOUT</p>
+            <p className="text-white leading-relaxed">
+              Be the first posse to flip cards across the board to the other side!
+            </p>
           </section>
 
           {/* How to Play */}
           <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
             <h2 className="font-western text-xl text-primary mb-2">🃏 GAMEPLAY</h2>
-            <ul className="text-white space-y-2 leading-relaxed">
-              <li>• Sit on opposite ends of the phone</li>
-              <li>• Take turns flipping cards to make a path</li>
-              <li>• You can only move forward or sideways</li>
-              <li>• Highlighted cards show your valid moves</li>
-            </ul>
+            <div className="flex gap-2">
+              <ul className="text-white space-y-2 leading-relaxed flex-1">
+                <li>• Sit on opposite ends of the phone</li>
+                <li>• Take turns flipping cards to make a path</li>
+                <li>• You can only move forward or sideways</li>
+                <li>• Highlighted cards show your valid moves</li>
+              </ul>
+              {/* Phone diagram */}
+              <div className="flex flex-col items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1">
+                  <span className="text-xs text-red-400 font-western">POSSE 1</span>
+                  <span className="text-red-400 text-2xl">🤠</span>
+                </div>
+                <div className="w-[68px] h-[116px] rounded-xl border-2 border-sand/50 bg-background/50 flex items-center justify-center relative">
+                  <div className="absolute top-2 left-1/2 -translate-x-1/2 w-6 h-1.5 bg-sand/30 rounded-full" />
+                  <span className="text-sand/40 text-[9px] font-western tracking-wider">PHONE</span>
+                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 border border-sand/30 rounded-full" />
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-blue-400 text-2xl">🤠</span>
+                  <span className="text-xs text-blue-400 font-western">POSSE 2</span>
+                </div>
+              </div>
+            </div>
           </section>
 
           {/* Card Types */}
@@ -202,5 +235,6 @@ export function RulesScreen({
           </Button>
         </div>
       </div>
-    </div>;
+    </div>
+  );
 }
