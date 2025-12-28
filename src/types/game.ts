@@ -50,7 +50,7 @@ export interface GameState {
 }
 
 export const DEFAULT_DECK_CONFIG: DeckConfig = {
-  pathway: 40,
+  pathway: 35,
   sheriff: 7,
   draw: 3,
   drink: 3,
@@ -60,7 +60,7 @@ export const DEFAULT_DECK_CONFIG: DeckConfig = {
 };
 
 export const DRINKING_DECK_CONFIG: DeckConfig = {
-  pathway: 40,
+  pathway: 35,
   sheriff: 6,
   draw: 3,
   drink: 8,
@@ -70,7 +70,7 @@ export const DRINKING_DECK_CONFIG: DeckConfig = {
 };
 
 export const LAW_DECK_CONFIG: DeckConfig = {
-  pathway: 40,
+  pathway: 35,
   sheriff: 16,
   draw: 3,
   drink: 3,
@@ -80,7 +80,7 @@ export const LAW_DECK_CONFIG: DeckConfig = {
 };
 
 export const LUCK_DECK_CONFIG: DeckConfig = {
-  pathway: 40,
+  pathway: 35,
   sheriff: 8,
   draw: 8,
   drink: 0,
