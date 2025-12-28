@@ -168,8 +168,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
 
   // Handle player claim when there's NO deputy (any player can tap like single-player)
   const handlePlayerClaim = (claimingTeam: 1 | 2) => {
-    // Only the host processes the claim to avoid race conditions
-    if (!isHost) return;
+    // Any player can tap - first tap wins (server handles race conditions)
     onDeclareWinner(claimingTeam);
   };
 
