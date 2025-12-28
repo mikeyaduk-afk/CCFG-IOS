@@ -405,16 +405,15 @@ export function useMultiplayer() {
         // Set as deputy - they don't belong to any team and don't get turns
         console.log('[Multiplayer] Selecting deputy role via RPC');
         
-        // First clear team assignment
+        // First clear team assignment using the clear_team flag
         const { error: teamError } = await supabase.rpc('update_player_self', {
           p_player_record_id: currentPlayer.id,
           p_player_id: playerId,
-          p_team: null,
+          p_clear_team: true,
         });
         if (teamError) throw teamError;
         
-        // Then set is_deputy flag - need to use host RPC since we're the player
-        // We'll request the host to update this, or if we are the host, do it directly
+        // Then set is_deputy flag
         if (isHost) {
           const { error: deputyError } = await supabase.rpc('update_player_host', {
             p_player_record_id: currentPlayer.id,
@@ -424,13 +423,7 @@ export function useMultiplayer() {
           });
           if (deputyError) throw deputyError;
         } else {
-          // Non-host players can set themselves as deputy via a direct update
-          // Since we don't have a self-deputy RPC, we'll use update_player_host
-          // which requires host. For now, we'll use a workaround with the game state
-          // Actually, let's check if update_player_self can handle is_deputy
-          // Looking at the types, it seems it doesn't support is_deputy
-          // We need to request this through the host or add a new RPC
-          // For simplicity, let's try calling update_player_host with the host_id from room
+          // Non-host players: use update_player_host with the room's host_id
           const { error: deputyError } = await supabase.rpc('update_player_host', {
             p_player_record_id: currentPlayer.id,
             p_host_player_id: room.host_id,
@@ -439,7 +432,6 @@ export function useMultiplayer() {
           });
           if (deputyError) {
             console.error('[Multiplayer] Deputy flag error (non-host):', deputyError);
-            // If this fails, we still have team=null which distinguishes from unassigned
           }
         }
       } else {
