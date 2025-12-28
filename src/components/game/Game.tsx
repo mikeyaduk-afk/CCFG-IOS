@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode, AudioSettings, DEFAULT_AUDIO_SETTINGS } from '@/types/game';
+import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode, AudioSettings, DEFAULT_AUDIO_SETTINGS, SeriesState, INITIAL_SERIES_STATE } from '@/types/game';
 import { useGameState } from '@/hooks/useGameState';
 import { useImagePreloader } from '@/hooks/useImagePreloader';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Slider } from '@/components/ui/slider';
 import { HelpCircle, Settings, Home, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 
-type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | 'rulesFromGame';
+type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | 'rulesFromGame' | 'configForSeries';
 
 // Fixed auto scale for game screen
 function useAutoScale() {
@@ -29,6 +29,7 @@ export function Game() {
   const [isDealing, setIsDealing] = useState(false);
   const [showZoomDialog, setShowZoomDialog] = useState(false);
   const [zoomLevel, setZoomLevel] = useState<number | null>(null);
+  const [seriesState, setSeriesState] = useState<SeriesState>(INITIAL_SERIES_STATE);
   const autoScale = useAutoScale();
   
   // Use manual zoom if set, otherwise auto
@@ -88,6 +89,32 @@ export function Game() {
     }
   }, [gameState.showingLossPath, playSound]);
 
+  // Update series state when a game ends
+  useEffect(() => {
+    if (gameState.gameOver && gameState.winner && seriesState.enabled && !seriesState.isComplete) {
+      // Check if we already counted this win (prevent double counting)
+      const expectedScore = seriesState.currentGame - 1;
+      const actualScore = seriesState.scores.posse1 + seriesState.scores.posse2;
+      
+      if (actualScore === expectedScore) {
+        const newScores = {
+          posse1: seriesState.scores.posse1 + (gameState.winner === 1 ? 1 : 0),
+          posse2: seriesState.scores.posse2 + (gameState.winner === 2 ? 1 : 0),
+        };
+        
+        // Check if someone won the series
+        const seriesWinner = newScores.posse1 >= 2 ? 1 : newScores.posse2 >= 2 ? 2 : null;
+        
+        setSeriesState(prev => ({
+          ...prev,
+          scores: newScores,
+          isComplete: seriesWinner !== null,
+          seriesWinner,
+        }));
+      }
+    }
+  }, [gameState.gameOver, gameState.winner, seriesState.enabled, seriesState.isComplete, seriesState.currentGame, seriesState.scores.posse1, seriesState.scores.posse2]);
+
   // Only show resume button when coming from game screen (configFromGame phase)
   const showResumeButton = phase === 'configFromGame' && !gameState.gameOver;
 
@@ -109,32 +136,101 @@ export function Game() {
     );
   }
 
-  const handleStartGame = (config: DeckConfigType, mode: GameMode, newAudioSettings: AudioSettings) => {
+  const handleStartGame = (config: DeckConfigType, mode: GameMode, newAudioSettings: AudioSettings, bestOf3: boolean) => {
     setDeckConfig(config);
     setGameMode(mode);
     setAudioSettings(newAudioSettings);
     setIsDealing(true);
+    
+    // Initialize series state
+    if (bestOf3) {
+      setSeriesState({
+        enabled: true,
+        scores: { posse1: 0, posse2: 0 },
+        currentGame: 1,
+        isComplete: false,
+        seriesWinner: null,
+      });
+    } else {
+      setSeriesState(INITIAL_SERIES_STATE);
+    }
+    
     // Pass the config directly to resetGame to avoid stale closure issue
     resetGame(1, config);
     setPhase('playing');
   };
 
-  const handleResumeGame = (newAudioSettings: AudioSettings) => {
+  const handleResumeGame = (newAudioSettings: AudioSettings, bestOf3: boolean) => {
     setAudioSettings(newAudioSettings);
+    
+    // If enabling best of 3 mid-game, update series state
+    if (bestOf3 && !seriesState.enabled) {
+      setSeriesState({
+        enabled: true,
+        scores: { posse1: 0, posse2: 0 },
+        currentGame: 1,
+        isComplete: false,
+        seriesWinner: null,
+      });
+    }
+    
     setPhase('playing');
   };
 
   const handlePlayAgain = () => {
     playSound('startgame');
+    // Reset series state for a new standalone game
+    setSeriesState(INITIAL_SERIES_STATE);
     // Loser goes first on rematch - opposite of who won
     const loser = gameState.winner === 1 ? 2 : 1;
     setIsDealing(true);
     resetGame(loser);
   };
 
+  const handleContinueSameDeck = () => {
+    playSound('startgame');
+    // Continue series with same deck
+    setSeriesState(prev => ({
+      ...prev,
+      currentGame: prev.currentGame + 1,
+    }));
+    // Loser goes first
+    const loser = gameState.winner === 1 ? 2 : 1;
+    setIsDealing(true);
+    resetGame(loser);
+  };
+
+  const handleContinueNewDeck = () => {
+    playSound('menu');
+    // Update game number for the series
+    setSeriesState(prev => ({
+      ...prev,
+      currentGame: prev.currentGame + 1,
+    }));
+    // Go to config screen for new deck selection
+    setPhase('configForSeries');
+  };
+
+  const handleContinueSeriesNewDeck = (config: DeckConfigType, mode: GameMode, newAudioSettings: AudioSettings) => {
+    setDeckConfig(config);
+    setGameMode(mode);
+    setAudioSettings(newAudioSettings);
+    setIsDealing(true);
+    // Loser of last game goes first
+    const loser = gameState.winner === 1 ? 2 : 1;
+    resetGame(loser, config);
+    setPhase('playing');
+  };
+
   const handleGoToTitle = () => {
     resetGame();
+    setSeriesState(INITIAL_SERIES_STATE);
     setPhase('title');
+  };
+
+  const handleChangeDeck = () => {
+    setSeriesState(INITIAL_SERIES_STATE);
+    setPhase('config');
   };
 
   if (phase === 'title') {
@@ -175,6 +271,22 @@ export function Game() {
         initialAudioSettings={audioSettings}
         initialMode={gameMode}
         initialConfig={deckConfig}
+        seriesState={seriesState}
+      />
+    );
+  }
+
+  if (phase === 'configForSeries') {
+    return (
+      <DeckConfig 
+        onStartGame={handleStartGame}
+        onBack={() => setPhase('playing')}
+        hasActiveGame={false}
+        initialAudioSettings={audioSettings}
+        initialMode={gameMode}
+        initialConfig={deckConfig}
+        seriesState={seriesState}
+        onContinueSeriesNewDeck={handleContinueSeriesNewDeck}
       />
     );
   }
@@ -208,8 +320,18 @@ export function Game() {
           </Button>
         </div>
         
-        {/* Sheriff Tracker for Law mode */}
-        {gameMode === 'law' && (
+        {/* Series Score Display - show during gameplay */}
+        {seriesState.enabled && !seriesState.isComplete && (
+          <div className="flex items-center gap-2 px-3 py-1 bg-card rounded-lg border border-gold/30">
+            <span className="font-western text-player1 text-sm">{seriesState.scores.posse1}</span>
+            <span className="text-gold text-xs">-</span>
+            <span className="font-western text-player2 text-sm">{seriesState.scores.posse2}</span>
+            <span className="text-xs text-muted-foreground ml-1">Game {seriesState.currentGame}</span>
+          </div>
+        )}
+
+        {/* Sheriff Tracker for Law mode - only show if no series display or alongside it */}
+        {gameMode === 'law' && !seriesState.enabled && (
           <div className="flex items-center gap-2 px-3 py-1 bg-card rounded-lg border border-border">
             <span className="text-xs text-muted-foreground">Sheriffs Left:</span>
             <span className="font-western text-gold text-lg">{remainingSheriffs}</span>
@@ -217,6 +339,14 @@ export function Game() {
         )}
 
         <div className="flex gap-1">
+          {/* Sheriff counter for law mode when series is active */}
+          {gameMode === 'law' && seriesState.enabled && (
+            <div className="flex items-center gap-1 px-2 py-1 bg-card/50 rounded border border-border mr-1">
+              <span className="text-xs text-muted-foreground">🤠</span>
+              <span className="font-western text-gold text-sm">{remainingSheriffs}</span>
+            </div>
+          )}
+          
           <Button
             variant="ghost"
             size="sm"
@@ -315,10 +445,13 @@ export function Game() {
         <WinScreen
           winner={gameState.winner}
           onPlayAgain={handlePlayAgain}
-          onChangeDeck={() => setPhase('config')}
+          onChangeDeck={handleChangeDeck}
           onNewGame={handleGoToTitle}
           cards={gameState.cards}
           victoryPathCards={gameState.victoryPathCards}
+          seriesState={seriesState}
+          onContinueSameDeck={handleContinueSameDeck}
+          onContinueNewDeck={handleContinueNewDeck}
         />
       )}
     </div>
