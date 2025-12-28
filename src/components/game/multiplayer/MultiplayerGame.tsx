@@ -401,7 +401,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         </div>
       )}
 
-      {/* Action Card Reveal (for non-deputy team players - they see waiting message) */}
+      {/* Action Card Reveal (for non-deputy team players - they see waiting message or caught message for sheriff) */}
       {gameState.revealedActionCard && !isDeputy && (
         <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background/80 backdrop-blur-xl">
           {/* Card display */}
@@ -413,25 +413,35 @@ export const MultiplayerGame = memo(function MultiplayerGame({
             />
           </div>
           
-          {/* Waiting for Deputy message - team colored */}
-          <div className={`px-6 py-4 rounded-lg border-2 ${
-            myTeam === 1 
-              ? 'bg-blue-500/20 border-blue-500/60' 
-              : myTeam === 2 
-                ? 'bg-red-500/20 border-red-500/60'
-                : 'bg-gold/20 border-gold/60'
-          }`}>
-            <div className="flex items-center gap-3">
-              <Star className={`w-6 h-6 ${
-                myTeam === 1 ? 'text-blue-400' : myTeam === 2 ? 'text-red-400' : 'text-gold'
-              }`} />
-              <span className={`font-western text-lg ${
-                myTeam === 1 ? 'text-blue-400' : myTeam === 2 ? 'text-red-400' : 'text-gold'
-              }`}>
-                Waiting for the Deputy...
-              </span>
+          {/* Sheriff card - show "caught" message if it was my team's turn */}
+          {gameState.revealedActionCard.type === 'sheriff' && activeTeam === myTeam ? (
+            <div className="px-6 py-4 rounded-lg border-2 bg-red-500/30 border-red-500/60 text-center">
+              <h2 className="font-title text-2xl text-red-400 mb-2">BUSTED!</h2>
+              <p className="font-western text-red-300 text-sm">
+                The Sheriff caught you red-handed, partner!
+              </p>
             </div>
-          </div>
+          ) : (
+            /* Waiting for Deputy message - team colored */
+            <div className={`px-6 py-4 rounded-lg border-2 ${
+              myTeam === 1 
+                ? 'bg-blue-500/20 border-blue-500/60' 
+                : myTeam === 2 
+                  ? 'bg-red-500/20 border-red-500/60'
+                  : 'bg-gold/20 border-gold/60'
+            }`}>
+              <div className="flex items-center gap-3">
+                <Star className={`w-6 h-6 ${
+                  myTeam === 1 ? 'text-blue-400' : myTeam === 2 ? 'text-red-400' : 'text-gold'
+                }`} />
+                <span className={`font-western text-lg ${
+                  myTeam === 1 ? 'text-blue-400' : myTeam === 2 ? 'text-red-400' : 'text-gold'
+                }`}>
+                  Waiting for the Deputy...
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
