@@ -1,9 +1,8 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Users, Play, Crown, Star, ArrowLeft } from 'lucide-react';
+import { Users, Play, Crown, Star, ArrowLeft, Info, X } from 'lucide-react';
 import { GamePlayer, GameRoom } from '@/types/multiplayer';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
-
 interface TeamSelectionProps {
   room: GameRoom;
   players: GamePlayer[];
@@ -24,6 +23,7 @@ export const TeamSelection = memo(function TeamSelection({
   onBackToLobby,
 }: TeamSelectionProps) {
   const { playSound } = useSoundEffects();
+  const [showDeputyInfo, setShowDeputyInfo] = useState(false);
   
   const currentPlayer = players.find(p => p.player_id === currentPlayerId);
   const myTeam = currentPlayer?.team;
@@ -132,34 +132,97 @@ export const TeamSelection = memo(function TeamSelection({
       {/* Team selection buttons (show if not assigned) */}
       {!myTeam && !amDeputy && (
         <>
-          <div className="relative z-10 flex gap-3 mb-4">
-            <Button
-              onClick={() => handleTeamSelect(1)}
-              variant="outline"
-              className="flex-1 py-6 font-western text-lg border-2 border-blue-500/60 text-blue-400 bg-blue-500/10 hover:bg-blue-500/20"
-            >
-              <Users className="w-5 h-5 mr-2" />
-              Posse 1
-            </Button>
-            <Button
-              onClick={() => handleTeamSelect(2)}
-              variant="outline"
-              className="flex-1 py-6 font-western text-lg border-2 border-red-500/60 text-red-400 bg-red-500/10 hover:bg-red-500/20"
-            >
-              <Users className="w-5 h-5 mr-2" />
-              Posse 2
-            </Button>
+          {/* Join a Posse section */}
+          <div className="relative z-10 mb-3">
+            <p className="font-western text-sand/70 text-xs mb-2 text-center">JOIN A POSSE</p>
+            <div className="flex gap-3">
+              <Button
+                onClick={() => handleTeamSelect(1)}
+                variant="outline"
+                className="flex-1 py-6 font-western text-lg border-2 border-blue-500/60 text-blue-400 bg-blue-500/10 hover:bg-blue-500/20"
+              >
+                <Users className="w-5 h-5 mr-2" />
+                Posse 1
+              </Button>
+              <Button
+                onClick={() => handleTeamSelect(2)}
+                variant="outline"
+                className="flex-1 py-6 font-western text-lg border-2 border-red-500/60 text-red-400 bg-red-500/10 hover:bg-red-500/20"
+              >
+                <Users className="w-5 h-5 mr-2" />
+                Posse 2
+              </Button>
+            </div>
           </div>
 
-          <Button
-            onClick={() => handleTeamSelect('deputy')}
-            variant="outline"
-            className="relative z-10 mb-4 font-western text-yellow-400 border-2 border-yellow-500/60 bg-yellow-500/10 hover:bg-yellow-500/20"
-          >
-            <Star className="w-4 h-4 mr-2" />
-            Be the Deputy
-          </Button>
+          {/* Deputy section - separate category */}
+          <div className="relative z-10 mb-4">
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <p className="font-western text-sand/70 text-xs">OR BE THE JUDGE</p>
+              <button
+                onClick={() => {
+                  playSound('menu');
+                  setShowDeputyInfo(true);
+                }}
+                className="text-yellow-400/70 hover:text-yellow-400 transition-colors"
+                aria-label="What is the Deputy?"
+              >
+                <Info className="w-4 h-4" />
+              </button>
+            </div>
+            <Button
+              onClick={() => handleTeamSelect('deputy')}
+              variant="outline"
+              className="w-full font-western text-yellow-400 border-2 border-yellow-500/60 bg-yellow-500/10 hover:bg-yellow-500/20"
+            >
+              <Star className="w-4 h-4 mr-2" />
+              Be the Deputy
+            </Button>
+          </div>
         </>
+      )}
+
+      {/* Deputy Info Modal */}
+      {showDeputyInfo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 animate-[fade-in_0.2s_ease-out]">
+          <div className="bg-gradient-to-b from-[hsl(25,40%,12%)] to-[hsl(20,50%,8%)] border-2 border-yellow-500/40 rounded-xl p-6 max-w-sm w-full shadow-[0_0_40px_hsl(45,80%,50%,0.2)]">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Star className="w-5 h-5 text-yellow-400" />
+                <h3 className="font-title text-xl text-yellow-400">The Deputy</h3>
+              </div>
+              <button
+                onClick={() => {
+                  playSound('menu');
+                  setShowDeputyInfo(false);
+                }}
+                className="text-sand/60 hover:text-sand transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="space-y-3 font-western text-sand/90 text-sm">
+              <p>
+                The Deputy is the <span className="text-yellow-400">impartial judge</span> of the game. They don't belong to any posse!
+              </p>
+              <p>
+                When an <span className="text-primary">action card</span> is revealed, both posses race to complete the action first. The Deputy watches and decides which posse wins the round.
+              </p>
+              <p>
+                The Deputy's word is <span className="text-gold">final</span> - no arguments, partner!
+              </p>
+            </div>
+            <Button
+              onClick={() => {
+                playSound('menu');
+                setShowDeputyInfo(false);
+              }}
+              className="w-full mt-4 font-western bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 hover:bg-yellow-500/30"
+            >
+              Got it!
+            </Button>
+          </div>
+        </div>
       )}
 
       {/* Already assigned - allow changing */}
@@ -187,16 +250,17 @@ export const TeamSelection = memo(function TeamSelection({
             >
               Posse 2
             </Button>
-            <Button
-              onClick={() => handleTeamSelect('deputy')}
-              variant="outline"
-              size="sm"
-              disabled={amDeputy}
-              className={`flex-1 font-western text-sm border-yellow-500/60 text-yellow-400 bg-yellow-500/10 ${amDeputy ? 'opacity-50' : 'hover:bg-yellow-500/20'}`}
-            >
-              Deputy
-            </Button>
           </div>
+          <Button
+            onClick={() => handleTeamSelect('deputy')}
+            variant="outline"
+            size="sm"
+            disabled={amDeputy}
+            className={`w-full mt-2 font-western text-sm border-yellow-500/60 text-yellow-400 bg-yellow-500/10 ${amDeputy ? 'opacity-50' : 'hover:bg-yellow-500/20'}`}
+          >
+            <Star className="w-3 h-3 mr-1" />
+            Become Deputy
+          </Button>
         </div>
       )}
 
@@ -243,12 +307,22 @@ export const TeamSelection = memo(function TeamSelection({
         </div>
       </div>
 
-      {/* Deputies section */}
+      {/* Deputies section - shown separately from posses */}
       {deputies.length > 0 && (
         <div className="relative z-10 mt-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
           <div className="flex items-center gap-2 mb-2">
             <Star className="w-4 h-4 text-yellow-400" />
-            <span className="font-western text-yellow-400 text-sm">Deputies ({deputies.length})</span>
+            <span className="font-western text-yellow-400 text-sm">Deputy (Judge)</span>
+            <button
+              onClick={() => {
+                playSound('menu');
+                setShowDeputyInfo(true);
+              }}
+              className="text-yellow-400/50 hover:text-yellow-400 transition-colors ml-1"
+              aria-label="What is the Deputy?"
+            >
+              <Info className="w-3 h-3" />
+            </button>
           </div>
           <div className="flex flex-wrap gap-2">
             {deputies.map(player => (
