@@ -1,4 +1,4 @@
-import { memo, useMemo, useCallback } from 'react';
+import { memo, useMemo, useCallback, useState, useEffect } from 'react';
 import { Card, BOARD_LAYOUT } from '@/types/game';
 import { GameCard } from './GameCard';
 import { cn } from '@/lib/utils';
@@ -48,19 +48,47 @@ const DustParticles = memo(function DustParticles() {
   );
 });
 
-// Get gap class based on row size - memoized with tablet optimization
-const getRowGapClass = (rowSize: number): string => {
-  switch (rowSize) {
-    case 2:
-      return 'gap-8 sm:gap-16 md:gap-24 lg:gap-16';
-    case 3:
-      return 'gap-5 sm:gap-12 md:gap-16 lg:gap-10';
-    case 4:
-      return 'gap-4 sm:gap-8 md:gap-12 lg:gap-8';
-    default:
-      return 'gap-2 sm:gap-6 md:gap-8 lg:gap-4';
-  }
-};
+// Hook to calculate board scale based on viewport
+function useBoardScale() {
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const calculateScale = () => {
+      const vh = window.innerHeight;
+      const vw = window.innerWidth;
+      
+      // Base card dimensions (the largest breakpoint)
+      const baseCardHeight = 158;
+      const baseCardWidth = 115;
+      const baseGap = 16;
+      
+      // Diamond layout: 7 rows, max 4 cards wide
+      // Total height needed: 7 cards + 6 gaps + padding for labels
+      const boardHeight = (baseCardHeight * 7) + (baseGap * 6) + 100; // +100 for labels/padding
+      // Total width needed: 4 cards + 3 gaps
+      const boardWidth = (baseCardWidth * 4) + (baseGap * 3) + 40; // +40 for padding
+      
+      // Available space (accounting for top bar ~50px and padding)
+      const availableHeight = vh - 80;
+      const availableWidth = vw - 32;
+      
+      // Calculate scale to fit
+      const scaleH = availableHeight / boardHeight;
+      const scaleW = availableWidth / boardWidth;
+      
+      // Use the smaller scale to ensure it fits both dimensions
+      const newScale = Math.min(scaleH, scaleW, 1.2); // Cap at 1.2x max
+      
+      setScale(Math.max(0.4, newScale)); // Minimum 0.4x scale
+    };
+
+    calculateScale();
+    window.addEventListener('resize', calculateScale);
+    return () => window.removeEventListener('resize', calculateScale);
+  }, []);
+
+  return scale;
+}
 
 export const GameBoard = memo(function GameBoard({ 
   cards, 
@@ -76,6 +104,9 @@ export const GameBoard = memo(function GameBoard({
   isDeputy = false,
   onCardClick 
 }: GameBoardProps) {
+  // Dynamic scaling based on viewport
+  const boardScale = useBoardScale();
+  
   // Determine if we should flip the perspective for team 2 (deputies always see standard view)
   const flipPerspective = !isDeputy && myTeam === 2;
   // Memoize valid moves set for O(1) lookup
@@ -144,7 +175,7 @@ export const GameBoard = memo(function GameBoard({
   const bottomTeam = flipPerspective ? 2 : 1;
   
   return (
-    <div className={`relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 contain-layout ${rotateForTeam2 ? 'rotate-180' : ''}`}>
+    <div className={`relative w-full h-full flex flex-col items-center justify-center contain-layout ${rotateForTeam2 ? 'rotate-180' : ''}`}>
       {/* Ambient glow effects - top shows opponent team color, bottom shows my team color */}
       {/* When rotated for team 2, flip gradient directions so they appear correct after 180deg rotation */}
       <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] ${flipPerspective ? 'bg-gradient-to-t from-blue-500/20' : 'bg-gradient-to-b from-blue-500/20'} to-transparent rounded-full blur-3xl pointer-events-none`} />
@@ -156,13 +187,19 @@ export const GameBoard = memo(function GameBoard({
       {/* Top Zone - swap based on perspective */}
       <div className={`absolute top-0 left-0 right-0 h-1/4 ${flipPerspective ? 'player1-zone' : 'player2-zone'} pointer-events-none`} />
       
-      {/* Diamond Board */}
-      <div className="flex flex-col items-center gap-2 flex-1 justify-center relative">
+      {/* Scalable Board Container */}
+      <div 
+        className="flex flex-col items-center justify-center flex-1 relative w-full"
+        style={{ 
+          transform: `scale(${boardScale})`,
+          transformOrigin: 'center center',
+        }}
+      >
         {/* Top Label - shows opponent team when flipped */}
         {!hideTeamLabels && (
           <div 
             className={cn(
-              "absolute -top-2 right-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+              "absolute -top-8 right-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
               currentPlayer === topTeam ? (topTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50",
               rotateForTeam2 ? "rotate-180" : ""
             )}
@@ -172,37 +209,40 @@ export const GameBoard = memo(function GameBoard({
           </div>
         )}
 
-        {cardsByRow.map((rowCards, rowIndex) => (
-          <div 
-            key={rowIndex} 
-            className={`flex items-center justify-center ${getRowGapClass(rowCards.length)}`}
-          >
-            {rowCards.map((card, cardIndexInRow) => {
-              const totalCardIndex = cardsByRow.slice(0, rowIndex).reduce((sum, row) => sum + row.length, 0) + cardIndexInRow;
-              const dealDelay = totalCardIndex * 60;
-              
-              return (
-                <GameCard
-                  key={card.id}
-                  card={card}
-                  isValidMove={validMovesSet.has(card.id)}
-                  isVictoryPath={victoryPathSet.has(card.id)}
-                  isLossPath={lossPathSet.has(card.id)}
-                  isDimmed={getDimmedState(card)}
-                  isDealing={isDealing}
-                  dealDelay={dealDelay}
-                  onClick={() => handleCardClick(card.id)}
-                />
-              );
-            })}
-          </div>
-        ))}
+        {/* Diamond Board */}
+        <div className="flex flex-col items-center gap-3">
+          {cardsByRow.map((rowCards, rowIndex) => (
+            <div 
+              key={rowIndex} 
+              className="flex items-center justify-center gap-4"
+            >
+              {rowCards.map((card, cardIndexInRow) => {
+                const totalCardIndex = cardsByRow.slice(0, rowIndex).reduce((sum, row) => sum + row.length, 0) + cardIndexInRow;
+                const dealDelay = totalCardIndex * 60;
+                
+                return (
+                  <GameCard
+                    key={card.id}
+                    card={card}
+                    isValidMove={validMovesSet.has(card.id)}
+                    isVictoryPath={victoryPathSet.has(card.id)}
+                    isLossPath={lossPathSet.has(card.id)}
+                    isDimmed={getDimmedState(card)}
+                    isDealing={isDealing}
+                    dealDelay={dealDelay}
+                    onClick={() => handleCardClick(card.id)}
+                  />
+                );
+              })}
+            </div>
+          ))}
+        </div>
 
         {/* Bottom Label - shows player's team when flipped */}
         {!hideTeamLabels && (
           <div 
             className={cn(
-              "absolute -bottom-2 left-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+              "absolute -bottom-8 left-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
               currentPlayer === bottomTeam ? (bottomTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50",
               rotateForTeam2 ? "rotate-180" : ""
             )}
