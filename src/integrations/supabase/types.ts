@@ -154,14 +154,24 @@ export type Database = {
         }
         Returns: boolean
       }
-      update_player_self: {
-        Args: {
-          p_player_id: string
-          p_player_record_id: string
-          p_team?: number
-        }
-        Returns: boolean
-      }
+      update_player_self:
+        | {
+            Args: {
+              p_player_id: string
+              p_player_record_id: string
+              p_team?: number
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_clear_team?: boolean
+              p_player_id: string
+              p_player_record_id: string
+              p_team?: number
+            }
+            Returns: boolean
+          }
       validate_deck_config: { Args: { config: Json }; Returns: boolean }
       validate_game_state: { Args: { state: Json }; Returns: boolean }
     }
