@@ -510,15 +510,34 @@ export function useMultiplayer() {
 
   // Flip a card (current turn player only) - uses RPC for server-side validation
   const flipCard = useCallback(async (cardId: string) => {
-    if (!room?.id || !gameState || !isMyTurn || pendingUpdateRef.current) return;
+    if (!room?.id || !room?.game_state || pendingUpdateRef.current) {
+      console.log('[Multiplayer] Cannot flip - missing room or game state');
+      return;
+    }
+    
+    // Use room.game_state directly for freshest state
+    const currentGameState = room.game_state;
+    
+    // Check if it's actually my turn using fresh state
+    const isActuallyMyTurn = currentGameState.currentPlayer === myTeam && !isDeputy;
+    if (!isActuallyMyTurn) {
+      console.log('[Multiplayer] Cannot flip - not my turn. Current player:', currentGameState.currentPlayer, 'My team:', myTeam);
+      return;
+    }
+    
+    // Check if card is in valid moves
+    if (!currentGameState.validMoves.includes(cardId)) {
+      console.log('[Multiplayer] Cannot flip - card not in valid moves:', cardId, 'Valid:', currentGameState.validMoves);
+      return;
+    }
 
     try {
       pendingUpdateRef.current = true;
       console.log('[Multiplayer] Flipping card via RPC:', cardId);
       
-      const newState = processCardFlip(gameState, cardId);
+      const newState = processCardFlip(currentGameState, cardId);
       
-      if (newState !== gameState) {
+      if (newState !== currentGameState) {
         const { error } = await supabase.rpc('update_game_state', {
           p_room_id: room.id,
           p_player_id: playerId,
@@ -531,7 +550,7 @@ export function useMultiplayer() {
     } finally {
       pendingUpdateRef.current = false;
     }
-  }, [room?.id, gameState, isMyTurn, playerId]);
+  }, [room?.id, room?.game_state, myTeam, isDeputy, playerId]);
 
   // Deputy declares winner for action card (deputy only) - uses RPC for server-side validation
   const declareActionWinner = useCallback(async (winningTeam: 1 | 2) => {
@@ -558,19 +577,27 @@ export function useMultiplayer() {
 
   // Handle board reset after loss path animation - uses RPC for server-side validation
   const handleBoardReset = useCallback(async () => {
-    if (!room?.id || !gameState || !isHost || pendingUpdateRef.current) return;
+    if (!room?.id || !room?.game_state || !isHost || pendingUpdateRef.current) return;
+    
+    // Use room.game_state directly to get the freshest state
+    const currentGameState = room.game_state;
 
     try {
       pendingUpdateRef.current = true;
       console.log('[Multiplayer] Resetting board after loss via RPC');
+      console.log('[Multiplayer] Current player before reset:', currentGameState.currentPlayer);
       
       // Switch to other team
-      const nextTeam = gameState.currentPlayer === 1 ? 2 : 1;
-      const newState = resetBoardAfterLoss(gameState, nextTeam, room.deck_config);
+      const nextTeam = currentGameState.currentPlayer === 1 ? 2 : 1;
+      console.log('[Multiplayer] Next team:', nextTeam);
+      
+      const newState = resetBoardAfterLoss(currentGameState, nextTeam, room.deck_config);
+      console.log('[Multiplayer] New valid moves:', newState.validMoves);
       
       // Get first player of next team
       const nextTeamPlayers = players.filter(p => p.team === nextTeam);
       const nextPlayer = nextTeamPlayers[0];
+      console.log('[Multiplayer] Next player:', nextPlayer?.player_name);
 
       const { error } = await supabase.rpc('update_game_room_host', {
         p_room_id: room.id,
@@ -579,12 +606,14 @@ export function useMultiplayer() {
         p_current_player_id: nextPlayer?.player_id || null,
       });
       if (error) throw error;
+      
+      console.log('[Multiplayer] Board reset complete');
     } catch (err) {
       console.error('[Multiplayer] Error resetting board:', err);
     } finally {
       pendingUpdateRef.current = false;
     }
-  }, [room?.id, room?.deck_config, gameState, isHost, players, playerId]);
+  }, [room?.id, room?.deck_config, room?.game_state, isHost, players, playerId]);
 
   // Handle victory finalization - uses RPC for server-side validation
   const handleVictoryFinalize = useCallback(async () => {
