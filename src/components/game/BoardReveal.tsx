@@ -76,10 +76,15 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
       return counts;
     }, [cards]);
 
+  const loser = winner === 1 ? 2 : 1;
+
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-gradient-to-b from-[hsl(25,50%,8%)] via-background to-[hsl(15,60%,10%)] p-4 overflow-hidden animate-[fade-in_0.2s_ease-out]">
+    <div 
+      ref={ref}
+      className="fixed inset-0 z-[60] flex flex-col bg-gradient-to-b from-[hsl(25,50%,8%)] via-background to-[hsl(15,60%,10%)] p-4 overflow-y-auto animate-[fade-in_0.2s_ease-out]"
+    >
       {/* Back button and title */}
-      <div className="mb-4">
+      <div className="mb-4 shrink-0">
         <button
           onClick={onBack}
           className="flex items-center gap-2 text-sand hover:text-gold transition-colors font-western text-lg mb-2"
@@ -99,10 +104,20 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
       </div>
 
       {/* Board display */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-2 sm:gap-3">
-        {/* Team 2 label */}
-        <div className="font-western text-lg text-player2 mb-2" style={{ transform: 'rotate(180deg)' }}>
-          Posse 2
+      <div className="flex-1 flex flex-col items-center justify-center gap-2 sm:gap-3 min-h-0">
+        {/* Team 2 label - right way up on this screen */}
+        <div 
+          className={cn(
+            "font-western text-lg mb-2 flex items-center gap-2",
+            winner === 2 
+              ? "text-player2 animate-pulse" 
+              : "text-player2 opacity-70",
+          )}
+          style={winner === 2 ? { 
+            textShadow: '0 0 20px hsl(217 91% 60% / 0.8), 0 0 40px hsl(217 91% 60% / 0.5)' 
+          } : undefined}
+        >
+          {winner === 2 ? "🤠" : "💀"} Posse 2 {winner === 2 && "🤠"}
         </div>
 
         {cardsByRow.map((rowCards, rowIndex) => (
@@ -135,13 +150,23 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
         ))}
 
         {/* Team 1 label */}
-        <div className="font-western text-lg text-player1 mt-2">
-          Posse 1
+        <div 
+          className={cn(
+            "font-western text-lg mt-2 flex items-center gap-2",
+            winner === 1 
+              ? "text-player1 animate-pulse" 
+              : "text-player1 opacity-70",
+          )}
+          style={winner === 1 ? { 
+            textShadow: '0 0 20px hsl(0 72% 51% / 0.8), 0 0 40px hsl(0 72% 51% / 0.5)' 
+          } : undefined}
+        >
+          {winner === 1 ? "🤠" : "💀"} Posse 1 {winner === 1 && "🤠"}
         </div>
       </div>
 
       {/* Card breakdown */}
-      <div className="mt-4 flex justify-center gap-3 flex-wrap">
+      <div className="mt-4 pb-4 flex justify-center gap-3 flex-wrap shrink-0">
         {Object.entries(cardCounts).map(([type, count]) => (
           <div key={type} className="flex items-center gap-1 bg-card/50 px-2 py-1 rounded">
             <img src={cardImages[type]} alt={type} className="w-6 h-8 rounded" />
