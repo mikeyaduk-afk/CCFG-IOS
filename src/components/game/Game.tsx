@@ -114,7 +114,8 @@ export function Game() {
     setGameMode(mode);
     setAudioSettings(newAudioSettings);
     setIsDealing(true);
-    resetGame();
+    // Pass the config directly to resetGame to avoid stale closure issue
+    resetGame(1, config);
     setPhase('playing');
   };
 

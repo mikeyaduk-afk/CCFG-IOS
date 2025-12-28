@@ -383,8 +383,9 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
     });
   }, [gameMode]);
 
-  const resetGame = useCallback((startingPlayer: 1 | 2 = 1) => {
-    setGameState(createInitialState(deckConfig, startingPlayer));
+  const resetGame = useCallback((startingPlayer: 1 | 2 = 1, newConfig?: DeckConfig) => {
+    const configToUse = newConfig || deckConfig;
+    setGameState(createInitialState(configToUse, startingPlayer));
     setDiscardedCardTypes([]);
   }, [deckConfig]);
 
