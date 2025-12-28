@@ -40,11 +40,9 @@ export function useMultiplayer() {
   const isDeputy = currentPlayer?.is_deputy ?? false;
   const myTeam = (currentPlayer?.team ?? null) as 1 | 2 | null;
   
-  // Check if it's my turn (my team is the current player)
+  // Check if it's my turn (only the current turn player can act)
   const gameState = room?.game_state ?? null;
-  const isMyTurn = gameState 
-    ? gameState.currentPlayer === myTeam && !isDeputy
-    : false;
+  const isMyTurn = !!gameState && room?.current_player_id === playerId && !isDeputy;
 
   // Subscribe to room and player updates
   useEffect(() => {
@@ -518,10 +516,10 @@ export function useMultiplayer() {
     // Use room.game_state directly for freshest state
     const currentGameState = room.game_state;
     
-    // Check if it's actually my turn using fresh state
-    const isActuallyMyTurn = currentGameState.currentPlayer === myTeam && !isDeputy;
+    // Check if it's actually my turn using the room's current_player_id
+    const isActuallyMyTurn = room.current_player_id === playerId && !isDeputy;
     if (!isActuallyMyTurn) {
-      console.log('[Multiplayer] Cannot flip - not my turn. Current player:', currentGameState.currentPlayer, 'My team:', myTeam);
+      console.log('[Multiplayer] Cannot flip - not my turn. Current turn player:', room.current_player_id, 'Me:', playerId);
       return;
     }
     

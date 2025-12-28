@@ -94,8 +94,8 @@ export const MultiplayerGame = memo(function MultiplayerGame({
   const activePlayer = players.find(p => p.player_id === currentTurnPlayerId);
   const activeTeam = gameState.currentPlayer;
   
-  // Recalculate isMyTurn from fresh gameState to avoid stale state issues
-  const actuallyMyTurn = gameState.currentPlayer === myTeam && !isDeputy && !gameState.revealedActionCard && !gameState.showingLossPath && !gameState.showingVictoryPath;
+  // Only the current turn player can flip cards (prevents "can't flip first card" desyncs)
+  const actuallyMyTurn = currentTurnPlayerId === currentPlayerId && !isDeputy && !gameState.revealedActionCard && !gameState.showingLossPath && !gameState.showingVictoryPath;
 
   // Dealing animation
   useEffect(() => {
