@@ -184,13 +184,10 @@ export function Game() {
   };
 
   const handlePlayAgain = () => {
-    playSound('startgame');
-    // Reset series state for a new standalone game
+    playSound('menu');
+    // Reset series state and go to config menu to start a new game
     setSeriesState(INITIAL_SERIES_STATE);
-    // Loser goes first on rematch - opposite of who won
-    const loser = gameState.winner === 1 ? 2 : 1;
-    setIsDealing(true);
-    resetGame(loser);
+    setPhase('config');
   };
 
   const handleContinueSameDeck = () => {
