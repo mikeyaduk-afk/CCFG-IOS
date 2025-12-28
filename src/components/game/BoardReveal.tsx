@@ -108,14 +108,6 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
       return result;
     }, [cards]);
 
-    // Count card types for luck display
-    const cardCounts = useMemo(() => {
-      const counts: Record<string, number> = {};
-      cards.forEach(card => {
-        counts[card.type] = (counts[card.type] || 0) + 1;
-      });
-      return counts;
-    }, [cards]);
 
   const loser = winner === 1 ? 2 : 1;
   
@@ -271,16 +263,6 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
         >
           {winner === 1 ? "🤠" : "💀"} Posse 1 {winner === 1 && "🤠"}
         </div>
-      </div>
-
-      {/* Card breakdown */}
-      <div className="mt-4 pb-4 flex justify-center gap-3 flex-wrap shrink-0">
-        {Object.entries(cardCounts).map(([type, count]) => (
-          <div key={type} className="flex items-center gap-1 bg-card/50 px-2 py-1 rounded">
-            <img src={cardImages[type]} alt={type} className="w-6 h-8 rounded" />
-            <span className="text-xs font-western text-gold">×{count}</span>
-          </div>
-        ))}
       </div>
     </div>
   );
