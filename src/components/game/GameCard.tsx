@@ -45,6 +45,11 @@ export const GameCard = memo(function GameCard({
 }: GameCardProps) {
   // Memoize random delay to avoid recalculating on every render
   const shimmerDelay = useMemo(() => `${Math.random() * 2}s`, [card.id]);
+  
+  // Don't show card front content until dealing animation is complete
+  // This prevents players from seeing the new card types during dealing
+  const showCardFront = !isDealing && card.isFlipped;
+  
   return (
     <div
       className={cn(
@@ -67,7 +72,8 @@ export const GameCard = memo(function GameCard({
         className={cn(
           'relative w-full h-full transition-transform duration-500',
           'card-flip',
-          card.isFlipped && 'flipped'
+          // Only apply flip transform after dealing is complete
+          !isDealing && card.isFlipped && 'flipped'
         )}
       >
         {/* Card Back */}
@@ -82,24 +88,27 @@ export const GameCard = memo(function GameCard({
           />
         </div>
         
-        {/* Card Front */}
+        {/* Card Front - only render content when not dealing to prevent early reveal */}
         <div 
           className={cn(
             "card-front absolute inset-0 rounded-md",
-            card.isFlipped && "flipped-card-glow"
+            showCardFront && "flipped-card-glow"
           )}
         >
-          <img
-            src={cardImages[card.type]}
-            alt={card.type}
-            className="w-full h-full object-cover rounded-md"
-            draggable={false}
-            loading="eager"
-            decoding="async"
-          />
+          {/* Only show card image when not dealing - prevents seeing card type during deal animation */}
+          {!isDealing && (
+            <img
+              src={cardImages[card.type]}
+              alt={card.type}
+              className="w-full h-full object-cover rounded-md"
+              draggable={false}
+              loading="eager"
+              decoding="async"
+            />
+          )}
           
           {/* Shimmer overlay on flipped cards */}
-          {card.isFlipped && (
+          {showCardFront && (
             <div 
               className="absolute inset-0 pointer-events-none overflow-hidden rounded-md"
             >
