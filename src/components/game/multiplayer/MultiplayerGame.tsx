@@ -241,11 +241,13 @@ export const MultiplayerGame = memo(function MultiplayerGame({
           </Button>
         </div>
         
-        {/* Current turn indicator */}
+        {/* Current turn indicator - color coded by team */}
         <div className={`flex items-center gap-2 px-3 py-1 rounded-lg border ${
           isMyTurn 
             ? 'bg-primary/20 border-primary/50 animate-pulse' 
-            : 'bg-card/50 border-border'
+            : activeTeam === 1
+              ? 'bg-blue-500/20 border-blue-500/50'
+              : 'bg-red-500/20 border-red-500/50'
         }`}>
           {isDeputy ? (
             <>
@@ -254,8 +256,12 @@ export const MultiplayerGame = memo(function MultiplayerGame({
             </>
           ) : (
             <>
-              <Users className="w-4 h-4 text-sand/70" />
-              <span className={`font-western text-sm ${isMyTurn ? 'text-primary' : 'text-sand/70'}`}>
+              <Users className={`w-4 h-4 ${
+                isMyTurn ? 'text-primary' : activeTeam === 1 ? 'text-blue-400' : 'text-red-400'
+              }`} />
+              <span className={`font-western text-sm ${
+                isMyTurn ? 'text-primary' : activeTeam === 1 ? 'text-blue-400' : 'text-red-400'
+              }`}>
                 {isMyTurn ? 'YOUR TURN!' : `${activePlayer?.player_name || 'Waiting...'}'s turn`}
               </span>
             </>
@@ -340,16 +346,6 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         />
       </div>
 
-      {/* Not your turn overlay */}
-      {!isMyTurn && !isDeputy && !gameState.revealedActionCard && !gameState.gameOver && !gameState.showingLossPath && !gameState.showingVictoryPath && (
-        <div className="absolute inset-0 bg-black/20 z-30 flex items-center justify-center pointer-events-none">
-          <div className="bg-card/90 border border-border rounded-lg px-6 py-3">
-            <p className="font-western text-sand text-lg">
-              Waiting for {activePlayer?.player_name || 'opponent'}...
-            </p>
-          </div>
-        </div>
-      )}
 
       {/* Deputy overlay for action cards - shows card AND choice buttons (or continue for sheriff) */}
       {isDeputy && gameState.revealedActionCard && (
