@@ -1,7 +1,10 @@
-import { memo, useMemo, forwardRef } from 'react';
+import { memo, useMemo, forwardRef, useState, useEffect } from 'react';
 import { Card, BOARD_LAYOUT } from '@/types/game';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Slider } from '@/components/ui/slider';
+import { Button } from '@/components/ui/button';
 
 // Card images
 import backCard from '@/assets/cards/small/back.png';
@@ -45,9 +48,47 @@ const getRowGapClass = (rowSize: number): string => {
   }
 };
 
+// Hook to calculate auto board scale based on viewport
+function useAutoScale() {
+  const [autoScale, setAutoScale] = useState(1);
+
+  useEffect(() => {
+    const calculateScale = () => {
+      const vh = window.innerHeight;
+      const vw = window.innerWidth;
+      
+      const baseCardHeight = 112;
+      const baseCardWidth = 80;
+      const baseGap = 12;
+      
+      const boardHeight = (baseCardHeight * 7) + (baseGap * 6) + 160;
+      const boardWidth = (baseCardWidth * 4) + (baseGap * 3) + 40;
+      
+      const availableHeight = vh - 180;
+      const availableWidth = vw - 32;
+      
+      const scaleH = availableHeight / boardHeight;
+      const scaleW = availableWidth / boardWidth;
+      
+      const newScale = Math.min(scaleH, scaleW, 1.3);
+      setAutoScale(Math.max(0.4, newScale));
+    };
+
+    calculateScale();
+    window.addEventListener('resize', calculateScale);
+    return () => window.removeEventListener('resize', calculateScale);
+  }, []);
+
+  return autoScale;
+}
+
 export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
   function BoardReveal({ cards, victoryPathCards, winner, onBack }, ref) {
     const victoryPathSet = useMemo(() => new Set(victoryPathCards), [victoryPathCards]);
+    const [showZoomDialog, setShowZoomDialog] = useState(false);
+    const [zoomLevel, setZoomLevel] = useState<number | null>(null);
+    const autoScale = useAutoScale();
+    const currentZoom = zoomLevel ?? autoScale;
 
     // Organize cards by row
     const cardsByRow = useMemo(() => {
@@ -77,6 +118,11 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
     }, [cards]);
 
   const loser = winner === 1 ? 2 : 1;
+  
+  // Winner color classes
+  const winnerRingColor = winner === 1 
+    ? "ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.6)]" 
+    : "ring-blue-500 shadow-[0_0_20px_rgba(59,130,246,0.6)]";
 
   return (
     <div 
@@ -84,27 +130,89 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
       className="fixed inset-0 z-[60] flex flex-col bg-gradient-to-b from-[hsl(25,50%,8%)] via-background to-[hsl(15,60%,10%)] p-4 overflow-y-auto animate-[fade-in_0.2s_ease-out]"
     >
       {/* Back button and title */}
-      <div className="mb-4 shrink-0">
-        <button
-          onClick={onBack}
-          className="flex items-center gap-2 text-sand hover:text-gold transition-colors font-western text-lg mb-2"
+      <div className="mb-4 shrink-0 flex items-start justify-between">
+        <div>
+          <button
+            onClick={onBack}
+            className="flex items-center gap-2 text-sand hover:text-gold transition-colors font-western text-lg mb-2"
+          >
+            <ArrowLeft className="w-8 h-8" />
+            <span>Back</span>
+          </button>
+          <h2 
+            className="font-western text-2xl sm:text-3xl text-gold ml-10"
+            style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
+          >
+            THE CARDS YOU DREW
+          </h2>
+          <p className="text-sand/70 text-sm mt-1 font-western ml-10">
+            Winning trail highlighted in {winner === 1 ? "red" : "blue"}
+          </p>
+        </div>
+        
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setShowZoomDialog(true)}
+          className="text-sand/70 hover:text-gold font-western shrink-0"
         >
-          <ArrowLeft className="w-8 h-8" />
-          <span>Back</span>
-        </button>
-        <h2 
-          className="font-western text-2xl sm:text-3xl text-gold ml-10"
-          style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
-        >
-          THE CARDS YOU DREW
-        </h2>
-        <p className="text-sand/70 text-sm mt-1 font-western ml-10">
-          Winning trail highlighted in green
-        </p>
+          <ZoomIn className="w-4 h-4 mr-1" />
+          Zoom
+        </Button>
       </div>
 
+      {/* Zoom Dialog */}
+      <Dialog open={showZoomDialog} onOpenChange={setShowZoomDialog}>
+        <DialogContent className="sm:max-w-md bg-card/95 backdrop-blur-sm border-border" overlayClassName="bg-black/20">
+          <DialogHeader>
+            <DialogTitle className="font-western text-gold text-xl">Adjust Board Size</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6 py-4">
+            <div className="flex items-center gap-4">
+              <ZoomOut className="w-5 h-5 text-muted-foreground shrink-0" />
+              <Slider
+                value={[currentZoom]}
+                onValueChange={([v]) => setZoomLevel(v)}
+                min={0.3}
+                max={1.5}
+                step={0.01}
+                className="flex-1"
+              />
+              <ZoomIn className="w-5 h-5 text-muted-foreground shrink-0" />
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">
+                Current: {Math.round(currentZoom * 100)}%
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setZoomLevel(null)}
+                disabled={zoomLevel === null}
+                className="text-gold hover:text-gold/80"
+              >
+                <RotateCcw className="w-4 h-4 mr-1" />
+                Reset to Auto
+              </Button>
+            </div>
+            <Button 
+              onClick={() => setShowZoomDialog(false)}
+              className="w-full bg-gold hover:bg-gold/90 text-background font-western"
+            >
+              OK
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Board display */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-2 sm:gap-3 min-h-0">
+      <div 
+        className="flex-1 flex flex-col items-center justify-center gap-2 sm:gap-3 min-h-0"
+        style={{ 
+          transform: `scale(${currentZoom})`,
+          transformOrigin: 'center center',
+        }}
+      >
         {/* Team 2 label - right way up on this screen */}
         <div 
           className={cn(
@@ -134,7 +242,7 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
                   className={cn(
                     "relative rounded-lg overflow-hidden transition-all duration-300",
                     "w-14 h-20 sm:w-16 sm:h-24 md:w-20 md:h-28",
-                    isWinningPath && "ring-4 scale-110 z-10 ring-green-500 shadow-[0_0_20px_rgba(34,197,94,0.5)]",
+                    isWinningPath && `ring-4 scale-110 z-10 ${winnerRingColor}`,
                     !isWinningPath && "opacity-60"
                   )}
                 >
