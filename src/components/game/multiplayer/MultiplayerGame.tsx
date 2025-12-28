@@ -315,14 +315,14 @@ export const MultiplayerGame = memo(function MultiplayerGame({
       )}
 
       {/* Posse indicators at ends of board */}
-      <div className={`absolute top-16 right-4 z-10 ${myTeam === 2 ? 'rotate-180' : ''}`}>
+      <div className="absolute top-16 right-4 z-10">
         <div className={`px-3 py-2 rounded-lg ${
           activeTeam === 2 ? 'bg-red-500/30 border-2 border-red-500/60' : 'bg-red-500/10 border border-red-500/30'
         }`}>
           <span className="font-western text-red-400 text-xs">POSSE 2</span>
         </div>
       </div>
-      <div className={`absolute bottom-20 left-4 z-10 ${myTeam === 2 ? 'rotate-180' : ''}`}>
+      <div className="absolute bottom-20 left-4 z-10">
         <div className={`px-3 py-2 rounded-lg ${
           activeTeam === 1 ? 'bg-blue-500/30 border-2 border-blue-500/60' : 'bg-blue-500/10 border border-blue-500/30'
         }`}>
