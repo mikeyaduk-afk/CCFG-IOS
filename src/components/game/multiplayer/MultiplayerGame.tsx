@@ -324,15 +324,6 @@ export const MultiplayerGame = memo(function MultiplayerGame({
               </Button>
             </>
           )}
-          {myTeam && (
-            <div className={`px-3 py-1 rounded-lg ${
-              myTeam === 1 ? 'bg-blue-500/20 border border-blue-500/50' : 'bg-red-500/20 border border-red-500/50'
-            }`}>
-              <span className={`font-western text-xs ${myTeam === 1 ? 'text-blue-400' : 'text-red-400'}`}>
-                Posse {myTeam}
-              </span>
-            </div>
-          )}
         </div>
       </div>
 
