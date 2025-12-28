@@ -268,7 +268,7 @@ export function Game() {
 
       {/* Zoom Dialog */}
       <Dialog open={showZoomDialog} onOpenChange={setShowZoomDialog}>
-        <DialogContent className="sm:max-w-md bg-card border-border">
+        <DialogContent className="sm:max-w-md bg-card/95 backdrop-blur-sm border-border" overlayClassName="bg-black/20">
           <DialogHeader>
             <DialogTitle className="font-western text-gold text-xl">Adjust Board Size</DialogTitle>
           </DialogHeader>
@@ -280,7 +280,7 @@ export function Game() {
                 onValueChange={([v]) => setZoomLevel(v)}
                 min={0.3}
                 max={1.5}
-                step={0.05}
+                step={0.01}
                 className="flex-1"
               />
               <ZoomIn className="w-5 h-5 text-muted-foreground shrink-0" />
