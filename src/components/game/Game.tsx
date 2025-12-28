@@ -82,6 +82,9 @@ export function Game() {
     }
   }, [gameState.showingLossPath, playSound]);
 
+  // Only show resume button when coming from game screen (configFromGame phase)
+  const showResumeButton = phase === 'configFromGame' && !gameState.gameOver;
+
   // Show loading screen while images preload
   if (!imagesLoaded) {
     return (
@@ -99,9 +102,6 @@ export function Game() {
       </div>
     );
   }
-
-  // Only show resume button when coming from game screen (configFromGame phase)
-  const showResumeButton = phase === 'configFromGame' && !gameState.gameOver;
 
   const handleStartGame = (config: DeckConfigType, mode: GameMode, newAudioSettings: AudioSettings) => {
     setDeckConfig(config);
