@@ -214,6 +214,7 @@ export const DeckConfig = memo(function DeckConfig({
     if (!audioDescAudioRef.current) {
       audioDescAudioRef.current = new Audio(audioDescSelectSfx);
     }
+    audioDescAudioRef.current.volume = 0.85;
     audioDescAudioRef.current.currentTime = 0;
     audioDescAudioRef.current.play().catch(() => {});
   };

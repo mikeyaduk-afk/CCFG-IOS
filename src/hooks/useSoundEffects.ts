@@ -78,6 +78,40 @@ const soundFiles: Record<SoundEffect, string> = {
   voice_posse2wins: voicePosse2WinsSfx,
 };
 
+// Volume levels for each sound effect (0.0 to 1.0) - balanced for consistent loudness
+const soundVolumes: Record<SoundEffect, number> = {
+  // Card action sounds
+  stickem: 0.7,
+  draw: 0.7,
+  lasso: 0.7,
+  drink: 0.7,
+  sheriff: 0.7,
+  ride: 0.7,
+  pathway: 0.5,
+  
+  // UI/Menu sounds
+  menu: 0.5,
+  selectmode: 0.5,
+  startgame: 0.6,
+  rules: 0.5,
+  
+  // Game event sounds
+  gameover: 0.6,
+  claimgold: 0.6,
+  losepath: 0.6,
+  
+  // Voice announcements (louder for clarity)
+  voice_stickem: 0.85,
+  voice_draw: 0.85,
+  voice_lasso: 0.85,
+  voice_drink: 0.85,
+  voice_sheriff: 0.85,
+  voice_pathway: 0.85,
+  voice_ride: 0.85,
+  voice_posse1wins: 0.9,
+  voice_posse2wins: 0.9,
+};
+
 // Map card types to their regular sound effects
 export const cardSoundMap: Record<string, SoundEffect> = {
   stickem: 'stickem',
@@ -157,12 +191,15 @@ export function useSoundEffects(audioSettings?: AudioSettings) {
       
       // Clone for overlapping sounds and immediate playback
       const clone = audio.cloneNode() as HTMLAudioElement;
-      clone.volume = audio.volume;
+      
+      // Apply balanced volume for this sound
+      clone.volume = soundVolumes[sound] ?? 0.7;
       
       // Play immediately
       clone.play().catch(() => {
         // Ignore autoplay errors - try original as fallback
         audio!.currentTime = 0;
+        audio!.volume = soundVolumes[sound] ?? 0.7;
         audio!.play().catch(() => {});
       });
     } catch (error) {
