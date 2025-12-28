@@ -21,6 +21,7 @@ export const LobbySoundSettings = memo(function LobbySoundSettings({
     if (!selectAudioRef.current) {
       selectAudioRef.current = new Audio(selectmodeSfx);
     }
+    selectAudioRef.current.volume = 0.5;
     selectAudioRef.current.currentTime = 0;
     selectAudioRef.current.play().catch(() => {});
   };
@@ -29,6 +30,7 @@ export const LobbySoundSettings = memo(function LobbySoundSettings({
     if (!audioDescAudioRef.current) {
       audioDescAudioRef.current = new Audio(audioDescSelectSfx);
     }
+    audioDescAudioRef.current.volume = 0.85;
     audioDescAudioRef.current.currentTime = 0;
     audioDescAudioRef.current.play().catch(() => {});
   };
