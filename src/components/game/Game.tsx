@@ -92,11 +92,8 @@ export function Game() {
   // Update series state when a game ends
   useEffect(() => {
     if (gameState.gameOver && gameState.winner && seriesState.enabled && !seriesState.isComplete) {
-      // Check if we already counted this win (prevent double counting)
-      const expectedScore = seriesState.currentGame - 1;
-      const actualScore = seriesState.scores.posse1 + seriesState.scores.posse2;
-      
-      if (actualScore === expectedScore) {
+      // Check if we already counted this game's result using lastCountedGame
+      if (seriesState.lastCountedGame < seriesState.currentGame) {
         const newScores = {
           posse1: seriesState.scores.posse1 + (gameState.winner === 1 ? 1 : 0),
           posse2: seriesState.scores.posse2 + (gameState.winner === 2 ? 1 : 0),
@@ -108,12 +105,13 @@ export function Game() {
         setSeriesState(prev => ({
           ...prev,
           scores: newScores,
+          lastCountedGame: prev.currentGame, // Mark this game as counted
           isComplete: seriesWinner !== null,
           seriesWinner,
         }));
       }
     }
-  }, [gameState.gameOver, gameState.winner, seriesState.enabled, seriesState.isComplete, seriesState.currentGame, seriesState.scores.posse1, seriesState.scores.posse2]);
+  }, [gameState.gameOver, gameState.winner, seriesState.enabled, seriesState.isComplete, seriesState.currentGame, seriesState.lastCountedGame]);
 
   // Only show resume button when coming from game screen (configFromGame phase)
   const showResumeButton = phase === 'configFromGame' && !gameState.gameOver;
@@ -148,6 +146,7 @@ export function Game() {
         enabled: true,
         scores: { posse1: 0, posse2: 0 },
         currentGame: 1,
+        lastCountedGame: 0,
         isComplete: false,
         seriesWinner: null,
       });
@@ -169,6 +168,7 @@ export function Game() {
         enabled: true,
         scores: { posse1: 0, posse2: 0 },
         currentGame: 1,
+        lastCountedGame: 0,
         isComplete: false,
         seriesWinner: null,
       });
