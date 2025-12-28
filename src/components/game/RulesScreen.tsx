@@ -101,6 +101,12 @@ export function RulesScreen({
           <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
             <h2 className="font-western text-xl text-primary mb-2">🃏 GAMEPLAY</h2>
             <div className="flex gap-3">
+              <ul className="text-white space-y-2 leading-relaxed flex-1">
+                <li>• Sit on opposite ends of the phone</li>
+                <li>• Take turns flipping cards to make a path</li>
+                <li>• You can only move forward or sideways</li>
+                <li>• Highlighted cards show your valid moves</li>
+              </ul>
               {/* Phone diagram */}
               <div className="flex flex-col items-center gap-1 shrink-0">
                 <div className="flex items-center gap-1">
@@ -117,12 +123,6 @@ export function RulesScreen({
                   <span className="text-[10px] text-blue-400 font-western">POSSE 2</span>
                 </div>
               </div>
-              <ul className="text-white space-y-2 leading-relaxed flex-1">
-                <li>• Sit on opposite ends of the phone</li>
-                <li>• Take turns flipping cards to make a path</li>
-                <li>• You can only move forward or sideways</li>
-                <li>• Highlighted cards show your valid moves</li>
-              </ul>
             </div>
           </section>
 
