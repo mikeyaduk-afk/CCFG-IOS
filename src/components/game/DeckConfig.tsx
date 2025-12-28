@@ -38,7 +38,7 @@ const cardLabels: Record<keyof DeckConfigType, string> = {
 
 interface DeckConfigProps {
   onStartGame: (config: DeckConfigType, mode: GameMode, audioSettings: AudioSettings) => void;
-  onResumeGame?: () => void;
+  onResumeGame?: (audioSettings: AudioSettings) => void;
   onBack?: () => void;
   hasActiveGame?: boolean;
   initialAudioSettings?: AudioSettings;
@@ -238,7 +238,7 @@ export const DeckConfig = memo(function DeckConfig({
 
   const handleResumeGame = () => {
     playSound('menu');
-    onResumeGame?.();
+    onResumeGame?.(audioSettings);
   };
 
   const getConfigForMode = (): DeckConfigType => {
