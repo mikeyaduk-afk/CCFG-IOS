@@ -172,7 +172,7 @@ export const WinScreen = memo(function WinScreen({
             animation: 'fade-in 0.5s ease-out 0.8s forwards'
           }}
         >
-          {winner === 1 ? 'Red Posse' : 'Blue Posse'} Wins!
+          {winner === 1 ? 'Red Posse' : 'Blue Posse'}
         </div>
 
         {/* Series Score Display */}
