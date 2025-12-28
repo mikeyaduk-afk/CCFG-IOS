@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Home, Users, Star, Settings, BookOpen, Volume2 } from 'lucide-react';
 import { GameBoard } from '../GameBoard';
 import { RulesScreen } from '../RulesScreen';
+import { ActionReveal } from '../ActionReveal';
 import { GamePlayer } from '@/types/multiplayer';
 import { Card, GameState, DeckConfig, GameMode, AudioSettings } from '@/types/game';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
@@ -94,6 +95,9 @@ export const MultiplayerGame = memo(function MultiplayerGame({
   const activePlayer = players.find(p => p.player_id === currentTurnPlayerId);
   const activeTeam = gameState.currentPlayer;
   
+  // Check if there's a deputy in the game (for even teams, there won't be one)
+  const hasDeputy = players.some(p => p.is_deputy);
+  
   // Only the current turn player can flip cards (prevents "can't flip first card" desyncs)
   const actuallyMyTurn = currentTurnPlayerId === currentPlayerId && !isDeputy && !gameState.revealedActionCard && !gameState.showingLossPath && !gameState.showingVictoryPath;
 
@@ -156,10 +160,17 @@ export const MultiplayerGame = memo(function MultiplayerGame({
     }
   };
 
-  // Handle deputy choice
+  // Handle deputy choice (when there IS a deputy)
   const handleDeputyChoice = (team: 1 | 2) => {
     playSound('claimgold');
     onDeclareWinner(team);
+  };
+
+  // Handle player claim when there's NO deputy (any player can tap like single-player)
+  const handlePlayerClaim = (claimingTeam: 1 | 2) => {
+    // Only the host processes the claim to avoid race conditions
+    if (!isHost) return;
+    onDeclareWinner(claimingTeam);
   };
 
   // Handle opening rules
@@ -350,8 +361,8 @@ export const MultiplayerGame = memo(function MultiplayerGame({
       </div>
 
 
-      {/* Deputy overlay for action cards - shows card AND choice buttons (or continue for sheriff) */}
-      {isDeputy && gameState.revealedActionCard && (
+      {/* WITH DEPUTY: Deputy overlay for action cards - shows card AND choice buttons (or continue for sheriff) */}
+      {hasDeputy && isDeputy && gameState.revealedActionCard && (
         <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background/80 backdrop-blur-xl p-4">
           {/* Card display */}
           <div className="w-56 h-80 sm:w-72 sm:h-[26rem] rounded-xl overflow-hidden mb-6 shadow-2xl">
@@ -404,8 +415,8 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         </div>
       )}
 
-      {/* Action Card Reveal (for non-deputy team players - they see waiting message or caught message for sheriff) */}
-      {gameState.revealedActionCard && !isDeputy && (
+      {/* WITH DEPUTY: Action Card Reveal (for non-deputy team players - they see waiting message) */}
+      {hasDeputy && gameState.revealedActionCard && !isDeputy && (
         <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background/80 backdrop-blur-xl">
           {/* Card display */}
           <div className="w-56 h-80 sm:w-72 sm:h-[26rem] rounded-xl overflow-hidden mb-6 shadow-2xl">
@@ -446,6 +457,16 @@ export const MultiplayerGame = memo(function MultiplayerGame({
             </div>
           )}
         </div>
+      )}
+
+      {/* NO DEPUTY: Use single-player style ActionReveal - any player can tap */}
+      {!hasDeputy && gameState.revealedActionCard && (
+        <ActionReveal
+          card={gameState.revealedActionCard}
+          currentPlayer={gameState.currentPlayer}
+          onPlayerClaim={handlePlayerClaim}
+          isGameWinningCard={gameState.showingVictoryPath}
+        />
       )}
 
       {/* Win Screen */}
