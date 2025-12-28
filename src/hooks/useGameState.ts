@@ -76,32 +76,27 @@ function getRandomNonPathwayCard(config: DeckConfig, excludeTypes: CardType[] = 
 
 const MAX_TRAIL_CARDS = 8;
 
-function applySheriffRules(cards: Card[], config: DeckConfig): Card[] {
+function applySheriffRules(cards: Card[], config: DeckConfig, startingPlayer: 1 | 2 = 1): Card[] {
   const isCustom = isCustomDeck(config);
   if (isCustom) return cards;
   
   const result = [...cards.map(c => ({ ...c }))];
   
-  // Rule 1: Row of 1 cards (rows 0 and 6) - half chance of sheriff for FIRST card only
-  // Row 0 is end for player 1 (coming from row 1), start for player 2
-  // Row 6 is end for player 2 (coming from row 5), start for player 1
-  // "First card" means the starting row for each player
+  // Rule 1: Half chance of sheriff on the STARTING player's first row only
   // Player 1 starts at row 6, Player 2 starts at row 0
-  // So we reduce sheriff chance on rows 0 and 6 when they're the starting position
-  [0, 6].forEach(rowIndex => {
-    const rowCards = result.filter(c => c.position.row === rowIndex);
-    rowCards.forEach(card => {
-      if (card.type === 'sheriff') {
-        // 50% chance to replace sheriff with non-sheriff
-        if (Math.random() < 0.5) {
-          const cardIndex = result.findIndex(c => c.id === card.id);
-          result[cardIndex] = {
-            ...result[cardIndex],
-            type: getRandomNonPathwayCard(config, ['sheriff']),
-          };
-        }
+  const startingRow = startingPlayer === 1 ? 6 : 0;
+  const startRowCards = result.filter(c => c.position.row === startingRow);
+  startRowCards.forEach(card => {
+    if (card.type === 'sheriff') {
+      // 50% chance to replace sheriff with non-sheriff
+      if (Math.random() < 0.5) {
+        const cardIndex = result.findIndex(c => c.id === card.id);
+        result[cardIndex] = {
+          ...result[cardIndex],
+          type: getRandomNonPathwayCard(config, ['sheriff']),
+        };
       }
-    });
+    }
   });
   
   // Rule 2: Row of 2 cards (rows 1 and 5) - no 2 sheriffs next to each other
@@ -152,7 +147,7 @@ function applySheriffRules(cards: Card[], config: DeckConfig): Card[] {
   return result;
 }
 
-function generateBoardCards(config: DeckConfig, enforceTrailLimit: boolean = true): Card[] {
+function generateBoardCards(config: DeckConfig, enforceTrailLimit: boolean = true, startingPlayer: 1 | 2 = 1): Card[] {
   const deck = createDeck(config);
   let cards: Card[] = [];
   let cardIndex = 0;
@@ -195,7 +190,7 @@ function generateBoardCards(config: DeckConfig, enforceTrailLimit: boolean = tru
   }
   
   // Apply sheriff placement rules
-  cards = applySheriffRules(cards, config);
+  cards = applySheriffRules(cards, config, startingPlayer);
   
   return cards;
 }
@@ -264,7 +259,7 @@ function getValidMoves(cards: Card[], currentPlayer: 1 | 2, lastFlippedCardId: s
 }
 
 function createInitialState(deckConfig: DeckConfig, startingPlayer: 1 | 2 = 1): GameState {
-  const cards = generateBoardCards(deckConfig);
+  const cards = generateBoardCards(deckConfig, true, startingPlayer);
   return {
     cards,
     currentPlayer: startingPlayer,
@@ -343,8 +338,8 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
       const totalDiscards = currentDiscardCount + (discardSheriff ? 1 : 0);
       modifiedConfig.sheriff = Math.max(0, deckConfig.sheriff - totalDiscards);
       
-      // Generate new cards (all face-down)
-      const newCards = generateBoardCards(modifiedConfig);
+      // Generate new cards (all face-down) with sheriff rules for the next player
+      const newCards = generateBoardCards(modifiedConfig, true, nextPlayer);
       const newValidMoves = getValidMoves(newCards, nextPlayer, null);
       
       setGameState(prev => ({
