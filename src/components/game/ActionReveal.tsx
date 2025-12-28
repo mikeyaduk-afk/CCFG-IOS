@@ -128,7 +128,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
           )}
           style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
         >
-          {isSheriff ? `Posse ${nextPlayer}'s turn` : 'Posse 2'}
+          {isSheriff ? `${nextPlayer === 1 ? 'Red' : 'Blue'} Posse's turn` : 'Blue Posse'}
         </span>
       </button>
 
@@ -217,7 +217,7 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
           )}
           style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
         >
-          {isSheriff ? `Posse ${nextPlayer}'s turn` : 'Posse 1'}
+          {isSheriff ? `${nextPlayer === 1 ? 'Red' : 'Blue'} Posse's turn` : 'Red Posse'}
         </span>
       </button>
     </div>

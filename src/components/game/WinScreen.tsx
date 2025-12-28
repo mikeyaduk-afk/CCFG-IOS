@@ -87,9 +87,10 @@ export const WinScreen = memo(function WinScreen({
     if (!isSeriesGame) return null;
     
     if (isSeriesComplete && seriesWinner) {
+      const winnerName = seriesWinner === 1 ? 'Red Posse' : 'Blue Posse';
       return { 
         title: '🏆 SERIES CHAMPION! 🏆', 
-        subtitle: `Posse ${seriesWinner} wins the Best of 3!` 
+        subtitle: `${winnerName} wins the Best of 3!` 
       };
     }
     
@@ -171,7 +172,7 @@ export const WinScreen = memo(function WinScreen({
             animation: 'fade-in 0.5s ease-out 0.8s forwards'
           }}
         >
-          Posse {winner} Wins!
+          {winner === 1 ? 'Red Posse' : 'Blue Posse'} Wins!
         </div>
 
         {/* Series Score Display */}
@@ -187,9 +188,9 @@ export const WinScreen = memo(function WinScreen({
               </div>
             ) : (
               <div className="flex items-center justify-center gap-4 bg-card/50 rounded-lg px-6 py-3 border border-gold/30">
-                <span className="font-western text-xl text-player1">Posse 1: {scores.posse1}</span>
+                <span className="font-western text-xl text-player1">{scores.posse1}</span>
                 <span className="text-gold">-</span>
-                <span className="font-western text-xl text-player2">Posse 2: {scores.posse2}</span>
+                <span className="font-western text-xl text-player2">{scores.posse2}</span>
               </div>
             )}
           </div>

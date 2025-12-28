@@ -110,7 +110,7 @@ export function RulesScreen({
               {/* Phone diagram */}
               <div className="flex flex-col items-center gap-1 shrink-0">
                 <div className="flex items-center gap-1">
-                  <span className="text-xs text-blue-400 font-western">POSSE 2</span>
+                  <span className="text-xs text-blue-400 font-western">BLUE POSSE</span>
                   <span className="text-blue-400 text-2xl">🤠</span>
                 </div>
                 <div className="w-[68px] h-[116px] rounded-xl border-2 border-sand/50 bg-background/50 flex items-center justify-center relative">
@@ -120,7 +120,7 @@ export function RulesScreen({
                 </div>
                 <div className="flex items-center gap-1">
                   <span className="text-red-400 text-2xl">🤠</span>
-                  <span className="text-xs text-red-400 font-western">POSSE 1</span>
+                  <span className="text-xs text-red-400 font-western">RED POSSE</span>
                 </div>
               </div>
             </div>
