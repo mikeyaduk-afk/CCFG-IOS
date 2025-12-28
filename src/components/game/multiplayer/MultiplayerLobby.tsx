@@ -30,8 +30,13 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
   audioSettings,
   onAudioSettingsChange,
 }: MultiplayerLobbyProps) {
-  const { playSound } = useSoundEffects(audioSettings);
+  const { playSound, unlockAudio } = useSoundEffects(audioSettings);
   const [configModalOpen, setConfigModalOpen] = useState(false);
+
+  // Unlock audio on first interaction (fixes mobile autoplay issues)
+  const handleFirstInteraction = () => {
+    unlockAudio();
+  };
 
   const handleLeave = () => {
     playSound('menu');
@@ -62,7 +67,11 @@ export const MultiplayerLobby = memo(function MultiplayerLobby({
   const minPlayersReached = players.length >= 2;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col p-4 relative overflow-hidden animate-[fade-in_0.4s_ease-out]">
+    <div 
+      className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col p-4 relative overflow-hidden animate-[fade-in_0.4s_ease-out]"
+      onTouchStart={handleFirstInteraction}
+      onClick={handleFirstInteraction}
+    >
       {/* Background overlays */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,80%,15%,0.3)] via-transparent to-[hsl(35,80%,20%,0.2)] pointer-events-none" />
       

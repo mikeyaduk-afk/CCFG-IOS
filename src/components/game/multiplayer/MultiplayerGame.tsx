@@ -139,16 +139,15 @@ export const MultiplayerGame = memo(function MultiplayerGame({
     }
   }, [gameState.showingLossPath, playSound, isHost, onBoardReset]);
 
-  // Handle card flip with sound
+  // Handle card flip with sound - ONLY the player who flips hears the sound immediately
+  // This prevents sound sync issues across devices
   const handleFlipCard = (cardId: string) => {
     if (!isMyTurn) return;
     
     const card = gameState.cards.find(c => c.id === cardId);
     if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
-      // Play sound at 90 degrees (halfway through flip animation)
-      setTimeout(() => {
-        playCardSound(card.type);
-      }, 200);
+      // Play sound immediately for the player doing the action (zero latency)
+      playCardSound(card.type);
       
       onFlipCard(cardId);
     }

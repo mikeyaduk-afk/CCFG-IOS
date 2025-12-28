@@ -101,6 +101,40 @@ export const voiceCardSoundMap: Record<string, SoundEffect> = {
 
 export function useSoundEffects(audioSettings?: AudioSettings) {
   const audioCache = useRef<Map<SoundEffect, HTMLAudioElement>>(new Map());
+  const audioContextUnlocked = useRef(false);
+
+  // Preload and unlock audio on first call
+  const unlockAudio = useCallback(() => {
+    if (audioContextUnlocked.current) return;
+    
+    // Create a silent audio context to unlock mobile audio
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (AudioContext) {
+        const ctx = new AudioContext();
+        const buffer = ctx.createBuffer(1, 1, 22050);
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(ctx.destination);
+        source.start(0);
+        ctx.resume();
+      }
+      audioContextUnlocked.current = true;
+    } catch (e) {
+      // Ignore errors
+    }
+    
+    // Preload common sounds
+    const preloadSounds: SoundEffect[] = ['draw', 'drink', 'lasso', 'stickem', 'ride', 'sheriff', 'gameover', 'losepath'];
+    preloadSounds.forEach(sound => {
+      if (!audioCache.current.has(sound)) {
+        const audio = new Audio(soundFiles[sound]);
+        audio.preload = 'auto';
+        audio.load();
+        audioCache.current.set(sound, audio);
+      }
+    });
+  }, []);
 
   const playSound = useCallback((sound: SoundEffect) => {
     // Check if muted
@@ -108,24 +142,33 @@ export function useSoundEffects(audioSettings?: AudioSettings) {
       return;
     }
     
+    // Ensure audio is unlocked
+    unlockAudio();
+    
     try {
       // Get or create audio element
       let audio = audioCache.current.get(sound);
       
       if (!audio) {
         audio = new Audio(soundFiles[sound]);
+        audio.preload = 'auto';
         audioCache.current.set(sound, audio);
       }
       
-      // Reset and play
-      audio.currentTime = 0;
-      audio.play().catch(() => {
-        // Ignore autoplay errors
+      // Clone for overlapping sounds and immediate playback
+      const clone = audio.cloneNode() as HTMLAudioElement;
+      clone.volume = audio.volume;
+      
+      // Play immediately
+      clone.play().catch(() => {
+        // Ignore autoplay errors - try original as fallback
+        audio!.currentTime = 0;
+        audio!.play().catch(() => {});
       });
     } catch (error) {
       // Ignore errors
     }
-  }, [audioSettings?.soundMode]);
+  }, [audioSettings?.soundMode, unlockAudio]);
 
   const playCardSound = useCallback((cardType: string) => {
     // If muted, don't play anything
@@ -170,5 +213,5 @@ export function useSoundEffects(audioSettings?: AudioSettings) {
     }
   }, [playSound, audioSettings?.soundMode]);
 
-  return { playSound, playCardSound, playWinSound };
+  return { playSound, playCardSound, playWinSound, unlockAudio };
 }
