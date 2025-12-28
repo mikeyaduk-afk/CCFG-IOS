@@ -368,6 +368,8 @@ export function Game() {
           winner={gameState.winner}
           onPlayAgain={handlePlayAgain}
           onNewGame={handleGoToTitle}
+          cards={gameState.cards}
+          victoryPathCards={gameState.victoryPathCards}
         />
       )}
     </div>

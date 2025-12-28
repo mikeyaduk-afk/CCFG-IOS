@@ -1,6 +1,8 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { Card } from '@/types/game';
+import { BoardReveal } from './BoardReveal';
 
 interface WinScreenProps {
   winner: 1 | 2;
@@ -8,6 +10,8 @@ interface WinScreenProps {
   onNewGame: () => void;
   isMultiplayer?: boolean;
   isHost?: boolean;
+  cards?: Card[];
+  victoryPathCards?: string[];
 }
 
 // Memoized celebration particles
@@ -45,8 +49,28 @@ const CelebrationParticles = memo(function CelebrationParticles({ winner }: { wi
   );
 });
 
-export const WinScreen = memo(function WinScreen({ winner, onPlayAgain, onNewGame, isMultiplayer = false, isHost = false }: WinScreenProps) {
+export const WinScreen = memo(function WinScreen({ 
+  winner, 
+  onPlayAgain, 
+  onNewGame, 
+  isMultiplayer = false, 
+  isHost = false,
+  cards = [],
+  victoryPathCards = []
+}: WinScreenProps) {
+  const [showBoardReveal, setShowBoardReveal] = useState(false);
   const canPlayAgain = !isMultiplayer || isHost;
+
+  if (showBoardReveal && cards.length > 0) {
+    return (
+      <BoardReveal
+        cards={cards}
+        victoryPathCards={victoryPathCards}
+        winner={winner}
+        onBack={() => setShowBoardReveal(false)}
+      />
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[hsl(25,50%,5%,0.98)] via-background/98 to-[hsl(15,60%,8%,0.98)] backdrop-blur-md p-4 overflow-hidden animate-[fade-in_0.5s_ease-out]">
@@ -128,6 +152,16 @@ export const WinScreen = memo(function WinScreen({ winner, onPlayAgain, onNewGam
           className="flex flex-col gap-4 justify-center opacity-0"
           style={{ animation: 'fade-in 0.5s ease-out 1.2s forwards' }}
         >
+          {cards.length > 0 && (
+            <Button
+              onClick={() => setShowBoardReveal(true)}
+              variant="outline"
+              className="font-western text-xl px-12 py-7 border-2 border-gold/50 text-gold bg-card/50 hover:bg-gold/20 shadow-[0_4px_0_hsl(30,40%,12%),0_8px_20px_rgba(0,0,0,0.4)] transition-all hover:translate-y-1"
+              style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
+            >
+              🃏 See All Cards
+            </Button>
+          )}
           {canPlayAgain ? (
             <Button
               onClick={onPlayAgain}
