@@ -162,6 +162,14 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
     // Capture values at effect start to avoid stale closures
     const { nextPlayer, discardSheriff, pathCards } = pendingLoss;
     
+    // Step 0: Immediately reveal all cards when loss path is shown
+    const revealTimer = setTimeout(() => {
+      setGameState(prev => ({
+        ...prev,
+        cards: prev.cards.map(card => ({ ...card, isFlipped: true })),
+      }));
+    }, 100); // Small delay to ensure loss path highlight is visible first
+    
     // Step 1: Show loss path for 1.5 seconds, then start flipping cards back
     const step1Timer = setTimeout(() => {
       // Flip all cards back - keep the SAME card types, just flip them face-down
@@ -203,6 +211,7 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
     }, 2200); // 1500ms for path + 700ms for flip animation to fully complete
     
     return () => {
+      clearTimeout(revealTimer);
       clearTimeout(step1Timer);
       clearTimeout(step2Timer);
     };
