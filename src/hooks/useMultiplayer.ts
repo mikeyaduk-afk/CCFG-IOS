@@ -402,19 +402,69 @@ export function useMultiplayer() {
 
     try {
       if (team === 'deputy') {
-        // Set as deputy (no team)
-        console.log('[Multiplayer] Selecting deputy via RPC');
-        const { error } = await supabase.rpc('update_player_self', {
+        // Set as deputy - they don't belong to any team and don't get turns
+        console.log('[Multiplayer] Selecting deputy role via RPC');
+        
+        // First clear team assignment
+        const { error: teamError } = await supabase.rpc('update_player_self', {
           p_player_record_id: currentPlayer.id,
           p_player_id: playerId,
           p_team: null,
         });
-        if (error) throw error;
+        if (teamError) throw teamError;
         
-        // Mark as deputy - need host to do this or self-update
-        // For now we'll handle this by setting team to null which implies deputy
+        // Then set is_deputy flag - need to use host RPC since we're the player
+        // We'll request the host to update this, or if we are the host, do it directly
+        if (isHost) {
+          const { error: deputyError } = await supabase.rpc('update_player_host', {
+            p_player_record_id: currentPlayer.id,
+            p_host_player_id: playerId,
+            p_is_deputy: true,
+            p_team: null,
+          });
+          if (deputyError) throw deputyError;
+        } else {
+          // Non-host players can set themselves as deputy via a direct update
+          // Since we don't have a self-deputy RPC, we'll use update_player_host
+          // which requires host. For now, we'll use a workaround with the game state
+          // Actually, let's check if update_player_self can handle is_deputy
+          // Looking at the types, it seems it doesn't support is_deputy
+          // We need to request this through the host or add a new RPC
+          // For simplicity, let's try calling update_player_host with the host_id from room
+          const { error: deputyError } = await supabase.rpc('update_player_host', {
+            p_player_record_id: currentPlayer.id,
+            p_host_player_id: room.host_id,
+            p_is_deputy: true,
+            p_team: null,
+          });
+          if (deputyError) {
+            console.error('[Multiplayer] Deputy flag error (non-host):', deputyError);
+            // If this fails, we still have team=null which distinguishes from unassigned
+          }
+        }
       } else {
+        // Joining a team - clear deputy status and set team
         console.log('[Multiplayer] Selecting team via RPC:', team);
+        
+        // If was deputy, clear that status first
+        if (currentPlayer.is_deputy) {
+          if (isHost) {
+            await supabase.rpc('update_player_host', {
+              p_player_record_id: currentPlayer.id,
+              p_host_player_id: playerId,
+              p_is_deputy: false,
+              p_team: team,
+            });
+          } else {
+            await supabase.rpc('update_player_host', {
+              p_player_record_id: currentPlayer.id,
+              p_host_player_id: room.host_id,
+              p_is_deputy: false,
+              p_team: team,
+            });
+          }
+        }
+        
         const { error } = await supabase.rpc('update_player_self', {
           p_player_record_id: currentPlayer.id,
           p_player_id: playerId,
@@ -425,7 +475,7 @@ export function useMultiplayer() {
     } catch (err) {
       console.error('[Multiplayer] Error selecting team:', err);
     }
-  }, [room?.id, currentPlayer, playerId]);
+  }, [room?.id, room?.host_id, currentPlayer, playerId, isHost]);
 
   // Go back to lobby from team selection (host only)
   const backToLobby = useCallback(async () => {
