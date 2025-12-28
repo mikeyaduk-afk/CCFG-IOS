@@ -1,8 +1,7 @@
 import { memo, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Home, Users, Star, ArrowRight, Settings, BookOpen, Volume2 } from 'lucide-react';
+import { Home, Users, Star, Settings, BookOpen, Volume2 } from 'lucide-react';
 import { GameBoard } from '../GameBoard';
-import { ActionReveal } from '../ActionReveal';
 import { RulesScreen } from '../RulesScreen';
 import { GamePlayer } from '@/types/multiplayer';
 import { Card, GameState, DeckConfig, GameMode, AudioSettings } from '@/types/game';
@@ -11,6 +10,23 @@ import { HostControlsModal } from './HostControlsModal';
 import { DeckConfigModal } from './DeckConfigModal';
 import { MultiplayerWinScreen } from './MultiplayerWinScreen';
 import { LobbySoundSettings } from './LobbySoundSettings';
+
+// Import card images for action reveal
+import drawCard from '@/assets/cards/draw.png';
+import drinkCard from '@/assets/cards/drink.png';
+import stickemCard from '@/assets/cards/stickem.png';
+import lassoCard from '@/assets/cards/lasso.png';
+import rideCard from '@/assets/cards/ride.png';
+import sheriffCard from '@/assets/cards/sheriff.png';
+
+const cardImages: Record<string, string> = {
+  draw: drawCard,
+  drink: drinkCard,
+  stickem: stickemCard,
+  lasso: lassoCard,
+  ride: rideCard,
+  sheriff: sheriffCard,
+};
 
 interface MultiplayerGameProps {
   gameState: GameState;
@@ -29,7 +45,6 @@ interface MultiplayerGameProps {
   onDeclareWinner: (winningTeam: 1 | 2) => void;
   onBoardReset: () => void;
   onVictoryFinalize: () => void;
-  onPassTurn: () => void;
   onPlayAgainSameTeams: () => void;
   onPlayAgainRandomTeams: () => void;
   onAssignNewTeams: () => void;
@@ -37,7 +52,10 @@ interface MultiplayerGameProps {
   onUpdateConfig: (mode: GameMode, config: DeckConfig) => void;
   onUpdatePlayerTeam: (playerRecordId: string, team: 1 | 2 | null) => void;
   onSetDeputy: (playerRecordId: string) => void;
+  onSwapPlayers: (player1Id: string, player2Id: string) => void;
+  onKickPlayer: (playerRecordId: string) => void;
   onLeave: () => void;
+  isGameInProgress: boolean;
 }
 
 export const MultiplayerGame = memo(function MultiplayerGame({
@@ -57,7 +75,6 @@ export const MultiplayerGame = memo(function MultiplayerGame({
   onDeclareWinner,
   onBoardReset,
   onVictoryFinalize,
-  onPassTurn,
   onPlayAgainSameTeams,
   onPlayAgainRandomTeams,
   onAssignNewTeams,
@@ -65,7 +82,10 @@ export const MultiplayerGame = memo(function MultiplayerGame({
   onUpdateConfig,
   onUpdatePlayerTeam,
   onSetDeputy,
+  onSwapPlayers,
+  onKickPlayer,
   onLeave,
+  isGameInProgress = true,
 }: MultiplayerGameProps) {
   const [isDealing, setIsDealing] = useState(true);
   const [showRules, setShowRules] = useState(false);
@@ -179,7 +199,10 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         players={players}
         onUpdatePlayerTeam={onUpdatePlayerTeam}
         onSetDeputy={onSetDeputy}
+        onSwapPlayers={onSwapPlayers}
+        onKickPlayer={onKickPlayer}
         onApplyChanges={() => {}}
+        isGameInProgress={isGameInProgress}
       />
 
       {/* Deck Config Modal */}
@@ -280,6 +303,11 @@ export const MultiplayerGame = memo(function MultiplayerGame({
               </span>
             </div>
           )}
+          {isDeputy && (
+            <div className="px-3 py-1 rounded-lg bg-yellow-500/20 border border-yellow-500/50">
+              <span className="font-western text-xs text-yellow-400">Deputy</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -293,23 +321,7 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         </div>
       )}
 
-      {/* Posse indicators on sides */}
-      <div className="absolute left-2 top-1/2 -translate-y-1/2 z-10">
-        <div className={`writing-mode-vertical-rl rotate-180 px-2 py-4 rounded-lg ${
-          activeTeam === 1 ? 'bg-blue-500/30 border-2 border-blue-500/60' : 'bg-blue-500/10 border border-blue-500/30'
-        }`}>
-          <span className="font-western text-blue-400 text-xs">POSSE 1</span>
-        </div>
-      </div>
-      <div className="absolute right-2 top-1/2 -translate-y-1/2 z-10">
-        <div className={`writing-mode-vertical-lr px-2 py-4 rounded-lg ${
-          activeTeam === 2 ? 'bg-red-500/30 border-2 border-red-500/60' : 'bg-red-500/10 border border-red-500/30'
-        }`}>
-          <span className="font-western text-red-400 text-xs">POSSE 2</span>
-        </div>
-      </div>
-
-      {/* Game Board */}
+      {/* Game Board - passes myTeam for rotation */}
       <div className="flex-1 overflow-hidden px-8">
         <GameBoard
           cards={gameState.cards}
@@ -319,26 +331,12 @@ export const MultiplayerGame = memo(function MultiplayerGame({
           lossPathCards={gameState.lossPathCards}
           showingPath={gameState.showingVictoryPath || gameState.showingLossPath}
           isDealing={isDealing}
+          myTeam={myTeam}
           onCardClick={handleFlipCard}
         />
       </div>
 
-      {/* Pass turn button for team players with multiple members */}
-      {isMyTurn && !gameState.revealedActionCard && !gameState.gameOver && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onPassTurn}
-            className="font-western text-sand/70 hover:text-gold border-gold/30"
-          >
-            <ArrowRight className="w-4 h-4 mr-1" />
-            Pass to Teammate
-          </Button>
-        </div>
-      )}
-
-      {/* Not your turn overlay */}
+      {/* Not your turn overlay - deputies don't see this */}
       {!isMyTurn && !isDeputy && !gameState.revealedActionCard && !gameState.gameOver && !gameState.showingLossPath && !gameState.showingVictoryPath && (
         <div className="absolute inset-0 bg-black/20 z-30 flex items-center justify-center pointer-events-none">
           <div className="bg-card/90 border border-border rounded-lg px-6 py-3">
@@ -351,8 +349,16 @@ export const MultiplayerGame = memo(function MultiplayerGame({
 
       {/* Deputy overlay for action cards */}
       {isDeputy && gameState.revealedActionCard && (
-        <div className="absolute inset-0 bg-black/60 z-40 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/60 z-40 flex items-center justify-center p-4">
           <div className="bg-card border-2 border-gold rounded-lg p-6 max-w-sm w-full text-center">
+            {/* Show the action card to deputy too */}
+            <div className="w-40 h-56 mx-auto mb-4 rounded-xl overflow-hidden shadow-2xl">
+              <img
+                src={cardImages[gameState.revealedActionCard.type] || cardImages.sheriff}
+                alt={gameState.revealedActionCard.type}
+                className="w-full h-full object-cover"
+              />
+            </div>
             <Star className="w-12 h-12 text-gold mx-auto mb-4" />
             <h2 className="font-title text-2xl text-gold mb-2">DEPUTY'S CALL!</h2>
             <p className="font-western text-sand/80 mb-6">
@@ -376,23 +382,13 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         </div>
       )}
 
-      {/* Action Card Reveal (for non-deputy players - they see waiting message) */}
+      {/* Action Card Reveal (for non-deputy team players - they see waiting message) */}
       {gameState.revealedActionCard && !isDeputy && (
         <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background/80 backdrop-blur-xl">
           {/* Card display */}
           <div className="w-56 h-80 sm:w-72 sm:h-[26rem] rounded-xl overflow-hidden mb-6 shadow-2xl">
             <img
-              src={(() => {
-                const cardImages: Record<string, string> = {
-                  draw: '/src/assets/cards/draw.png',
-                  drink: '/src/assets/cards/drink.png',
-                  stickem: '/src/assets/cards/stickem.png',
-                  lasso: '/src/assets/cards/lasso.png',
-                  ride: '/src/assets/cards/ride.png',
-                  sheriff: '/src/assets/cards/sheriff.png',
-                };
-                return cardImages[gameState.revealedActionCard!.type] || cardImages.sheriff;
-              })()}
+              src={cardImages[gameState.revealedActionCard.type] || cardImages.sheriff}
               alt={gameState.revealedActionCard.type}
               className="w-full h-full object-cover"
             />
@@ -431,15 +427,6 @@ export const MultiplayerGame = memo(function MultiplayerGame({
           onLeave={onLeave}
         />
       )}
-
-      <style>{`
-        .writing-mode-vertical-rl {
-          writing-mode: vertical-rl;
-        }
-        .writing-mode-vertical-lr {
-          writing-mode: vertical-lr;
-        }
-      `}</style>
     </div>
   );
 });
