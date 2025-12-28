@@ -146,7 +146,7 @@ export const TitleScreen = memo(function TitleScreen({ onPlay, onRules, onMultip
           style={{ textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}
         >
           <Users className="w-6 h-6 mr-3" />
-          MULTIPLAYER
+          ONLINE GAME
         </Button>
         
         <Button
