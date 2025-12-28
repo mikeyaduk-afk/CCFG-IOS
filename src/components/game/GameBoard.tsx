@@ -46,16 +46,17 @@ const DustParticles = memo(function DustParticles() {
 });
 
 // Get gap class based on row size - memoized with tablet/desktop optimization
+// Desktop-only override uses hover+fine pointer so iPad/tablet stays unchanged.
 const getRowGapClass = (rowSize: number): string => {
   switch (rowSize) {
     case 2:
-      return 'gap-8 sm:gap-16 md:gap-24 lg:gap-12 xl:gap-14';
+      return 'gap-8 sm:gap-16 md:gap-24 lg:gap-16 lg:[@media(hover:hover)and(pointer:fine)]:gap-10';
     case 3:
-      return 'gap-5 sm:gap-12 md:gap-16 lg:gap-8 xl:gap-10';
+      return 'gap-5 sm:gap-12 md:gap-16 lg:gap-10 lg:[@media(hover:hover)and(pointer:fine)]:gap-7';
     case 4:
-      return 'gap-4 sm:gap-8 md:gap-12 lg:gap-6 xl:gap-8';
+      return 'gap-4 sm:gap-8 md:gap-12 lg:gap-8 lg:[@media(hover:hover)and(pointer:fine)]:gap-5';
     default:
-      return 'gap-2 sm:gap-6 md:gap-8 lg:gap-3 xl:gap-4';
+      return 'gap-2 sm:gap-6 md:gap-8 lg:gap-4 lg:[@media(hover:hover)and(pointer:fine)]:gap-2';
   }
 };
 
@@ -136,7 +137,7 @@ export const GameBoard = memo(function GameBoard({
 
   return (
     <div className={cn(
-      "relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 lg:py-2 contain-layout",
+      "relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 lg:py-4 lg:[@media(hover:hover)and(pointer:fine)]:py-1 contain-layout",
       shouldRotate && "rotate-180"
     )}>
       {/* Ambient sunset glow effects */}
@@ -154,7 +155,7 @@ export const GameBoard = memo(function GameBoard({
         {/* Player 2 Label - Top (rotated back if board is rotated) */}
         <div 
           className={cn(
-            "absolute -top-2 left-1/2 -translate-x-1/2 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+            "absolute top-2 lg:top-3 lg:[@media(hover:hover)and(pointer:fine)]:top-4 left-1/2 -translate-x-1/2 font-western text-xl lg:[@media(hover:hover)and(pointer:fine)]:text-base tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
             currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50",
             shouldRotate && "rotate-180"
           )}
@@ -191,7 +192,7 @@ export const GameBoard = memo(function GameBoard({
         {/* Player 1 Label - Bottom (rotated back if board is rotated) */}
         <div 
           className={cn(
-            "absolute -bottom-2 left-1/2 -translate-x-1/2 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+            "absolute bottom-2 lg:bottom-3 lg:[@media(hover:hover)and(pointer:fine)]:bottom-4 left-1/2 -translate-x-1/2 font-western text-xl lg:[@media(hover:hover)and(pointer:fine)]:text-base tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
             currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50",
             shouldRotate && "rotate-180"
           )}
