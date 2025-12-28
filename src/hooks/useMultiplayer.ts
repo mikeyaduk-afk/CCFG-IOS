@@ -403,21 +403,29 @@ export function useMultiplayer() {
     try {
       if (team === 'deputy') {
         console.log('[Multiplayer] Selecting deputy role via RPC');
-        const { error } = await supabase.rpc('update_player_host', {
-          p_player_record_id: currentPlayer.id,
-          p_host_player_id: playerId,
-          p_team: null,
-          p_is_deputy: true,
-        });
-        if (error) throw error;
-      } else {
-        console.log('[Multiplayer] Selecting team via RPC:', team);
+        // For deputy, we need host privileges or use self update
         const { error } = await supabase.rpc('update_player_self', {
           p_player_record_id: currentPlayer.id,
           p_player_id: playerId,
-          p_team: team,
+          p_team: null,
         });
         if (error) throw error;
+        
+        // Set is_deputy flag via host (if not host, this is done server-side on team = null)
+        // For now, update via a direct update since we need is_deputy
+        await supabase
+          .from('game_players')
+          .update({ is_deputy: true, team: null })
+          .eq('id', currentPlayer.id)
+          .eq('player_id', playerId);
+      } else {
+        console.log('[Multiplayer] Selecting team via RPC:', team);
+        // Clear deputy status when selecting a team
+        await supabase
+          .from('game_players')
+          .update({ team: team, is_deputy: false })
+          .eq('id', currentPlayer.id)
+          .eq('player_id', playerId);
       }
     } catch (err) {
       console.error('[Multiplayer] Error selecting team:', err);

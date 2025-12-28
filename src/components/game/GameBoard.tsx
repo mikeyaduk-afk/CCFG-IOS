@@ -45,17 +45,17 @@ const DustParticles = memo(function DustParticles() {
   );
 });
 
-// Get gap class based on row size - memoized with tablet optimization
+// Get gap class based on row size - memoized with tablet/desktop optimization
 const getRowGapClass = (rowSize: number): string => {
   switch (rowSize) {
     case 2:
-      return 'gap-8 sm:gap-16 md:gap-24 lg:gap-16';
+      return 'gap-8 sm:gap-16 md:gap-24 lg:gap-12 xl:gap-14';
     case 3:
-      return 'gap-5 sm:gap-12 md:gap-16 lg:gap-10';
+      return 'gap-5 sm:gap-12 md:gap-16 lg:gap-8 xl:gap-10';
     case 4:
-      return 'gap-4 sm:gap-8 md:gap-12 lg:gap-8';
+      return 'gap-4 sm:gap-8 md:gap-12 lg:gap-6 xl:gap-8';
     default:
-      return 'gap-2 sm:gap-6 md:gap-8 lg:gap-4';
+      return 'gap-2 sm:gap-6 md:gap-8 lg:gap-3 xl:gap-4';
   }
 };
 
@@ -136,7 +136,7 @@ export const GameBoard = memo(function GameBoard({
 
   return (
     <div className={cn(
-      "relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 contain-layout",
+      "relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 lg:py-2 contain-layout",
       shouldRotate && "rotate-180"
     )}>
       {/* Ambient sunset glow effects */}
@@ -150,7 +150,7 @@ export const GameBoard = memo(function GameBoard({
       <div className="absolute top-0 left-0 right-0 h-1/4 player2-zone pointer-events-none" />
       
       {/* Diamond Board */}
-      <div className="flex flex-col items-center gap-2 flex-1 justify-center relative">
+      <div className="flex flex-col items-center gap-2 lg:gap-1 flex-1 justify-center relative">
         {/* Player 2 Label - Top (rotated back if board is rotated) */}
         <div 
           className={cn(
