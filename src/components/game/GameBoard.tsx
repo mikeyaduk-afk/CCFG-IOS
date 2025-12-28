@@ -144,8 +144,9 @@ export const GameBoard = memo(function GameBoard({
   return (
     <div className={`relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 contain-layout ${rotateForTeam2 ? 'rotate-180' : ''}`}>
       {/* Ambient glow effects - top shows opponent team color, bottom shows my team color */}
-      <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] ${flipPerspective ? 'bg-gradient-to-b from-blue-500/20' : 'bg-gradient-to-b from-red-500/20'} to-transparent rounded-full blur-3xl pointer-events-none`} />
-      <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] ${flipPerspective ? 'bg-gradient-to-t from-red-500/20' : 'bg-gradient-to-t from-blue-500/20'} to-transparent rounded-full blur-3xl pointer-events-none`} />
+      {/* When rotated for team 2, flip gradient directions so they appear correct after 180deg rotation */}
+      <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] ${flipPerspective ? 'bg-gradient-to-t from-blue-500/20' : 'bg-gradient-to-b from-red-500/20'} to-transparent rounded-full blur-3xl pointer-events-none`} />
+      <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] ${flipPerspective ? 'bg-gradient-to-b from-red-500/20' : 'bg-gradient-to-t from-blue-500/20'} to-transparent rounded-full blur-3xl pointer-events-none`} />
       
       {/* Dust particles - memoized */}
       <DustParticles />
