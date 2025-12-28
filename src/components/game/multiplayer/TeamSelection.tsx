@@ -33,6 +33,8 @@ export const TeamSelection = memo(function TeamSelection({
   const team2Players = players.filter(p => p.team === 2);
   const deputies = players.filter(p => p.is_deputy);
   const unassignedPlayers = players.filter(p => p.team === null && !p.is_deputy);
+  const hasDeputy = deputies.length > 0;
+  const canBeDeputy = !hasDeputy || amDeputy; // Can only be deputy if no one else is, or you already are
   
   // Check if teams are valid for starting
   const { canStart, startMessage } = useMemo(() => {
@@ -173,10 +175,11 @@ export const TeamSelection = memo(function TeamSelection({
             <Button
               onClick={() => handleTeamSelect('deputy')}
               variant="outline"
-              className="w-full font-western text-yellow-400 border-2 border-yellow-500/60 bg-yellow-500/10 hover:bg-yellow-500/20"
+              disabled={!canBeDeputy}
+              className={`w-full font-western text-yellow-400 border-2 border-yellow-500/60 ${canBeDeputy ? 'bg-yellow-500/10 hover:bg-yellow-500/20' : 'bg-yellow-500/5 opacity-50 cursor-not-allowed'}`}
             >
               <Star className="w-4 h-4 mr-2" />
-              Be the Deputy
+              {hasDeputy ? 'Deputy Taken' : 'Be the Deputy'}
             </Button>
           </div>
         </>
@@ -255,11 +258,11 @@ export const TeamSelection = memo(function TeamSelection({
             onClick={() => handleTeamSelect('deputy')}
             variant="outline"
             size="sm"
-            disabled={amDeputy}
-            className={`w-full mt-2 font-western text-sm border-yellow-500/60 text-yellow-400 bg-yellow-500/10 ${amDeputy ? 'opacity-50' : 'hover:bg-yellow-500/20'}`}
+            disabled={!canBeDeputy}
+            className={`w-full mt-2 font-western text-sm border-yellow-500/60 text-yellow-400 ${canBeDeputy ? 'bg-yellow-500/10 hover:bg-yellow-500/20' : 'bg-yellow-500/5 opacity-50'}`}
           >
             <Star className="w-3 h-3 mr-1" />
-            Become Deputy
+            {amDeputy ? 'You are Deputy' : hasDeputy ? 'Deputy Taken' : 'Become Deputy'}
           </Button>
         </div>
       )}
