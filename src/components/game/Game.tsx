@@ -203,6 +203,7 @@ export function Game() {
           isHost={multiplayer.isHost}
           onSelectTeam={multiplayer.selectTeam}
           onStartGame={handleStartMultiplayerGame}
+          onBackToLobby={multiplayer.backToLobby}
         />
       );
     }

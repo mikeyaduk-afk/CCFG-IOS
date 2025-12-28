@@ -1,8 +1,7 @@
 import { memo, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Home, Users, Star, ArrowRight, Settings, BookOpen, Volume2 } from 'lucide-react';
+import { Home, Users, Star, Settings, BookOpen, Volume2 } from 'lucide-react';
 import { GameBoard } from '../GameBoard';
-import { ActionReveal } from '../ActionReveal';
 import { RulesScreen } from '../RulesScreen';
 import { GamePlayer } from '@/types/multiplayer';
 import { Card, GameState, DeckConfig, GameMode, AudioSettings } from '@/types/game';
@@ -11,6 +10,23 @@ import { HostControlsModal } from './HostControlsModal';
 import { DeckConfigModal } from './DeckConfigModal';
 import { MultiplayerWinScreen } from './MultiplayerWinScreen';
 import { LobbySoundSettings } from './LobbySoundSettings';
+
+// Import card images
+import drawCard from '@/assets/cards/draw.png';
+import drinkCard from '@/assets/cards/drink.png';
+import stickem from '@/assets/cards/stickem.png';
+import lassoCard from '@/assets/cards/lasso.png';
+import rideCard from '@/assets/cards/ride.png';
+import sheriffCard from '@/assets/cards/sheriff.png';
+
+const cardImages: Record<string, string> = {
+  draw: drawCard,
+  drink: drinkCard,
+  stickem: stickem,
+  lasso: lassoCard,
+  ride: rideCard,
+  sheriff: sheriffCard,
+};
 
 interface MultiplayerGameProps {
   gameState: GameState;
@@ -293,19 +309,19 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         </div>
       )}
 
-      {/* Posse indicators on sides */}
-      <div className="absolute left-2 top-1/2 -translate-y-1/2 z-10">
-        <div className={`writing-mode-vertical-rl rotate-180 px-2 py-4 rounded-lg ${
-          activeTeam === 1 ? 'bg-blue-500/30 border-2 border-blue-500/60' : 'bg-blue-500/10 border border-blue-500/30'
-        }`}>
-          <span className="font-western text-blue-400 text-xs">POSSE 1</span>
-        </div>
-      </div>
-      <div className="absolute right-2 top-1/2 -translate-y-1/2 z-10">
-        <div className={`writing-mode-vertical-lr px-2 py-4 rounded-lg ${
+      {/* Posse indicators at ends of board */}
+      <div className={`absolute top-16 right-4 z-10 ${myTeam === 2 ? 'rotate-180' : ''}`}>
+        <div className={`px-3 py-2 rounded-lg ${
           activeTeam === 2 ? 'bg-red-500/30 border-2 border-red-500/60' : 'bg-red-500/10 border border-red-500/30'
         }`}>
           <span className="font-western text-red-400 text-xs">POSSE 2</span>
+        </div>
+      </div>
+      <div className={`absolute bottom-20 left-4 z-10 ${myTeam === 2 ? 'rotate-180' : ''}`}>
+        <div className={`px-3 py-2 rounded-lg ${
+          activeTeam === 1 ? 'bg-blue-500/30 border-2 border-blue-500/60' : 'bg-blue-500/10 border border-blue-500/30'
+        }`}>
+          <span className="font-western text-blue-400 text-xs">POSSE 1</span>
         </div>
       </div>
 
@@ -319,24 +335,11 @@ export const MultiplayerGame = memo(function MultiplayerGame({
           lossPathCards={gameState.lossPathCards}
           showingPath={gameState.showingVictoryPath || gameState.showingLossPath}
           isDealing={isDealing}
+          rotateForTeam2={myTeam === 2}
+          hideTeamLabels={true}
           onCardClick={handleFlipCard}
         />
       </div>
-
-      {/* Pass turn button for team players with multiple members */}
-      {isMyTurn && !gameState.revealedActionCard && !gameState.gameOver && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onPassTurn}
-            className="font-western text-sand/70 hover:text-gold border-gold/30"
-          >
-            <ArrowRight className="w-4 h-4 mr-1" />
-            Pass to Teammate
-          </Button>
-        </div>
-      )}
 
       {/* Not your turn overlay */}
       {!isMyTurn && !isDeputy && !gameState.revealedActionCard && !gameState.gameOver && !gameState.showingLossPath && !gameState.showingVictoryPath && (
@@ -349,14 +352,23 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         </div>
       )}
 
-      {/* Deputy overlay for action cards */}
+      {/* Deputy overlay for action cards - shows card AND choice buttons */}
       {isDeputy && gameState.revealedActionCard && (
-        <div className="absolute inset-0 bg-black/60 z-40 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background/80 backdrop-blur-xl p-4">
+          {/* Card display */}
+          <div className="w-56 h-80 sm:w-72 sm:h-[26rem] rounded-xl overflow-hidden mb-6 shadow-2xl">
+            <img
+              src={cardImages[gameState.revealedActionCard.type] || cardImages.sheriff}
+              alt={gameState.revealedActionCard.type}
+              className="w-full h-full object-cover"
+            />
+          </div>
+          
           <div className="bg-card border-2 border-gold rounded-lg p-6 max-w-sm w-full text-center">
-            <Star className="w-12 h-12 text-gold mx-auto mb-4" />
-            <h2 className="font-title text-2xl text-gold mb-2">DEPUTY'S CALL!</h2>
-            <p className="font-western text-sand/80 mb-6">
-              Who reacted fastest to the action card?
+            <Star className="w-8 h-8 text-gold mx-auto mb-2" />
+            <h2 className="font-title text-xl text-gold mb-2">DEPUTY'S CALL!</h2>
+            <p className="font-western text-sand/80 mb-4 text-sm">
+              Who reacted fastest?
             </p>
             <div className="flex gap-4">
               <Button
@@ -376,23 +388,13 @@ export const MultiplayerGame = memo(function MultiplayerGame({
         </div>
       )}
 
-      {/* Action Card Reveal (for non-deputy players - they see waiting message) */}
+      {/* Action Card Reveal (for non-deputy team players - they see waiting message) */}
       {gameState.revealedActionCard && !isDeputy && (
         <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background/80 backdrop-blur-xl">
           {/* Card display */}
           <div className="w-56 h-80 sm:w-72 sm:h-[26rem] rounded-xl overflow-hidden mb-6 shadow-2xl">
             <img
-              src={(() => {
-                const cardImages: Record<string, string> = {
-                  draw: '/src/assets/cards/draw.png',
-                  drink: '/src/assets/cards/drink.png',
-                  stickem: '/src/assets/cards/stickem.png',
-                  lasso: '/src/assets/cards/lasso.png',
-                  ride: '/src/assets/cards/ride.png',
-                  sheriff: '/src/assets/cards/sheriff.png',
-                };
-                return cardImages[gameState.revealedActionCard!.type] || cardImages.sheriff;
-              })()}
+              src={cardImages[gameState.revealedActionCard.type] || cardImages.sheriff}
               alt={gameState.revealedActionCard.type}
               className="w-full h-full object-cover"
             />

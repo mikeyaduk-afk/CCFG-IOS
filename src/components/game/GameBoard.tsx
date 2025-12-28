@@ -11,6 +11,8 @@ interface GameBoardProps {
   lossPathCards: string[];
   showingPath: boolean;
   isDealing?: boolean;
+  rotateForTeam2?: boolean;
+  hideTeamLabels?: boolean;
   onCardClick: (cardId: string) => void;
 }
 
@@ -66,6 +68,8 @@ export const GameBoard = memo(function GameBoard({
   lossPathCards, 
   showingPath, 
   isDealing = false, 
+  rotateForTeam2 = false,
+  hideTeamLabels = false,
   onCardClick 
 }: GameBoardProps) {
   // Memoize valid moves set for O(1) lookup
@@ -130,7 +134,7 @@ export const GameBoard = memo(function GameBoard({
   }, [onCardClick]);
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 contain-layout">
+    <div className={`relative w-full h-full flex flex-col items-center justify-center gap-2 py-4 contain-layout ${rotateForTeam2 ? 'rotate-180' : ''}`}>
       {/* Ambient sunset glow effects */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-gradient-to-b from-[hsl(35,80%,30%,0.1)] to-transparent rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-gradient-to-t from-[hsl(5,70%,20%,0.1)] to-transparent rounded-full blur-3xl pointer-events-none" />
@@ -144,15 +148,18 @@ export const GameBoard = memo(function GameBoard({
       {/* Diamond Board */}
       <div className="flex flex-col items-center gap-2 flex-1 justify-center relative">
         {/* Player 2 Label - Top Right, Upside Down */}
-        <div 
-          className={cn(
-            "absolute -top-2 right-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
-            currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50"
-          )}
-          style={{ transform: 'rotate(180deg)' }}
-        >
-          {currentPlayer === 2 && "🎯 "}Posse 2
-        </div>
+        {!hideTeamLabels && (
+          <div 
+            className={cn(
+              "absolute -top-2 right-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+              currentPlayer === 2 ? "text-player2 scale-110" : "text-muted-foreground opacity-50",
+              rotateForTeam2 ? "rotate-180" : ""
+            )}
+            style={!rotateForTeam2 ? { transform: 'rotate(180deg)' } : undefined}
+          >
+            {currentPlayer === 2 && "🎯 "}Posse 2
+          </div>
+        )}
 
         {cardsByRow.map((rowCards, rowIndex) => (
           <div 
@@ -181,14 +188,17 @@ export const GameBoard = memo(function GameBoard({
         ))}
 
         {/* Player 1 Label - Bottom Left */}
-        <div 
-          className={cn(
-            "absolute -bottom-2 left-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
-            currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50"
-          )}
-        >
-          {currentPlayer === 1 && "🎯 "}Posse 1
-        </div>
+        {!hideTeamLabels && (
+          <div 
+            className={cn(
+              "absolute -bottom-2 left-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+              currentPlayer === 1 ? "text-player1 scale-110" : "text-muted-foreground opacity-50",
+              rotateForTeam2 ? "rotate-180" : ""
+            )}
+          >
+            {currentPlayer === 1 && "🎯 "}Posse 1
+          </div>
+        )}
       </div>
       
       {/* Player 1 Zone (Bottom) */}
