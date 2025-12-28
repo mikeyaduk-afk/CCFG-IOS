@@ -1,13 +1,12 @@
 import { memo, useMemo, forwardRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Play, BookOpen, Users } from 'lucide-react';
+import { Play, BookOpen } from 'lucide-react';
 import { useImagePreloader } from '@/hooks/useImagePreloader';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 interface TitleScreenProps {
   onPlay: () => void;
   onRules: () => void;
-  onMultiplayer: () => void;
 }
 
 // Memoized dust particles component with forwardRef to avoid warnings
@@ -40,7 +39,7 @@ const DustParticles = memo(forwardRef<HTMLDivElement>(function DustParticles(_, 
   );
 }));
 
-export const TitleScreen = memo(function TitleScreen({ onPlay, onRules, onMultiplayer }: TitleScreenProps) {
+export const TitleScreen = memo(function TitleScreen({ onPlay, onRules }: TitleScreenProps) {
   // Preload card images while on title screen
   useImagePreloader();
   const { playSound, unlockAudio } = useSoundEffects();
@@ -58,11 +57,6 @@ export const TitleScreen = memo(function TitleScreen({ onPlay, onRules, onMultip
   const handleRules = () => {
     playSound('rules');
     onRules();
-  };
-
-  const handleMultiplayer = () => {
-    playSound('menu');
-    onMultiplayer();
   };
 
   return (
@@ -139,15 +133,6 @@ export const TitleScreen = memo(function TitleScreen({ onPlay, onRules, onMultip
           PLAY GAME
         </Button>
 
-        <Button
-          onClick={handleMultiplayer}
-          size="lg"
-          className="font-western text-xl py-6 bg-gradient-to-b from-gold/90 via-gold to-amber-700 text-card shadow-[0_4px_0_hsl(38,60%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/50 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(38,60%,30%),0_4px_10px_rgba(0,0,0,0.5)]"
-          style={{ textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}
-        >
-          <Users className="w-6 h-6 mr-3" />
-          ONLINE GAME
-        </Button>
         
         <Button
           onClick={handleRules}

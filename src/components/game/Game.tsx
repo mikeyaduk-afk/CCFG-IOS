@@ -3,18 +3,16 @@ import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode, AudioSetti
 import { useGameState } from '@/hooks/useGameState';
 import { useImagePreloader } from '@/hooks/useImagePreloader';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
-import { useMultiplayer } from '@/hooks/useMultiplayer';
 import { TitleScreen } from './TitleScreen';
 import { RulesScreen } from './RulesScreen';
 import { DeckConfig } from './DeckConfig';
 import { GameBoard } from './GameBoard';
 import { ActionReveal } from './ActionReveal';
 import { WinScreen } from './WinScreen';
-import { MultiplayerMenu, MultiplayerLobby, TeamSelection, MultiplayerGame } from './multiplayer';
 import { Button } from '@/components/ui/button';
 import { HelpCircle, Settings, Home } from 'lucide-react';
 
-type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | 'rulesFromGame' | 'multiplayer';
+type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | 'rulesFromGame';
 
 export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
@@ -25,9 +23,6 @@ export function Game() {
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
   const { imagesLoaded, loadProgress } = useImagePreloader();
   const { playSound, playCardSound, playWinSound } = useSoundEffects(audioSettings);
-  
-  // Multiplayer state
-  const multiplayer = useMultiplayer();
 
   // Wrapper for flipCard that plays sounds - immediate playback, no delay
   const handleFlipCard = (cardId: string) => {
@@ -123,25 +118,6 @@ export function Game() {
 
   const handleGoToTitle = () => {
     resetGame();
-    multiplayer.leaveRoom();
-    setPhase('title');
-  };
-
-  // Multiplayer handlers
-  const handleHostGame = async (name: string) => {
-    await multiplayer.createRoom(name);
-  };
-
-  const handleJoinGame = async (code: string, name: string) => {
-    await multiplayer.joinRoom(code, name);
-  };
-
-  const handleStartMultiplayerGame = async () => {
-    await multiplayer.startGame();
-  };
-
-  const handleBackFromMultiplayer = () => {
-    multiplayer.leaveRoom();
     setPhase('title');
   };
 
@@ -150,109 +126,8 @@ export function Game() {
       <TitleScreen
         onPlay={() => setPhase('config')}
         onRules={() => setPhase('rules')}
-        onMultiplayer={() => setPhase('multiplayer')}
       />
     );
-  }
-
-  // Multiplayer flow
-  if (phase === 'multiplayer') {
-    // Show multiplayer menu if no room
-    if (!multiplayer.room) {
-      return (
-        <MultiplayerMenu
-          onHostGame={handleHostGame}
-          onJoinGame={handleJoinGame}
-          onBack={() => setPhase('title')}
-          isLoading={multiplayer.isLoading}
-          error={multiplayer.error}
-        />
-      );
-    }
-
-    // Use room status to determine phase
-    const roomStatus = multiplayer.room.status;
-
-    // Show lobby while waiting for players
-    if (roomStatus === 'waiting') {
-      return (
-        <MultiplayerLobby
-          room={multiplayer.room}
-          players={multiplayer.players}
-          isHost={multiplayer.isHost}
-          onStartTeamSelection={multiplayer.startTeamSelection}
-          onLeave={handleBackFromMultiplayer}
-          onUpdateConfig={multiplayer.updateGameConfig}
-          onKickPlayer={multiplayer.kickPlayer}
-          audioSettings={audioSettings}
-          onAudioSettingsChange={setAudioSettings}
-        />
-      );
-    }
-
-    // Show team selection
-    if (roomStatus === 'team_select') {
-      return (
-        <TeamSelection
-          room={multiplayer.room}
-          players={multiplayer.players}
-          currentPlayerId={multiplayer.currentPlayerId}
-          isHost={multiplayer.isHost}
-          onSelectTeam={multiplayer.selectTeam}
-          onStartGame={handleStartMultiplayerGame}
-          onBackToLobby={multiplayer.backToLobby}
-        />
-      );
-    }
-
-    // Show multiplayer game (wait for images to load)
-    if ((roomStatus === 'playing' || roomStatus === 'finished') && multiplayer.gameState) {
-      if (!imagesLoaded) {
-        return (
-          <div className="h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center">
-            <div className="text-center">
-              <h1 className="font-western text-4xl text-gold mb-8 animate-pulse">LOADING...</h1>
-              <div className="w-64 h-3 bg-card rounded-full border border-border overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-amber-600 to-gold transition-all duration-200 ease-out"
-                  style={{ width: `${loadProgress}%` }}
-                />
-              </div>
-              <p className="text-sand/60 mt-4 font-western text-sm">{loadProgress}%</p>
-            </div>
-          </div>
-        );
-      }
-      return (
-          <MultiplayerGame
-            gameState={multiplayer.gameState}
-            deckConfig={multiplayer.room.deck_config}
-            gameMode={multiplayer.room.game_mode}
-            players={multiplayer.players}
-            currentPlayerId={multiplayer.currentPlayerId}
-            currentTurnPlayerId={multiplayer.room.current_player_id}
-            isMyTurn={multiplayer.isMyTurn}
-            isDeputy={multiplayer.isDeputy}
-            myTeam={multiplayer.myTeam}
-            isHost={multiplayer.isHost}
-            audioSettings={audioSettings}
-            onAudioSettingsChange={setAudioSettings}
-            onFlipCard={multiplayer.flipCard}
-            onDeclareWinner={multiplayer.declareActionWinner}
-            onBoardReset={multiplayer.handleBoardReset}
-            onVictoryFinalize={multiplayer.handleVictoryFinalize}
-            onPassTurn={multiplayer.passTurn}
-            onPlayAgainSameTeams={multiplayer.playAgainSameTeams}
-            onPlayAgainRandomTeams={multiplayer.playAgainRandomTeams}
-            onAssignNewTeams={multiplayer.goToTeamSelection}
-            onRestartGame={multiplayer.restartGame}
-            onUpdateConfig={multiplayer.updateGameConfig}
-            onUpdatePlayerTeam={multiplayer.updatePlayerTeam}
-            onSetDeputy={multiplayer.setPlayerDeputy}
-            onLeave={handleBackFromMultiplayer}
-          />
-        );
-    }
   }
 
   if (phase === 'rules') {
