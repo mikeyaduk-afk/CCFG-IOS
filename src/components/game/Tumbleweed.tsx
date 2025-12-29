@@ -1,4 +1,4 @@
-import { memo, useEffect, useState, useRef, useImperativeHandle, forwardRef } from 'react';
+import { memo, useEffect, useState, useRef, useImperativeHandle, forwardRef, useCallback } from 'react';
 import tumbleweedSfx from '@/assets/sfx/tumbleweed.wav';
 import { AudioSettings } from '@/types/game';
 
@@ -11,10 +11,13 @@ interface TumbleweedProps {
 
 export interface TumbleweedRef {
   hide: () => void;
+  fadeOutAudio: () => void;
 }
 
 // Animation duration in ms - smooth roll across screen
 const ANIMATION_DURATION = 5000;
+// Audio fade out duration in ms
+const AUDIO_FADE_DURATION = 300;
 
 export const Tumbleweed = memo(forwardRef<TumbleweedRef, TumbleweedProps>(function Tumbleweed(
   { shouldTrigger, onComplete, audioSettings, forceHide },
@@ -24,9 +27,40 @@ export const Tumbleweed = memo(forwardRef<TumbleweedRef, TumbleweedProps>(functi
   const [fromLeft, setFromLeft] = useState(false);
   const animationRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const fadeIntervalRef = useRef<number | null>(null);
   const directionRef = useRef(false); // false = right to left, true = left to right
 
-  // Expose hide method via ref
+  // Fade out audio smoothly
+  const fadeOutAudio = useCallback(() => {
+    if (fadeIntervalRef.current) {
+      clearInterval(fadeIntervalRef.current);
+    }
+    
+    if (audioRef.current && !audioRef.current.paused) {
+      const startVolume = audioRef.current.volume;
+      const steps = 10;
+      const stepDuration = AUDIO_FADE_DURATION / steps;
+      const volumeStep = startVolume / steps;
+      let currentStep = 0;
+      
+      fadeIntervalRef.current = window.setInterval(() => {
+        currentStep++;
+        if (audioRef.current) {
+          audioRef.current.volume = Math.max(0, startVolume - (volumeStep * currentStep));
+          if (currentStep >= steps) {
+            audioRef.current.pause();
+            audioRef.current.volume = 0.7; // Reset for next play
+            if (fadeIntervalRef.current) {
+              clearInterval(fadeIntervalRef.current);
+              fadeIntervalRef.current = null;
+            }
+          }
+        }
+      }, stepDuration);
+    }
+  }, []);
+
+  // Expose hide and fadeOutAudio methods via ref
   useImperativeHandle(ref, () => ({
     hide: () => {
       if (animationRef.current) {
@@ -34,19 +68,21 @@ export const Tumbleweed = memo(forwardRef<TumbleweedRef, TumbleweedProps>(functi
         animationRef.current = null;
       }
       setIsVisible(false);
-    }
-  }), []);
+    },
+    fadeOutAudio
+  }), [fadeOutAudio]);
 
-  // Force hide when action popup appears
+  // Force hide when action popup appears - fade out audio
   useEffect(() => {
     if (forceHide && isVisible) {
       if (animationRef.current) {
         clearTimeout(animationRef.current);
         animationRef.current = null;
       }
+      fadeOutAudio();
       setIsVisible(false);
     }
-  }, [forceHide, isVisible]);
+  }, [forceHide, isVisible, fadeOutAudio]);
 
   useEffect(() => {
     if (shouldTrigger && !isVisible && !forceHide) {
@@ -83,6 +119,9 @@ export const Tumbleweed = memo(forwardRef<TumbleweedRef, TumbleweedProps>(functi
     return () => {
       if (animationRef.current) {
         clearTimeout(animationRef.current);
+      }
+      if (fadeIntervalRef.current) {
+        clearInterval(fadeIntervalRef.current);
       }
     };
   }, []);

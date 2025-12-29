@@ -132,14 +132,33 @@ export function Game() {
   const handleFlipCard = useCallback((cardId: string) => {
     const card = gameState.cards.find(c => c.id === cardId);
     if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
-      // Mark first card as flipped - this starts the tumbleweed timer
-      if (!hasFirstCardFlipped) {
+      const isActionCard = card.type !== 'pathway';
+      
+      // Mark first card as flipped - this enables tumbleweed timer
+      // We need to start the timer AFTER setting this state
+      const wasFirstFlip = !hasFirstCardFlipped;
+      if (wasFirstFlip) {
         setHasFirstCardFlipped(true);
       }
       
-      // Reset tumbleweed timer on every card flip (if tumbleweed not currently visible)
-      // We don't hide tumbleweed if it's already rolling - let it finish
-      resetTumbleweedTimer();
+      // Only reset tumbleweed timer for non-action cards
+      // Action cards will hide the tumbleweed via forceHide prop and use audio fade
+      // Trail cards: tumbleweed keeps rolling, just reset the idle timer
+      if (!isActionCard) {
+        // For first flip, we need to manually start the timer since state hasn't updated yet
+        if (wasFirstFlip) {
+          // Clear any existing timer and start fresh
+          if (tumbleweedTimerRef.current) {
+            clearTimeout(tumbleweedTimerRef.current);
+          }
+          tumbleweedTimerRef.current = window.setTimeout(() => {
+            setTumbleweedTrigger(true);
+          }, TUMBLEWEED_IDLE_TIMEOUT);
+        } else {
+          resetTumbleweedTimer();
+        }
+      }
+      // For action cards, don't reset timer - the forceHide will handle hiding tumbleweed
       
       // Check if this is the winning pathway card (final row for current player)
       const isWinningPathway = card.type === 'pathway' && 
