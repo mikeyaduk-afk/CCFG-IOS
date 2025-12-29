@@ -500,4 +500,61 @@
   .player2-zone {
     background: linear-gradient(to bottom, hsl(var(--player2) / 0.15), transparent 40%);
   }
+
+  /* Tumbleweed animations - slow roll across screen with bounce */
+  @keyframes tumbleweed-roll-right-to-left {
+    0% {
+      transform: translateX(100vw) translateY(0) rotate(0deg);
+    }
+    15% {
+      transform: translateX(75vw) translateY(-30px) rotate(-60deg);
+    }
+    30% {
+      transform: translateX(50vw) translateY(0) rotate(-120deg);
+    }
+    45% {
+      transform: translateX(35vw) translateY(-15px) rotate(-180deg);
+    }
+    60% {
+      transform: translateX(20vw) translateY(0) rotate(-240deg);
+    }
+    75% {
+      transform: translateX(5vw) translateY(-8px) rotate(-300deg);
+    }
+    100% {
+      transform: translateX(-150px) translateY(0) rotate(-360deg);
+    }
+  }
+
+  @keyframes tumbleweed-roll-left-to-right {
+    0% {
+      transform: translateX(-150px) translateY(0) rotate(0deg);
+    }
+    15% {
+      transform: translateX(15vw) translateY(-30px) rotate(60deg);
+    }
+    30% {
+      transform: translateX(35vw) translateY(0) rotate(120deg);
+    }
+    45% {
+      transform: translateX(50vw) translateY(-15px) rotate(180deg);
+    }
+    60% {
+      transform: translateX(70vw) translateY(0) rotate(240deg);
+    }
+    75% {
+      transform: translateX(85vw) translateY(-8px) rotate(300deg);
+    }
+    100% {
+      transform: translateX(100vw) translateY(0) rotate(360deg);
+    }
+  }
+
+  .tumbleweed-right-to-left {
+    animation: tumbleweed-roll-right-to-left 6s ease-in-out forwards;
+  }
+
+  .tumbleweed-left-to-right {
+    animation: tumbleweed-roll-left-to-right 6s ease-in-out forwards;
+  }
 }

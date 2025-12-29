@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { DeckConfig as DeckConfigType, DEFAULT_DECK_CONFIG, GameMode, AudioSettings, DEFAULT_AUDIO_SETTINGS, SeriesState, INITIAL_SERIES_STATE } from '@/types/game';
 import { useGameState } from '@/hooks/useGameState';
 import { useImagePreloader } from '@/hooks/useImagePreloader';
@@ -9,6 +9,7 @@ import { DeckConfig } from './DeckConfig';
 import { GameBoard } from './GameBoard';
 import { ActionReveal } from './ActionReveal';
 import { WinScreen } from './WinScreen';
+import { Tumbleweed } from './Tumbleweed';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Slider } from '@/components/ui/slider';
@@ -20,6 +21,9 @@ type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | '
 function useAutoScale() {
   return 0.75; // 75% for game screen
 }
+
+// Tumbleweed idle timer - 8 seconds
+const TUMBLEWEED_IDLE_TIMEOUT = 8000;
 
 export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
@@ -33,6 +37,11 @@ export function Game() {
   const hasCountedCurrentGameOverRef = useRef(false);
   const autoScale = useAutoScale();
   
+  // Tumbleweed state
+  const [tumbleweedTrigger, setTumbleweedTrigger] = useState(false);
+  const [hasFirstCardFlipped, setHasFirstCardFlipped] = useState(false);
+  const tumbleweedTimerRef = useRef<number | null>(null);
+  
   // Use manual zoom if set, otherwise auto
   const currentZoom = zoomLevel ?? autoScale;
   
@@ -40,10 +49,78 @@ export function Game() {
   const { imagesLoaded, loadProgress } = useImagePreloader();
   const { playSound, playCardSound, playWinSound } = useSoundEffects(audioSettings);
 
+  // Reset tumbleweed timer
+  const resetTumbleweedTimer = useCallback(() => {
+    if (tumbleweedTimerRef.current) {
+      clearTimeout(tumbleweedTimerRef.current);
+      tumbleweedTimerRef.current = null;
+    }
+    setTumbleweedTrigger(false);
+    
+    // Only start timer if we're in playing phase, first card has been flipped, 
+    // no action is revealed, and game is not over
+    if (hasFirstCardFlipped && phase === 'playing' && !gameState.revealedActionCard && !gameState.gameOver) {
+      tumbleweedTimerRef.current = window.setTimeout(() => {
+        setTumbleweedTrigger(true);
+      }, TUMBLEWEED_IDLE_TIMEOUT);
+    }
+  }, [hasFirstCardFlipped, phase, gameState.revealedActionCard, gameState.gameOver]);
+
+  // Start timer when showing victory/loss path (also counts as idle)
+  useEffect(() => {
+    if ((gameState.showingVictoryPath || gameState.showingLossPath) && hasFirstCardFlipped) {
+      resetTumbleweedTimer();
+    }
+  }, [gameState.showingVictoryPath, gameState.showingLossPath, hasFirstCardFlipped, resetTumbleweedTimer]);
+
+  // Reset timer when action card is dismissed
+  useEffect(() => {
+    if (!gameState.revealedActionCard && hasFirstCardFlipped && phase === 'playing') {
+      resetTumbleweedTimer();
+    }
+  }, [gameState.revealedActionCard, hasFirstCardFlipped, phase, resetTumbleweedTimer]);
+
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (tumbleweedTimerRef.current) {
+        clearTimeout(tumbleweedTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Reset first card flipped state when game resets
+  useEffect(() => {
+    if (gameState.isResetting) {
+      setHasFirstCardFlipped(false);
+      setTumbleweedTrigger(false);
+      if (tumbleweedTimerRef.current) {
+        clearTimeout(tumbleweedTimerRef.current);
+        tumbleweedTimerRef.current = null;
+      }
+    }
+  }, [gameState.isResetting]);
+
+  // Handle tumbleweed animation complete
+  const handleTumbleweedComplete = useCallback(() => {
+    setTumbleweedTrigger(false);
+    // Restart the timer for the next tumbleweed
+    resetTumbleweedTimer();
+  }, [resetTumbleweedTimer]);
+
   // Wrapper for flipCard that plays sounds - immediate playback, no delay
-  const handleFlipCard = (cardId: string) => {
+  const handleFlipCard = useCallback((cardId: string) => {
     const card = gameState.cards.find(c => c.id === cardId);
     if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
+      // Mark first card as flipped - this starts the tumbleweed timer
+      if (!hasFirstCardFlipped) {
+        setHasFirstCardFlipped(true);
+      }
+      
+      // Reset tumbleweed timer on every card flip (if tumbleweed not currently visible)
+      // We don't hide tumbleweed if it's already rolling - let it finish
+      resetTumbleweedTimer();
+      
       // Check if this is the winning pathway card (final row for current player)
       const isWinningPathway = card.type === 'pathway' && 
         card.position.row === (gameState.currentPlayer === 1 ? 0 : 6);
@@ -54,7 +131,7 @@ export function Game() {
       }
     }
     flipCard(cardId);
-  };
+  }, [gameState.cards, gameState.validMoves, gameState.currentPlayer, hasFirstCardFlipped, flipCard, playCardSound, resetTumbleweedTimer]);
 
   const handleEditCardsClick = () => {
     playSound('menu');
@@ -481,6 +558,16 @@ export function Game() {
           onCardClick={handleFlipCard}
         />
       </div>
+
+      {/* Tumbleweed for idle players */}
+      {phase === 'playing' && !gameState.gameOver && (
+        <Tumbleweed
+          shouldTrigger={tumbleweedTrigger}
+          onComplete={handleTumbleweedComplete}
+          audioSettings={audioSettings}
+          forceHide={!!gameState.revealedActionCard}
+        />
+      )}
 
       {/* Action Card Reveal */}
       {gameState.revealedActionCard && (
