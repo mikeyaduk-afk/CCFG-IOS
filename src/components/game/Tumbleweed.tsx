@@ -63,7 +63,7 @@ export const Tumbleweed = memo(forwardRef<TumbleweedRef, TumbleweedProps>(functi
             audioRef.current = new Audio(tumbleweedSfx);
           }
           audioRef.current.currentTime = 0;
-          audioRef.current.volume = 0.4;
+          audioRef.current.volume = 0.7;
           audioRef.current.play().catch(() => {});
         } catch (e) {
           // Ignore audio errors

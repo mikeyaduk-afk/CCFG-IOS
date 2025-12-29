@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Card, SeriesState } from '@/types/game';
 import { BoardReveal } from './BoardReveal';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 interface WinScreenProps {
   winner: 1 | 2;
@@ -71,6 +72,12 @@ export const WinScreen = memo(function WinScreen({
 }: WinScreenProps) {
   const [showBoardReveal, setShowBoardReveal] = useState(false);
   const canPlayAgain = !isMultiplayer || isHost;
+  const { playSound } = useSoundEffects();
+
+  const handleRevealBoard = () => {
+    playSound('menu');
+    setShowBoardReveal(true);
+  };
 
   // Determine if this is a series game and what phase we're in
   const isSeriesGame = seriesState?.enabled ?? false;
@@ -213,7 +220,7 @@ export const WinScreen = memo(function WinScreen({
           {/* Reveal Board Button - always shown */}
           {cards.length > 0 && (
             <Button
-              onClick={() => setShowBoardReveal(true)}
+              onClick={handleRevealBoard}
               variant="outline"
               className="font-western text-xl px-12 py-7 border-2 border-gold/50 text-gold bg-card/50 hover:bg-gold/20 shadow-[0_4px_0_hsl(30,40%,12%),0_8px_20px_rgba(0,0,0,0.4)] transition-all hover:translate-y-1"
               style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
