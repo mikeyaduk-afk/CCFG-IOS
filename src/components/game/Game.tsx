@@ -310,52 +310,52 @@ export function Game() {
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
       
       {/* Top Bar */}
-      <div className="flex items-center justify-between p-2 shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent">
-        <div className="flex gap-1">
+      <div className="flex items-center justify-between px-1 py-1 shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent">
+        <div className="flex">
           <Button
             variant="ghost"
             size="sm"
             onClick={handleGoToTitle}
-            className="text-sand/70 hover:text-gold font-western"
+            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
           >
-            <Home className="w-4 h-4 mr-1" />
-            Menu
+            <Home className="w-3.5 h-3.5 sm:mr-1" />
+            <span className="hidden sm:inline">Menu</span>
           </Button>
           
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setShowZoomDialog(true)}
-            className="text-sand/70 hover:text-gold font-western"
+            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
           >
-            <ZoomIn className="w-4 h-4 mr-1" />
-            Zoom
+            <ZoomIn className="w-3.5 h-3.5 sm:mr-1" />
+            <span className="hidden sm:inline">Zoom</span>
           </Button>
         </div>
         
         {/* Series Score Display - show during gameplay */}
         {seriesState.enabled && !seriesState.isComplete && (
-          <div className="flex items-center gap-2 px-3 py-1 bg-card rounded-lg border border-gold/30">
-            <span className="font-western text-player1 text-sm">{seriesState.scores.posse1}</span>
-            <span className="text-gold text-xs">-</span>
-            <span className="font-western text-player2 text-sm">{seriesState.scores.posse2}</span>
+          <div className="flex items-center gap-1.5 px-2 py-0.5 bg-card rounded-lg border border-gold/30">
+            <span className="font-western text-player1 text-xs">{seriesState.scores.posse1}</span>
+            <span className="text-gold text-[10px]">-</span>
+            <span className="font-western text-player2 text-xs">{seriesState.scores.posse2}</span>
           </div>
         )}
 
         {/* Sheriff Tracker for Law mode - only show if no series display or alongside it */}
         {gameMode === 'law' && !seriesState.enabled && (
-          <div className="flex items-center gap-2 px-3 py-1 bg-card rounded-lg border border-border">
-            <span className="text-xs text-muted-foreground">Sheriffs Left:</span>
-            <span className="font-western text-gold text-lg">{remainingSheriffs}</span>
+          <div className="flex items-center gap-1.5 px-2 py-0.5 bg-card rounded-lg border border-border">
+            <span className="text-[10px] text-muted-foreground">Sheriffs:</span>
+            <span className="font-western text-gold text-sm">{remainingSheriffs}</span>
           </div>
         )}
 
-        <div className="flex gap-1">
+        <div className="flex">
           {/* Sheriff counter for law mode when series is active */}
           {gameMode === 'law' && seriesState.enabled && (
-            <div className="flex items-center gap-1 px-2 py-1 bg-card/50 rounded border border-border mr-1">
-              <span className="text-xs text-muted-foreground">🤠</span>
-              <span className="font-western text-gold text-sm">{remainingSheriffs}</span>
+            <div className="flex items-center gap-0.5 px-1.5 py-0.5 bg-card/50 rounded border border-border mr-0.5">
+              <span className="text-[10px] text-muted-foreground">🤠</span>
+              <span className="font-western text-gold text-xs">{remainingSheriffs}</span>
             </div>
           )}
           
@@ -363,20 +363,20 @@ export function Game() {
             variant="ghost"
             size="sm"
             onClick={handleRulesClick}
-            className="text-sand/70 hover:text-gold font-western"
+            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
           >
-            <HelpCircle className="w-4 h-4 mr-1" />
-            Rules
+            <HelpCircle className="w-3.5 h-3.5 sm:mr-1" />
+            <span className="hidden sm:inline">Rules</span>
           </Button>
           
           <Button
             variant="ghost"
             size="sm"
             onClick={handleEditCardsClick}
-            className="text-sand/70 hover:text-gold font-western"
+            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
           >
-            <Settings className="w-4 h-4 mr-1" />
-            Edit
+            <Settings className="w-3.5 h-3.5 sm:mr-1" />
+            <span className="hidden sm:inline">Edit</span>
           </Button>
         </div>
       </div>

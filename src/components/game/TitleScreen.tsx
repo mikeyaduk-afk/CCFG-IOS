@@ -150,6 +150,13 @@ export const TitleScreen = memo(function TitleScreen({ onPlay, onRules }: TitleS
       <p className="mt-12 text-dust/50 text-xs text-center px-4 max-w-xs relative z-10 font-western tracking-wide">
         A wild west showdown for 2+ players
       </p>
+      
+      {/* Credits */}
+      <div className="mt-6 text-dust/40 text-[10px] text-center px-4 max-w-xs relative z-10 font-western leading-relaxed">
+        <p>App Created by @gingerbreadlamb</p>
+        <p className="mt-1">Game Designed by Luke Coxhead, Callum Pattison and Mikey Lamb</p>
+        <p className="mt-1">Card Illustrations by @zmoz47</p>
+      </div>
 
       {/* Decorative rope border bottom */}
       <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-transparent via-gold/40 to-transparent" />

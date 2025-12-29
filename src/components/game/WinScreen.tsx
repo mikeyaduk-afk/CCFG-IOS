@@ -203,7 +203,7 @@ export const WinScreen = memo(function WinScreen({
             animation: 'fade-in 0.5s ease-out 1s forwards'
           }}
         >
-          {isSeriesComplete ? 'The undisputed champion!' : 'The fastest hand in the West!'} 🤠
+          {isSeriesComplete ? 'The undisputed gunslingers!' : 'The fastest hand in the West!'} 🤠
         </p>
         
         <div 
