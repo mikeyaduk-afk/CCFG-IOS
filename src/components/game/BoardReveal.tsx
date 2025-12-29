@@ -1,10 +1,11 @@
-import { memo, useMemo, forwardRef, useState, useEffect } from 'react';
+import { memo, useMemo, forwardRef, useState } from 'react';
 import { Card, BOARD_LAYOUT } from '@/types/game';
 import { ArrowLeft, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 // Card images
 import backCard from '@/assets/cards/small/back.png';
@@ -60,6 +61,17 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
     const [zoomLevel, setZoomLevel] = useState<number | null>(null);
     const autoScale = useAutoScale();
     const currentZoom = zoomLevel ?? autoScale;
+    const { playSound } = useSoundEffects();
+
+    const handleBack = () => {
+      playSound('menu');
+      onBack();
+    };
+
+    const handleOpenZoom = () => {
+      playSound('menu');
+      setShowZoomDialog(true);
+    };
 
     // Organize cards by row
     const cardsByRow = useMemo(() => {
@@ -95,7 +107,7 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
       {/* Back button and title */}
       <div className="mb-4 shrink-0 flex items-center justify-between">
         <button
-          onClick={onBack}
+          onClick={handleBack}
           className="flex items-center gap-2 text-sand hover:text-gold transition-colors font-western text-lg"
         >
           <ArrowLeft className="w-8 h-8" />
@@ -105,7 +117,7 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setShowZoomDialog(true)}
+          onClick={handleOpenZoom}
           className="text-sand/70 hover:text-gold font-western shrink-0"
         >
           <ZoomIn className="w-4 h-4 mr-1" />

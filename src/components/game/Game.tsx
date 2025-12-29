@@ -328,14 +328,21 @@ export function Game() {
   };
 
   const handleGoToTitle = () => {
+    playSound('menu');
     resetGame();
     setSeriesState(INITIAL_SERIES_STATE);
     setPhase('title');
   };
 
   const handleChangeDeck = () => {
+    playSound('menu');
     setSeriesState(INITIAL_SERIES_STATE);
     setPhase('config');
+  };
+
+  const handleOpenZoomDialog = () => {
+    playSound('menu');
+    setShowZoomDialog(true);
   };
 
   if (phase === 'title') {
@@ -418,7 +425,7 @@ export function Game() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setShowZoomDialog(true)}
+              onClick={handleOpenZoomDialog}
               className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
             >
               <ZoomIn className="w-3.5 h-3.5" />
@@ -478,7 +485,7 @@ export function Game() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setShowZoomDialog(true)}
+            onClick={handleOpenZoomDialog}
             className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
           >
             <ZoomIn className="w-3.5 h-3.5 mr-1" />

@@ -122,11 +122,18 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
   const typeInfo = getTypeInstruction(currentCard.type);
 
   const goNext = () => {
+    playSound('menu');
     setCurrentIndex((prev) => (prev + 1) % cards.length);
   };
 
   const goPrev = () => {
+    playSound('menu');
     setCurrentIndex((prev) => (prev - 1 + cards.length) % cards.length);
+  };
+
+  const handleClose = () => {
+    playSound('menu');
+    onClose();
   };
 
   const playCardAudio = () => {
@@ -141,7 +148,7 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
         <Button
           variant="ghost"
           size="icon"
-          onClick={onClose}
+          onClick={handleClose}
           className="text-sand/70 hover:text-gold"
         >
           <X className="w-6 h-6" />
@@ -257,7 +264,7 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
         {/* Back to Rules button */}
         <div className="pt-4">
           <Button
-            onClick={onClose}
+            onClick={handleClose}
             className="w-full max-w-sm py-6 text-xl font-western bg-gold hover:bg-gold/90 text-background"
           >
             Back to Rules

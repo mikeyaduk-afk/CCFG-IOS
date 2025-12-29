@@ -147,6 +147,19 @@ export const GameBoard = memo(function GameBoard({
       {/* Top Zone - swap based on perspective */}
       <div className={`absolute top-0 left-0 right-0 h-1/4 ${flipPerspective ? 'player1-zone' : 'player2-zone'} pointer-events-none`} />
       
+      {/* Top Team Label */}
+      {!hideTeamLabels && (
+        <div 
+          className={cn(
+            "font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap py-2",
+            currentPlayer === topTeam ? (topTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50"
+          )}
+          style={{ transform: 'rotate(180deg)' }}
+        >
+          {topTeam === 1 ? 'Red Posse' : 'Blue Posse'}
+        </div>
+      )}
+      
       {/* Scalable Board Container */}
       <div 
         className="flex flex-col items-center justify-center flex-1 relative w-full"
@@ -156,20 +169,6 @@ export const GameBoard = memo(function GameBoard({
           ['--board-scale' as any]: boardScale,
         }}
       >
-        {/* Top Label - shows opponent team when flipped */}
-        {!hideTeamLabels && (
-          <div 
-            className={cn(
-              "absolute -top-8 right-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
-              currentPlayer === topTeam ? (topTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50",
-              rotateForTeam2 ? "rotate-180" : ""
-            )}
-            style={!rotateForTeam2 ? { transform: 'rotate(180deg)' } : undefined}
-          >
-            {topTeam === 1 ? 'Red Posse' : 'Blue Posse'}
-          </div>
-        )}
-
         {/* Diamond Board */}
         <div className="flex flex-col items-center gap-3">
           {cardsByRow.map((rowCards, rowIndex) => (
@@ -198,20 +197,19 @@ export const GameBoard = memo(function GameBoard({
             </div>
           ))}
         </div>
-
-        {/* Bottom Label - shows player's team when flipped */}
-        {!hideTeamLabels && (
-          <div 
-            className={cn(
-              "absolute -bottom-8 left-4 font-western text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
-              currentPlayer === bottomTeam ? (bottomTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50",
-              rotateForTeam2 ? "rotate-180" : ""
-            )}
-          >
-            {bottomTeam === 1 ? 'Red Posse' : 'Blue Posse'}
-          </div>
-        )}
       </div>
+
+      {/* Bottom Team Label */}
+      {!hideTeamLabels && (
+        <div 
+          className={cn(
+            "font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap py-2",
+            currentPlayer === bottomTeam ? (bottomTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50"
+          )}
+        >
+          {bottomTeam === 1 ? 'Red Posse' : 'Blue Posse'}
+        </div>
+      )}
       
       {/* Bottom Zone - swap based on perspective */}
       <div className={`absolute bottom-0 left-0 right-0 h-1/4 ${flipPerspective ? 'player2-zone' : 'player1-zone'} pointer-events-none`} />
