@@ -25,8 +25,10 @@ import voiceLassoSfx from '@/assets/sfx/voice/lasso.mp3';
 import voicePathwaySfx from '@/assets/sfx/voice/pathway.mp3';
 import voiceRideSfx from '@/assets/sfx/voice/ride.mp3';
 import voiceSheriffSfx from '@/assets/sfx/voice/sheriff.mp3';
-import voicePosse1WinsSfx from '@/assets/sfx/voice/posse1wins.mp3';
-import voicePosse2WinsSfx from '@/assets/sfx/voice/posse2wins.mp3';
+import voiceRedPosseWinsSfx from '@/assets/sfx/voice/red_posse_wins.mp3';
+import voiceBluePosseWinsSfx from '@/assets/sfx/voice/blue_posse_wins.mp3';
+import voiceRedPosseChampionsSfx from '@/assets/sfx/voice/red_posse_champions.mp3';
+import voiceBluePosseChampionsSfx from '@/assets/sfx/voice/blue_posse_champions.mp3';
 
 export type SoundEffect = 
   | 'stickem' 
@@ -51,8 +53,10 @@ export type SoundEffect =
   | 'voice_sheriff'
   | 'voice_pathway'
   | 'voice_ride'
-  | 'voice_posse1wins'
-  | 'voice_posse2wins';
+  | 'voice_red_wins'
+  | 'voice_blue_wins'
+  | 'voice_red_champions'
+  | 'voice_blue_champions';
 
 const soundFiles: Record<SoundEffect, string> = {
   stickem: stickemSfx,
@@ -77,8 +81,10 @@ const soundFiles: Record<SoundEffect, string> = {
   voice_sheriff: voiceSheriffSfx,
   voice_pathway: voicePathwaySfx,
   voice_ride: voiceRideSfx,
-  voice_posse1wins: voicePosse1WinsSfx,
-  voice_posse2wins: voicePosse2WinsSfx,
+  voice_red_wins: voiceRedPosseWinsSfx,
+  voice_blue_wins: voiceBluePosseWinsSfx,
+  voice_red_champions: voiceRedPosseChampionsSfx,
+  voice_blue_champions: voiceBluePosseChampionsSfx,
 };
 
 // Volume levels for each sound effect (0.0 to 1.0) - balanced for consistent loudness
@@ -112,8 +118,10 @@ const soundVolumes: Record<SoundEffect, number> = {
   voice_sheriff: 0.85,
   voice_pathway: 0.85,
   voice_ride: 0.85,
-  voice_posse1wins: 0.9,
-  voice_posse2wins: 0.9,
+  voice_red_wins: 0.9,
+  voice_blue_wins: 0.9,
+  voice_red_champions: 0.9,
+  voice_blue_champions: 0.9,
 };
 
 // Map card types to their regular sound effects
@@ -151,7 +159,7 @@ function preloadAllSounds() {
     'gameover', 'losepath', 'claimgold',
     'voice_draw', 'voice_drink', 'voice_lasso', 'voice_stickem', 
     'voice_ride', 'voice_sheriff', 'voice_pathway',
-    'voice_posse1wins', 'voice_posse2wins'
+    'voice_red_wins', 'voice_blue_wins', 'voice_red_champions', 'voice_blue_champions'
   ];
   
   allSounds.forEach(sound => {
@@ -261,13 +269,19 @@ export function useSoundEffects(audioSettings?: AudioSettings) {
     }
   }, [playSound, audioSettings?.soundMode, audioSettings?.pathwayAudio]);
 
-  const playWinSound = useCallback((winner: 1 | 2) => {
+  const playWinSound = useCallback((winner: 1 | 2, isSeriesChampion: boolean = false) => {
     if (audioSettings?.soundMode === 'mute') {
       return;
     }
     
     if (audioSettings?.soundMode === 'audioDescription') {
-      playSound(winner === 1 ? 'voice_posse1wins' : 'voice_posse2wins');
+      if (isSeriesChampion) {
+        // Champions sound for winning best of 3 series
+        playSound(winner === 1 ? 'voice_red_champions' : 'voice_blue_champions');
+      } else {
+        // Regular win sound
+        playSound(winner === 1 ? 'voice_red_wins' : 'voice_blue_wins');
+      }
     } else {
       playSound('gameover');
     }
