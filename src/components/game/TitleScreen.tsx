@@ -127,7 +127,7 @@ export const TitleScreen = memo(function TitleScreen({
       </p>
       
       {/* Credits */}
-      <div className="mt-6 text-dust/40 text-[10px] text-center px-4 max-w-xs relative z-10 font-western leading-relaxed">
+      <div className="mt-6 text-dust/40 text-[10px] text-center px-4 max-w-xs relative z-10 font-body leading-relaxed">
         <p>App Created by @gingerbreadlamb</p>
         <p className="mt-1">Game Designed by Luke Coxhead, Callum Pattison and Mikey Lamb</p>
         <p className="mt-1">Card Illustrations by @zmoz47</p>
