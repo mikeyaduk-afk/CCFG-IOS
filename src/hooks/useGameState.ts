@@ -82,21 +82,24 @@ function applySheriffRules(cards: Card[], config: DeckConfig, startingPlayer: 1 
   
   const result = [...cards.map(c => ({ ...c }))];
   
-  // Rule 1: Half chance of sheriff on the STARTING player's first row only
-  // Player 1 starts at row 6, Player 2 starts at row 0
-  const startingRow = startingPlayer === 1 ? 6 : 0;
-  const startRowCards = result.filter(c => c.position.row === startingRow);
-  startRowCards.forEach(card => {
-    if (card.type === 'sheriff') {
-      // 50% chance to replace sheriff with non-sheriff
-      if (Math.random() < 0.5) {
-        const cardIndex = result.findIndex(c => c.id === card.id);
-        result[cardIndex] = {
-          ...result[cardIndex],
-          type: getRandomNonPathwayCard(config, ['sheriff']),
-        };
+  // Rule 1: Half chance of sheriff on BOTH players' starting positions
+  // Player 1 starts at row 6 (bottom), Player 2 starts at row 0 (top)
+  // Both positions should have reduced Sheriff chance
+  const startingRows = [0, 6]; // Both starting positions
+  startingRows.forEach(startingRow => {
+    const startRowCards = result.filter(c => c.position.row === startingRow);
+    startRowCards.forEach(card => {
+      if (card.type === 'sheriff') {
+        // 50% chance to replace sheriff with non-sheriff
+        if (Math.random() < 0.5) {
+          const cardIndex = result.findIndex(c => c.id === card.id);
+          result[cardIndex] = {
+            ...result[cardIndex],
+            type: getRandomNonPathwayCard(config, ['sheriff']),
+          };
+        }
       }
-    }
+    });
   });
   
   // Rule 2: Row of 2 cards (rows 1 and 5) - no 2 sheriffs next to each other
