@@ -311,17 +311,17 @@ export function Game() {
       
       {/* Top Bar */}
       <div className="flex items-center justify-between px-1 py-1 shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent">
-        <div className={seriesState.enabled ? 'flex' : 'flex gap-1'}>
+        <div className="flex">
           <Button
             variant="ghost"
             size="sm"
             onClick={handleGoToTitle}
             className={seriesState.enabled 
               ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-              : "text-sand/70 hover:text-gold font-western"
+              : "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
             }
           >
-            <Home className={seriesState.enabled ? "w-3.5 h-3.5" : "w-4 h-4 mr-1"} />
+            <Home className="w-3.5 h-3.5 mr-1" />
             {!seriesState.enabled && 'Menu'}
           </Button>
           
@@ -331,10 +331,10 @@ export function Game() {
             onClick={() => setShowZoomDialog(true)}
             className={seriesState.enabled 
               ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-              : "text-sand/70 hover:text-gold font-western"
+              : "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
             }
           >
-            <ZoomIn className={seriesState.enabled ? "w-3.5 h-3.5" : "w-4 h-4 mr-1"} />
+            <ZoomIn className="w-3.5 h-3.5 mr-1" />
             {!seriesState.enabled && 'Zoom'}
           </Button>
         </div>
@@ -356,7 +356,7 @@ export function Game() {
           </div>
         )}
 
-        <div className={seriesState.enabled ? 'flex' : 'flex gap-1'}>
+        <div className="flex">
           {/* Sheriff counter for law mode when series is active */}
           {gameMode === 'law' && seriesState.enabled && (
             <div className="flex items-center gap-0.5 px-1.5 py-0.5 bg-card/50 rounded border border-border mr-0.5">
@@ -371,10 +371,10 @@ export function Game() {
             onClick={handleRulesClick}
             className={seriesState.enabled 
               ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-              : "text-sand/70 hover:text-gold font-western"
+              : "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
             }
           >
-            <HelpCircle className={seriesState.enabled ? "w-3.5 h-3.5" : "w-4 h-4 mr-1"} />
+            <HelpCircle className="w-3.5 h-3.5 mr-1" />
             {!seriesState.enabled && 'Rules'}
           </Button>
           
@@ -384,10 +384,10 @@ export function Game() {
             onClick={handleEditCardsClick}
             className={seriesState.enabled 
               ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-              : "text-sand/70 hover:text-gold font-western"
+              : "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
             }
           >
-            <Settings className={seriesState.enabled ? "w-3.5 h-3.5" : "w-4 h-4 mr-1"} />
+            <Settings className="w-3.5 h-3.5 mr-1" />
             {!seriesState.enabled && 'Edit'}
           </Button>
         </div>
