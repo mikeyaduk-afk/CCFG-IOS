@@ -537,7 +537,6 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
 
   const resetGame = useCallback((startingPlayer: 1 | 2 = 1, newConfig?: DeckConfig) => {
     const configToUse = newConfig || deckConfig;
-    console.log('[resetGame] Using config:', configToUse);
     setGameState(createInitialState(configToUse, startingPlayer));
     setDiscardedCardTypes([]);
   }, [deckConfig]);
