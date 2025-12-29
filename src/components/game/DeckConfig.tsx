@@ -231,6 +231,8 @@ export const DeckConfig = memo(function DeckConfig({
   const handleSoundModeChange = (mode: AudioSettings['soundMode']) => {
     if (mode === 'audioDescription') {
       playAudioDescSound();
+    } else if (mode === 'game') {
+      playSound('claimgold');
     }
     setAudioSettings(prev => ({ ...prev, soundMode: mode }));
   };
@@ -392,7 +394,13 @@ export const DeckConfig = memo(function DeckConfig({
           <button 
             type="button"
             className="w-full p-4 rounded-xl border-2 border-border bg-card/80 cursor-pointer hover:border-gold/50 transition-colors text-left"
-            onClick={() => setBestOf3Enabled(!bestOf3Enabled)}
+            onClick={() => {
+              const newValue = !bestOf3Enabled;
+              setBestOf3Enabled(newValue);
+              if (newValue) {
+                playSound('rules');
+              }
+            }}
           >
             <div className="flex items-center gap-3">
               <div 
