@@ -2,24 +2,24 @@ import { memo, useMemo } from 'react';
 import { Card } from '@/types/game';
 import { cn } from '@/lib/utils';
 
-// Small card images (for game board)
-import cardBackSmall from '@/assets/cards/small/back.png';
-import drawCardSmall from '@/assets/cards/small/draw.png';
-import drinkCardSmall from '@/assets/cards/small/drink.png';
-import stickemCardSmall from '@/assets/cards/small/stickem.png';
-import lassoCardSmall from '@/assets/cards/small/lasso.png';
-import rideCardSmall from '@/assets/cards/small/ride.png';
-import pathwayCardSmall from '@/assets/cards/small/pathway.png';
-import sheriffCardSmall from '@/assets/cards/small/sheriff.png';
+// Card images (use full-res images for crisp rendering)
+import cardBack from '@/assets/cards/back.png';
+import drawCard from '@/assets/cards/draw.png';
+import drinkCard from '@/assets/cards/drink.png';
+import stickemCard from '@/assets/cards/stickem.png';
+import lassoCard from '@/assets/cards/lasso.png';
+import rideCard from '@/assets/cards/ride.png';
+import pathwayCard from '@/assets/cards/pathway.png';
+import sheriffCard from '@/assets/cards/sheriff.png';
 
 const cardImages: Record<string, string> = {
-  draw: drawCardSmall,
-  drink: drinkCardSmall,
-  stickem: stickemCardSmall,
-  lasso: lassoCardSmall,
-  ride: rideCardSmall,
-  pathway: pathwayCardSmall,
-  sheriff: sheriffCardSmall,
+  draw: drawCard,
+  drink: drinkCard,
+  stickem: stickemCard,
+  lasso: lassoCard,
+  ride: rideCard,
+  pathway: pathwayCard,
+  sheriff: sheriffCard,
 };
 
 interface GameCardProps {
@@ -53,9 +53,8 @@ export const GameCard = memo(function GameCard({
   return (
     <div
       className={cn(
-        'relative cursor-pointer transition-all duration-300 rounded-md game-element gpu-accelerated',
-        // Consistent base size - scaling is handled by parent container
-        'w-[90px] h-[126px] sm:w-[100px] sm:h-[140px] lg:w-[115px] lg:h-[158px]',
+        'relative cursor-pointer transition-all duration-300 rounded-md game-element',
+        // Size scaled via CSS var from GameBoard to avoid transform blur
         isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
         isVictoryPath && 'victory-path-glow',
         isLossPath && 'loss-path-glow',
@@ -68,10 +67,12 @@ export const GameCard = memo(function GameCard({
         e.preventDefault();
         onClick();
       }}
-      style={{ 
+      style={{
         perspective: '1000px',
         animationDelay: isDealing ? `${dealDelay}ms` : '0ms',
         WebkitTapHighlightColor: 'transparent',
+        width: 'calc(clamp(90px, 10vw, 115px) * var(--board-scale, 1))',
+        height: 'calc(clamp(126px, 14vw, 158px) * var(--board-scale, 1))',
       }}
     >
       <div
@@ -86,7 +87,7 @@ export const GameCard = memo(function GameCard({
         {/* Card Back */}
         <div className="card-back absolute inset-0 rounded-md overflow-hidden shadow-lg">
           <img
-            src={cardBackSmall}
+            src={cardBack}
             alt="Card back"
             className="w-full h-full object-cover rounded-md"
             draggable={false}

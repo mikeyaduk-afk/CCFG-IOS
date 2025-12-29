@@ -150,9 +150,10 @@ export const GameBoard = memo(function GameBoard({
       {/* Scalable Board Container */}
       <div 
         className="flex flex-col items-center justify-center flex-1 relative w-full"
-        style={{ 
-          transform: `scale(${boardScale})`,
-          transformOrigin: 'center center',
+        style={{
+          // Avoid transform:scale() which can make images look blurry on mobile.
+          // We scale via CSS variable consumed by cards instead.
+          ['--board-scale' as any]: boardScale,
         }}
       >
         {/* Top Label - shows opponent team when flipped */}
