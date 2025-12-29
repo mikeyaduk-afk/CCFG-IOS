@@ -1,6 +1,6 @@
 import { Card } from '@/types/game';
 import { cn } from '@/lib/utils';
-import { useMemo } from 'react';
+import { useMemo, memo, forwardRef } from 'react';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 import drawCard from '@/assets/cards/draw.png';
@@ -37,7 +37,7 @@ interface ActionRevealProps {
 }
 
 // Generate random particles for explosion
-function ExplosionParticles({ color }: { color: string }) {
+const ExplosionParticles = memo(function ExplosionParticles({ color }: { color: string }) {
   const particles = useMemo(() => 
     Array.from({ length: 16 }, (_, i) => {
       const angle = (i / 16) * Math.PI * 2;
@@ -72,9 +72,9 @@ function ExplosionParticles({ color }: { color: string }) {
       ))}
     </div>
   );
-}
+});
 
-export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinningCard = false }: ActionRevealProps) {
+export const ActionReveal = memo(function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinningCard = false }: ActionRevealProps) {
   const { playSound } = useSoundEffects();
   const isSheriff = card.type === 'sheriff';
   const nextPlayer = currentPlayer === 1 ? 2 : 1;
@@ -222,4 +222,4 @@ export function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinning
       </button>
     </div>
   );
-}
+});
