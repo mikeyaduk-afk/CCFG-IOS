@@ -310,58 +310,94 @@ export function Game() {
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
       
       {/* Top Bar */}
-      <div className="flex items-center justify-between px-1 py-1 shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent">
-        <div className="flex">
+      {seriesState.enabled ? (
+        // Best of 3 layout - compact with scoreboard in center
+        <div className="flex items-center justify-between px-1 py-1 shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent">
+          <div className="flex">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleGoToTitle}
+              className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+            >
+              <Home className="w-3.5 h-3.5" />
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowZoomDialog(true)}
+              className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </Button>
+          </div>
+          
+          {/* Series Score Display */}
+          {!seriesState.isComplete && (
+            <div className="flex items-center gap-1.5 px-2 py-0.5 bg-card rounded-lg border border-gold/30">
+              <span className="font-western text-player1 text-xs">{seriesState.scores.posse1}</span>
+              <span className="text-gold text-[10px]">-</span>
+              <span className="font-western text-player2 text-xs">{seriesState.scores.posse2}</span>
+            </div>
+          )}
+
+          <div className="flex">
+            {/* Sheriff counter for law mode when series is active */}
+            {gameMode === 'law' && (
+              <div className="flex items-center gap-0.5 px-1.5 py-0.5 bg-card/50 rounded border border-border mr-0.5">
+                <span className="text-[10px] text-muted-foreground">🤠</span>
+                <span className="font-western text-gold text-xs">{remainingSheriffs}</span>
+              </div>
+            )}
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleRulesClick}
+              className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleEditCardsClick}
+              className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+            >
+              <Settings className="w-3.5 h-3.5" />
+            </Button>
+          </div>
+        </div>
+      ) : (
+        // Single game layout - evenly spaced buttons
+        <div className="flex items-center justify-evenly px-1 py-1 shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent">
           <Button
             variant="ghost"
             size="sm"
             onClick={handleGoToTitle}
-            className={seriesState.enabled 
-              ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-              : "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-            }
+            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
           >
             <Home className="w-3.5 h-3.5 mr-1" />
-            {!seriesState.enabled && 'Menu'}
+            Menu
           </Button>
           
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setShowZoomDialog(true)}
-            className={seriesState.enabled 
-              ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-              : "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-            }
+            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
           >
             <ZoomIn className="w-3.5 h-3.5 mr-1" />
-            {!seriesState.enabled && 'Zoom'}
+            Zoom
           </Button>
-        </div>
-        
-        {/* Series Score Display - show during gameplay */}
-        {seriesState.enabled && !seriesState.isComplete && (
-          <div className="flex items-center gap-1.5 px-2 py-0.5 bg-card rounded-lg border border-gold/30">
-            <span className="font-western text-player1 text-xs">{seriesState.scores.posse1}</span>
-            <span className="text-gold text-[10px]">-</span>
-            <span className="font-western text-player2 text-xs">{seriesState.scores.posse2}</span>
-          </div>
-        )}
 
-        {/* Sheriff Tracker for Law mode - only show if no series display */}
-        {gameMode === 'law' && !seriesState.enabled && (
-          <div className="flex items-center gap-2 px-3 py-1 bg-card rounded-lg border border-border">
-            <span className="text-xs text-muted-foreground">Sheriffs Left:</span>
-            <span className="font-western text-gold text-lg">{remainingSheriffs}</span>
-          </div>
-        )}
-
-        <div className="flex">
-          {/* Sheriff counter for law mode when series is active */}
-          {gameMode === 'law' && seriesState.enabled && (
-            <div className="flex items-center gap-0.5 px-1.5 py-0.5 bg-card/50 rounded border border-border mr-0.5">
-              <span className="text-[10px] text-muted-foreground">🤠</span>
-              <span className="font-western text-gold text-xs">{remainingSheriffs}</span>
+          {/* Sheriff Tracker for Law mode */}
+          {gameMode === 'law' && (
+            <div className="flex items-center gap-2 px-3 py-1 bg-card rounded-lg border border-border">
+              <span className="text-xs text-muted-foreground">Sheriffs Left:</span>
+              <span className="font-western text-gold text-lg">{remainingSheriffs}</span>
             </div>
           )}
           
@@ -369,29 +405,23 @@ export function Game() {
             variant="ghost"
             size="sm"
             onClick={handleRulesClick}
-            className={seriesState.enabled 
-              ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-              : "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-            }
+            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
           >
             <HelpCircle className="w-3.5 h-3.5 mr-1" />
-            {!seriesState.enabled && 'Rules'}
+            Rules
           </Button>
           
           <Button
             variant="ghost"
             size="sm"
             onClick={handleEditCardsClick}
-            className={seriesState.enabled 
-              ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-              : "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
-            }
+            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
           >
             <Settings className="w-3.5 h-3.5 mr-1" />
-            {!seriesState.enabled && 'Edit'}
+            Edit
           </Button>
         </div>
-      </div>
+      )}
 
       {/* Zoom Dialog */}
       <Dialog open={showZoomDialog} onOpenChange={setShowZoomDialog}>
