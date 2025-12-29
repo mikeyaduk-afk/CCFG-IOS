@@ -234,7 +234,7 @@ export function RulesScreen({
                 <ZoomIn className="w-6 h-6 text-gold" />
               </div>
               <p className="text-white leading-relaxed">
-                Tap the <span className="text-gold font-bold">Zoom</span> button at the top of the game screen to adjust the board size so everyone can see the cards clearly.
+                Tap the <span className="text-gold font-bold">Zoom</span> button at the top of the game screen to adjust the board size.
               </p>
             </div>
           </section>
