@@ -66,6 +66,18 @@ export function Game() {
     }
   }, [hasFirstCardFlipped, phase, gameState.revealedActionCard, gameState.gameOver]);
 
+  // Pause tumbleweed while an action/sheriff popup is open.
+  // This prevents the idle timer from "counting" while players are on the popup.
+  useEffect(() => {
+    if (gameState.revealedActionCard && phase === 'playing') {
+      if (tumbleweedTimerRef.current) {
+        clearTimeout(tumbleweedTimerRef.current);
+        tumbleweedTimerRef.current = null;
+      }
+      setTumbleweedTrigger(false);
+    }
+  }, [gameState.revealedActionCard, phase]);
+
   // Start timer when showing victory/loss path (also counts as idle)
   useEffect(() => {
     if ((gameState.showingVictoryPath || gameState.showingLossPath) && hasFirstCardFlipped) {
