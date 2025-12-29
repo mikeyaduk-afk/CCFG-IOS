@@ -93,7 +93,7 @@ export const ActionReveal = memo(function ActionReveal({ card, currentPlayer, on
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col bg-background/60 backdrop-blur-xl">
+    <div className="fixed inset-0 z-[100] flex flex-col bg-background/80">
       {/* Sunset overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,15%,0.4)] via-transparent to-[hsl(35,70%,20%,0.3)] pointer-events-none" />
       

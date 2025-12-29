@@ -76,11 +76,12 @@ export const GameCard = memo(function GameCard({
     >
       <div
         className={cn(
-          'relative w-full h-full transition-transform duration-500 gpu-accelerated',
+          'relative w-full h-full transition-transform duration-500',
           'card-flip',
           // Only apply flip transform after dealing is complete
           !isDealing && card.isFlipped && 'flipped'
         )}
+        style={{ willChange: 'transform' }}
       >
         {/* Card Back */}
         <div className="card-back absolute inset-0 rounded-md overflow-hidden shadow-lg">
@@ -90,7 +91,8 @@ export const GameCard = memo(function GameCard({
             className="w-full h-full object-cover rounded-md"
             draggable={false}
             loading="eager"
-            decoding="async"
+            decoding="sync"
+            style={{ imageRendering: 'auto' }}
           />
         </div>
         
@@ -109,7 +111,8 @@ export const GameCard = memo(function GameCard({
               className="w-full h-full object-cover rounded-md"
               draggable={false}
               loading="eager"
-              decoding="async"
+              decoding="sync"
+              style={{ imageRendering: 'auto' }}
             />
           )}
           
