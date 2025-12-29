@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Play, Presentation } from 'lucide-react';
+import { ArrowLeft, Play, Presentation, ZoomIn } from 'lucide-react';
 import drawCard from '@/assets/cards/small/draw.png';
 import drinkCard from '@/assets/cards/small/drink.png';
 import stickemCard from '@/assets/cards/small/stickem.png';
@@ -224,6 +224,19 @@ export function RulesScreen({
             <p className="text-white leading-relaxed">
               Got an odd number of players? Appoint a <span className="text-gold font-bold">Deputy</span>! The Deputy's job is to judge which posse won each action card.
             </p>
+          </section>
+
+          {/* Zoom Tip */}
+          <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
+            <h2 className="font-western text-xl text-primary mb-2">🔍 CAN'T SEE THE BOARD?</h2>
+            <div className="flex items-start gap-3">
+              <div className="shrink-0 p-2 bg-card rounded-lg border border-gold/30">
+                <ZoomIn className="w-6 h-6 text-gold" />
+              </div>
+              <p className="text-white leading-relaxed">
+                Tap the <span className="text-gold font-bold">Zoom</span> button at the top of the game screen to adjust the board size so everyone can see the cards clearly.
+              </p>
+            </div>
           </section>
         </div>
 
