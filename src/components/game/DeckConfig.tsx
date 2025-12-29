@@ -58,7 +58,7 @@ const gameModes: GameModeOption[] = [
   { id: 'classic', name: 'Classic', description: 'The original wild west showdown' },
   { id: 'drinking', name: 'Drinking', description: 'Double the drinking action!' },
   { id: 'law', name: 'I Am The Law', description: 'Double Sheriffs but everytime you flip one they get discarded' },
-  { id: 'luck', name: 'Luck of the Draw', description: 'No actions except Draw!' },
+  { id: 'luck', name: 'Luck of the Draw', description: 'No actions except draw! (finger guns)' },
   { id: 'custom', name: 'Custom', description: 'Build your own deck (must be at least 16 cards)' },
 ];
 
