@@ -15,6 +15,7 @@ import startgameSfx from '@/assets/sfx/startgame.wav';
 import menuSfx from '@/assets/sfx/menu.wav';
 import claimgoldSfx from '@/assets/sfx/claimgold.wav';
 import losepathSfx from '@/assets/sfx/losepath.wav';
+import howdySfx from '@/assets/sfx/audiodesc-select.mp3';
 
 // Import voice announcement files
 import voiceDrawSfx from '@/assets/sfx/voice/draw.mp3';
@@ -42,6 +43,7 @@ export type SoundEffect =
   | 'losepath'
   | 'pathway'
   | 'ride'
+  | 'howdy'
   | 'voice_stickem'
   | 'voice_draw'
   | 'voice_lasso'
@@ -67,6 +69,7 @@ const soundFiles: Record<SoundEffect, string> = {
   losepath: losepathSfx,
   pathway: stickemSfx, // Placeholder - pathway doesn't have a regular sfx
   ride: rideSfx,
+  howdy: howdySfx,
   voice_stickem: voiceStickemSfx,
   voice_draw: voiceDrawSfx,
   voice_lasso: voiceLassoSfx,
@@ -94,6 +97,7 @@ const soundVolumes: Record<SoundEffect, number> = {
   selectmode: 0.5,
   startgame: 0.6,
   rules: 0.5,
+  howdy: 0.7,
   
   // Game event sounds
   gameover: 0.6,
