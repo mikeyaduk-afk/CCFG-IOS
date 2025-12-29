@@ -175,10 +175,15 @@ export function Game() {
 
   // Play sound when victory path is shown
   useEffect(() => {
-    if (gameState.showingVictoryPath) {
-      playWinSound(gameState.winner!);
+    if (gameState.showingVictoryPath && gameState.winner) {
+      // Check if this win makes them the series champion (2nd win in best of 3)
+      const isSeriesChampion = seriesState.enabled && (
+        (gameState.winner === 1 && seriesState.scores.posse1 === 1) ||
+        (gameState.winner === 2 && seriesState.scores.posse2 === 1)
+      );
+      playWinSound(gameState.winner, isSeriesChampion);
     }
-  }, [gameState.showingVictoryPath, playWinSound, gameState.winner]);
+  }, [gameState.showingVictoryPath, playWinSound, gameState.winner, seriesState.enabled, seriesState.scores.posse1, seriesState.scores.posse2]);
 
   // Play sound when loss path is shown
   useEffect(() => {
