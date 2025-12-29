@@ -457,12 +457,12 @@
     0%, 100% {
       box-shadow: 0 0 8px 2px hsl(120 60% 45% / 0.4),
                   0 0 16px 3px hsl(120 60% 45% / 0.25);
-      transform: scale(1);
+      filter: brightness(1);
     }
     50% {
       box-shadow: 0 0 14px 3px hsl(120 60% 45% / 0.65),
                   0 0 28px 6px hsl(120 60% 45% / 0.4);
-      transform: scale(1.02);
+      filter: brightness(1.05);
     }
   }
 
@@ -475,12 +475,12 @@
     0%, 100% {
       box-shadow: 0 0 8px 2px hsl(0 60% 45% / 0.4),
                   0 0 16px 3px hsl(0 60% 45% / 0.25);
-      transform: scale(1);
+      filter: brightness(1);
     }
     50% {
       box-shadow: 0 0 14px 3px hsl(0 60% 45% / 0.65),
                   0 0 28px 6px hsl(0 60% 45% / 0.4);
-      transform: scale(1.02);
+      filter: brightness(1.05);
     }
   }
 
