@@ -160,37 +160,39 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
 
       {/* Card display with navigation */}
       <div className="flex-1 flex items-center justify-center px-4 relative">
-        {/* Left arrow */}
+        {/* Left arrow - fixed position */}
         <button
           onClick={goPrev}
-          className="absolute left-2 z-10 p-3 rounded-full bg-card/80 border border-border hover:bg-card hover:border-gold transition-all active:scale-95"
+          className="absolute left-2 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-card/80 border border-border hover:bg-card hover:border-gold transition-all active:scale-95"
         >
           <ChevronLeft className="w-8 h-8 text-gold" />
         </button>
 
-        {/* Card */}
-        <div className="flex flex-col items-center gap-4">
+        {/* Card - fixed height container to prevent jumping */}
+        <div className="flex flex-col items-center" style={{ height: '420px' }}>
           <img
             src={currentCard.image}
             alt={currentCard.name}
             className="w-56 h-80 sm:w-52 sm:h-[19rem] md:w-56 md:h-80 lg:w-64 lg:h-96 rounded-xl object-cover shadow-2xl shadow-black/50 border-4 border-gold/30"
           />
-          {/* Audio button below card - only show for trail card when voice audio is enabled, or always for other cards */}
-          {(currentCard.id !== 'pathway' || useVoiceAudio) && (
-            <button
-              onClick={playCardAudio}
-              className="bg-black/70 px-6 py-3 rounded-full flex items-center gap-2 hover:bg-black/90 transition-colors active:scale-95"
-            >
-              <Volume2 className="w-5 h-5 text-gold animate-pulse" />
-              <span className="text-sm text-sand/80">Tap to hear</span>
-            </button>
-          )}
+          {/* Audio button below card - fixed height container */}
+          <div className="h-16 flex items-center justify-center mt-4">
+            {(currentCard.id !== 'pathway' || useVoiceAudio) && (
+              <button
+                onClick={playCardAudio}
+                className="bg-black/70 px-6 py-3 rounded-full flex items-center gap-2 hover:bg-black/90 transition-colors active:scale-95"
+              >
+                <Volume2 className="w-5 h-5 text-gold animate-pulse" />
+                <span className="text-sm text-sand/80">Tap to hear</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Right arrow */}
+        {/* Right arrow - fixed position */}
         <button
           onClick={goNext}
-          className="absolute right-2 z-10 p-3 rounded-full bg-card/80 border border-border hover:bg-card hover:border-gold transition-all active:scale-95"
+          className="absolute right-2 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-card/80 border border-border hover:bg-card hover:border-gold transition-all active:scale-95"
         >
           <ChevronRight className="w-8 h-8 text-gold" />
         </button>
@@ -212,20 +214,19 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
         ))}
       </div>
 
-      {/* Bottom info */}
+      {/* Bottom info - fixed height container to prevent layout jumping */}
       <div className="pb-6 px-6 text-center space-y-3">
-        {/* Only show card name/description for action cards */}
-        {currentCard.type === 'action' && (
-          <div>
-            <h2 className={cn("font-title text-3xl mb-1", currentCard.color)}>
-              {currentCard.name}
-            </h2>
-            <p className="text-white/80 text-lg">{currentCard.description}</p>
-          </div>
-        )}
-
-        {/* Spacer to keep button position consistent when no text shown */}
-        {currentCard.type !== 'action' && <div className="h-16" />}
+        {/* Fixed height container for card name/description */}
+        <div className="h-20 flex flex-col items-center justify-center">
+          {currentCard.type === 'action' && (
+            <>
+              <h2 className={cn("font-title text-3xl mb-1", currentCard.color)}>
+                {currentCard.name}
+              </h2>
+              <p className="text-white/80 text-lg">{currentCard.description}</p>
+            </>
+          )}
+        </div>
 
         {/* Audio description toggle */}
         <div className="flex items-center justify-center gap-3">
