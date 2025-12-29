@@ -310,26 +310,32 @@ export function Game() {
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
       
       {/* Top Bar */}
-      <div className="flex items-center justify-between px-1 py-1 shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent">
-        <div className="flex">
+      <div className={`flex items-center justify-between shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent ${seriesState.enabled ? 'px-1 py-1' : 'p-2'}`}>
+        <div className={seriesState.enabled ? 'flex' : 'flex gap-1'}>
           <Button
             variant="ghost"
             size="sm"
             onClick={handleGoToTitle}
-            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+            className={seriesState.enabled 
+              ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+              : "text-sand/70 hover:text-gold font-western"
+            }
           >
-            <Home className="w-3.5 h-3.5 sm:mr-1" />
-            <span className="hidden sm:inline">Menu</span>
+            <Home className={seriesState.enabled ? "w-3.5 h-3.5" : "w-4 h-4 mr-1"} />
+            {!seriesState.enabled && 'Menu'}
           </Button>
           
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setShowZoomDialog(true)}
-            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+            className={seriesState.enabled 
+              ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+              : "text-sand/70 hover:text-gold font-western"
+            }
           >
-            <ZoomIn className="w-3.5 h-3.5 sm:mr-1" />
-            <span className="hidden sm:inline">Zoom</span>
+            <ZoomIn className={seriesState.enabled ? "w-3.5 h-3.5" : "w-4 h-4 mr-1"} />
+            {!seriesState.enabled && 'Zoom'}
           </Button>
         </div>
         
@@ -342,15 +348,15 @@ export function Game() {
           </div>
         )}
 
-        {/* Sheriff Tracker for Law mode - only show if no series display or alongside it */}
+        {/* Sheriff Tracker for Law mode - only show if no series display */}
         {gameMode === 'law' && !seriesState.enabled && (
-          <div className="flex items-center gap-1.5 px-2 py-0.5 bg-card rounded-lg border border-border">
-            <span className="text-[10px] text-muted-foreground">Sheriffs:</span>
-            <span className="font-western text-gold text-sm">{remainingSheriffs}</span>
+          <div className="flex items-center gap-2 px-3 py-1 bg-card rounded-lg border border-border">
+            <span className="text-xs text-muted-foreground">Sheriffs Left:</span>
+            <span className="font-western text-gold text-lg">{remainingSheriffs}</span>
           </div>
         )}
 
-        <div className="flex">
+        <div className={seriesState.enabled ? 'flex' : 'flex gap-1'}>
           {/* Sheriff counter for law mode when series is active */}
           {gameMode === 'law' && seriesState.enabled && (
             <div className="flex items-center gap-0.5 px-1.5 py-0.5 bg-card/50 rounded border border-border mr-0.5">
@@ -363,20 +369,26 @@ export function Game() {
             variant="ghost"
             size="sm"
             onClick={handleRulesClick}
-            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+            className={seriesState.enabled 
+              ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+              : "text-sand/70 hover:text-gold font-western"
+            }
           >
-            <HelpCircle className="w-3.5 h-3.5 sm:mr-1" />
-            <span className="hidden sm:inline">Rules</span>
+            <HelpCircle className={seriesState.enabled ? "w-3.5 h-3.5" : "w-4 h-4 mr-1"} />
+            {!seriesState.enabled && 'Rules'}
           </Button>
           
           <Button
             variant="ghost"
             size="sm"
             onClick={handleEditCardsClick}
-            className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+            className={seriesState.enabled 
+              ? "text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7"
+              : "text-sand/70 hover:text-gold font-western"
+            }
           >
-            <Settings className="w-3.5 h-3.5 sm:mr-1" />
-            <span className="hidden sm:inline">Edit</span>
+            <Settings className={seriesState.enabled ? "w-3.5 h-3.5" : "w-4 h-4 mr-1"} />
+            {!seriesState.enabled && 'Edit'}
           </Button>
         </div>
       </div>
