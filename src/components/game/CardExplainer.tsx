@@ -248,7 +248,13 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
             <Checkbox
               id="voice-audio-explainer"
               checked={useVoiceAudio}
-              onCheckedChange={(checked) => setUseVoiceAudio(checked === true)}
+              onCheckedChange={(checked) => {
+                const isChecked = checked === true;
+                setUseVoiceAudio(isChecked);
+                if (isChecked) {
+                  playSound('menu');
+                }
+              }}
               className="h-4 w-4 border-gold/50 data-[state=checked]:bg-gold data-[state=checked]:border-gold"
             />
             <label 

@@ -49,51 +49,56 @@ export function Game() {
   const { imagesLoaded, loadProgress } = useImagePreloader();
   const { playSound, playCardSound, playWinSound } = useSoundEffects(audioSettings);
 
-  // Reset tumbleweed timer
+  // Reset tumbleweed timer - only called when we want to start/restart the idle timer
   const resetTumbleweedTimer = useCallback(() => {
+    // Always clear existing timer first
     if (tumbleweedTimerRef.current) {
       clearTimeout(tumbleweedTimerRef.current);
       tumbleweedTimerRef.current = null;
     }
     setTumbleweedTrigger(false);
     
-    // Only start timer if we're in playing phase, first card has been flipped, 
-    // no action is revealed, and game is not over
-    if (hasFirstCardFlipped && phase === 'playing' && !gameState.revealedActionCard && !gameState.gameOver) {
+    // Only start timer if ALL conditions are met:
+    // 1. At least one card has been flipped
+    // 2. We're in playing phase
+    // 3. No action/sheriff popup is showing
+    // 4. Game is not over
+    // 5. Not showing victory/loss path
+    const canStartTimer = 
+      hasFirstCardFlipped && 
+      phase === 'playing' && 
+      !gameState.revealedActionCard && 
+      !gameState.gameOver &&
+      !gameState.showingVictoryPath &&
+      !gameState.showingLossPath;
+    
+    if (canStartTimer) {
       tumbleweedTimerRef.current = window.setTimeout(() => {
         setTumbleweedTrigger(true);
       }, TUMBLEWEED_IDLE_TIMEOUT);
     }
-  }, [hasFirstCardFlipped, phase, gameState.revealedActionCard, gameState.gameOver]);
+  }, [hasFirstCardFlipped, phase, gameState.revealedActionCard, gameState.gameOver, gameState.showingVictoryPath, gameState.showingLossPath]);
 
-  // Pause tumbleweed while an action/sheriff popup is open.
-  // This prevents the idle timer from "counting" while players are on the popup.
+  // Stop tumbleweed timer when action/sheriff popup appears or game ends
   useEffect(() => {
-    if (gameState.revealedActionCard && phase === 'playing') {
+    if (gameState.revealedActionCard || gameState.gameOver || gameState.showingVictoryPath || gameState.showingLossPath) {
       if (tumbleweedTimerRef.current) {
         clearTimeout(tumbleweedTimerRef.current);
         tumbleweedTimerRef.current = null;
       }
       setTumbleweedTrigger(false);
     }
-  }, [gameState.revealedActionCard, phase]);
-
-  // Start timer when showing victory/loss path (also counts as idle)
-  useEffect(() => {
-    if ((gameState.showingVictoryPath || gameState.showingLossPath) && hasFirstCardFlipped) {
-      resetTumbleweedTimer();
-    }
-  }, [gameState.showingVictoryPath, gameState.showingLossPath, hasFirstCardFlipped, resetTumbleweedTimer]);
+  }, [gameState.revealedActionCard, gameState.gameOver, gameState.showingVictoryPath, gameState.showingLossPath]);
 
   // Reset timer when action card is dismissed (only if we had an action card before)
   const prevRevealedActionCard = useRef(gameState.revealedActionCard);
   useEffect(() => {
     // Only reset timer if we're transitioning FROM having an action card TO not having one
-    if (prevRevealedActionCard.current && !gameState.revealedActionCard && hasFirstCardFlipped && phase === 'playing') {
+    if (prevRevealedActionCard.current && !gameState.revealedActionCard && hasFirstCardFlipped && phase === 'playing' && !gameState.gameOver) {
       resetTumbleweedTimer();
     }
     prevRevealedActionCard.current = gameState.revealedActionCard;
-  }, [gameState.revealedActionCard, hasFirstCardFlipped, phase, resetTumbleweedTimer]);
+  }, [gameState.revealedActionCard, hasFirstCardFlipped, phase, gameState.gameOver, resetTumbleweedTimer]);
 
   // Cleanup timer on unmount
   useEffect(() => {
@@ -557,7 +562,10 @@ export function Game() {
               </Button>
             </div>
             <Button 
-              onClick={() => setShowZoomDialog(false)}
+              onClick={() => {
+                playSound('menu');
+                setShowZoomDialog(false);
+              }}
               className="w-full bg-gold hover:bg-gold/90 text-background font-western"
             >
               OK
