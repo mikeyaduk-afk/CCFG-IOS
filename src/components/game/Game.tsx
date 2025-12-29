@@ -310,7 +310,7 @@ export function Game() {
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
       
       {/* Top Bar */}
-      <div className={`flex items-center justify-between shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent ${seriesState.enabled ? 'px-1 py-1' : 'p-2'}`}>
+      <div className="flex items-center justify-between px-1 py-1 shrink-0 relative z-20 bg-gradient-to-b from-card/80 to-transparent">
         <div className={seriesState.enabled ? 'flex' : 'flex gap-1'}>
           <Button
             variant="ghost"
