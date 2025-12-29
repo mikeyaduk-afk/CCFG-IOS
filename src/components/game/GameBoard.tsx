@@ -160,7 +160,7 @@ export const GameBoard = memo(function GameBoard({
         {!hideTeamLabels && (
           <div 
             className={cn(
-              "absolute top-0 right-2 font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
+              "absolute top-0 right-[15%] font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
               currentPlayer === topTeam ? (topTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50"
             )}
             style={{ transform: 'rotate(180deg)' }}
@@ -202,7 +202,7 @@ export const GameBoard = memo(function GameBoard({
         {!hideTeamLabels && (
           <div 
             className={cn(
-              "absolute bottom-0 left-2 font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
+              "absolute bottom-0 left-[15%] font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
               currentPlayer === bottomTeam ? (bottomTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50"
             )}
           >

@@ -252,7 +252,7 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
                 const isChecked = checked === true;
                 setUseVoiceAudio(isChecked);
                 if (isChecked) {
-                  playSound('menu');
+                  playSound('howdy');
                 }
               }}
               className="h-4 w-4 border-gold/50 data-[state=checked]:bg-gold data-[state=checked]:border-gold"
