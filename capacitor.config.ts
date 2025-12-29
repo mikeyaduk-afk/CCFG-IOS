@@ -4,33 +4,53 @@ const config: CapacitorConfig = {
   appId: 'com.cardycardyflip.game',
   appName: 'Cardy Cardy Flip',
   webDir: 'dist',
+  bundledWebRuntime: false,
   plugins: {
     SplashScreen: {
       launchShowDuration: 2000,
-      backgroundColor: '#1a1a2e',
+      launchAutoHide: true,
+      backgroundColor: '#1a0f0a',
       showSpinner: false,
       splashFullScreen: true,
-      splashImmersive: true
+      splashImmersive: true,
+      androidScaleType: 'CENTER_CROP',
+      layoutName: 'launch_screen',
+      useDialog: false
     },
     StatusBar: {
-      style: 'dark',
-      backgroundColor: '#1a1a2e'
+      style: 'DARK',
+      backgroundColor: '#1a0f0a',
+      overlaysWebView: false
     },
     Keyboard: {
       resize: 'body',
       resizeOnFullScreen: true
+    },
+    CapacitorHttp: {
+      enabled: true
     }
   },
   android: {
     allowMixedContent: false,
     captureInput: true,
-    webContentsDebuggingEnabled: false
+    webContentsDebuggingEnabled: false,
+    backgroundColor: '#1a0f0a',
+    buildOptions: {
+      keystorePath: undefined,
+      keystoreAlias: undefined
+    }
   },
   ios: {
     contentInset: 'automatic',
     allowsLinkPreview: false,
     scrollEnabled: false,
-    preferredContentMode: 'mobile'
+    preferredContentMode: 'mobile',
+    backgroundColor: '#1a0f0a',
+    scheme: 'CardyCardyFlip'
+  },
+  server: {
+    androidScheme: 'https',
+    iosScheme: 'capacitor'
   }
 };
 
