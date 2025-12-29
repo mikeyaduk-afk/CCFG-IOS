@@ -184,10 +184,20 @@ export function Game() {
   };
 
   const handlePlayAgain = () => {
-    playSound('menu');
-    // Reset series state and go to config menu to start a new game
+    // After a completed series, go to config menu for a fresh start
+    if (seriesState.isComplete) {
+      playSound('menu');
+      setSeriesState(INITIAL_SERIES_STATE);
+      setPhase('config');
+      return;
+    }
+    
+    // For single games, restart with same deck
+    playSound('startgame');
     setSeriesState(INITIAL_SERIES_STATE);
-    setPhase('config');
+    const loser = gameState.winner === 1 ? 2 : 1;
+    setIsDealing(true);
+    resetGame(loser);
   };
 
   const handleContinueSameDeck = () => {
