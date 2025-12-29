@@ -22,8 +22,8 @@ function useAutoScale() {
   return 0.75; // 75% for game screen
 }
 
-// Tumbleweed idle timer - 8 seconds
-const TUMBLEWEED_IDLE_TIMEOUT = 8000;
+// Tumbleweed idle timer - 20 seconds
+const TUMBLEWEED_IDLE_TIMEOUT = 20000;
 
 export function Game() {
   const [phase, setPhase] = useState<GamePhase>('title');
@@ -73,11 +73,14 @@ export function Game() {
     }
   }, [gameState.showingVictoryPath, gameState.showingLossPath, hasFirstCardFlipped, resetTumbleweedTimer]);
 
-  // Reset timer when action card is dismissed
+  // Reset timer when action card is dismissed (only if we had an action card before)
+  const prevRevealedActionCard = useRef(gameState.revealedActionCard);
   useEffect(() => {
-    if (!gameState.revealedActionCard && hasFirstCardFlipped && phase === 'playing') {
+    // Only reset timer if we're transitioning FROM having an action card TO not having one
+    if (prevRevealedActionCard.current && !gameState.revealedActionCard && hasFirstCardFlipped && phase === 'playing') {
       resetTumbleweedTimer();
     }
+    prevRevealedActionCard.current = gameState.revealedActionCard;
   }, [gameState.revealedActionCard, hasFirstCardFlipped, phase, resetTumbleweedTimer]);
 
   // Cleanup timer on unmount
