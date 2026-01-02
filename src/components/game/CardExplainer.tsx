@@ -175,12 +175,12 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
           <ChevronLeft className="w-8 h-8 text-gold" />
         </button>
 
-        {/* Card - fixed height container to prevent jumping */}
-        <div className="flex flex-col items-center" style={{ height: '420px' }}>
+        {/* Card - scales based on viewport for showing to friends on tablets */}
+        <div className="flex flex-col items-center justify-center flex-1">
           <img
             src={currentCard.image}
             alt={currentCard.name}
-            className="w-56 h-80 sm:w-52 sm:h-[19rem] md:w-56 md:h-80 lg:w-64 lg:h-96 rounded-xl object-cover shadow-2xl shadow-black/50 border-4 border-gold/30"
+            className="w-[55vw] max-w-[280px] sm:w-[45vw] sm:max-w-[320px] md:w-[40vw] md:max-w-[380px] lg:w-[35vw] lg:max-w-[420px] aspect-[2/3] rounded-xl object-cover shadow-2xl shadow-black/50 border-4 border-gold/30"
           />
           {/* Audio button below card - fixed height container */}
           <div className="h-16 flex items-center justify-center mt-4">

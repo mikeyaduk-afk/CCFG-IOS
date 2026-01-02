@@ -35,32 +35,21 @@ interface BoardRevealProps {
   onBack: () => void;
 }
 
-// Get gap class based on row size
 const getRowGapClass = (rowSize: number): string => {
   switch (rowSize) {
-    case 2:
-      return 'gap-6 sm:gap-12 md:gap-20';
-    case 3:
-      return 'gap-4 sm:gap-8 md:gap-12';
-    case 4:
-      return 'gap-3 sm:gap-6 md:gap-10';
-    default:
-      return 'gap-2 sm:gap-4 md:gap-6';
+    case 2: return 'gap-6 sm:gap-12 md:gap-20';
+    case 3: return 'gap-4 sm:gap-8 md:gap-12';
+    case 4: return 'gap-3 sm:gap-6 md:gap-10';
+    default: return 'gap-2 sm:gap-4 md:gap-6';
   }
 };
-
-// Fixed auto scale for reveal screen
-function useAutoScale() {
-  return 1.0; // 100% for reveal screen
-}
 
 export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
   function BoardReveal({ cards, victoryPathCards, winner, onBack }, ref) {
     const victoryPathSet = useMemo(() => new Set(victoryPathCards), [victoryPathCards]);
     const [showZoomDialog, setShowZoomDialog] = useState(false);
     const [zoomLevel, setZoomLevel] = useState<number | null>(null);
-    const autoScale = useAutoScale();
-    const currentZoom = zoomLevel ?? autoScale;
+    const currentZoom = zoomLevel ?? 1.0;
     const { playSound } = useSoundEffects();
 
     const handleBack = () => {
@@ -73,159 +62,142 @@ export const BoardReveal = memo(forwardRef<HTMLDivElement, BoardRevealProps>(
       setShowZoomDialog(true);
     };
 
-    // Organize cards by row
     const cardsByRow = useMemo(() => {
       const result: Card[][] = [];
       let cardIndex = 0;
-      
       BOARD_LAYOUT.forEach((cardsInRow, rowIndex) => {
         result[rowIndex] = [];
         for (let i = 0; i < cardsInRow; i++) {
-          if (cards[cardIndex]) {
-            result[rowIndex].push(cards[cardIndex]);
-          }
+          if (cards[cardIndex]) result[rowIndex].push(cards[cardIndex]);
           cardIndex++;
         }
       });
-      
       return result;
     }, [cards]);
 
+    const winnerRingColor = winner === 1 
+      ? "ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.6)]" 
+      : "ring-blue-500 shadow-[0_0_20px_rgba(59,130,246,0.6)]";
 
-  const loser = winner === 1 ? 2 : 1;
-  
-  // Winner color classes
-  const winnerRingColor = winner === 1 
-    ? "ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.6)]" 
-    : "ring-blue-500 shadow-[0_0_20px_rgba(59,130,246,0.6)]";
-
-  return (
-    <div 
-      ref={ref}
-      className="fixed inset-0 z-[60] flex flex-col bg-gradient-to-b from-[hsl(25,50%,8%)] via-background to-[hsl(15,60%,10%)] p-4 overflow-y-auto animate-[fade-in_0.2s_ease-out]"
-    >
-      {/* Back button and title */}
-      <div className="mb-4 shrink-0 flex items-center justify-between">
-        <button
-          onClick={handleBack}
-          className="flex items-center gap-2 text-sand hover:text-gold transition-colors font-western text-lg"
-        >
-          <ArrowLeft className="w-8 h-8" />
-          <span>Back</span>
-        </button>
-        
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleOpenZoom}
-          className="text-sand/70 hover:text-gold font-western shrink-0"
-        >
-          <ZoomIn className="w-4 h-4 mr-1" />
-          Zoom
-        </Button>
-      </div>
-
-      {/* Zoom Dialog */}
-      <Dialog open={showZoomDialog} onOpenChange={setShowZoomDialog}>
-        <DialogContent className="sm:max-w-md bg-card/95 backdrop-blur-sm border-border" overlayClassName="bg-black/20">
-          <DialogHeader>
-            <DialogTitle className="font-western text-gold text-xl">Adjust Board Size</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-6 py-4">
-            <div className="flex items-center gap-4">
-              <ZoomOut className="w-5 h-5 text-muted-foreground shrink-0" />
-              <Slider
-                value={[currentZoom]}
-                onValueChange={([v]) => setZoomLevel(v)}
-                min={0.3}
-                max={1.5}
-                step={0.01}
-                className="flex-1"
-              />
-              <ZoomIn className="w-5 h-5 text-muted-foreground shrink-0" />
-            </div>
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">
-                Current: {Math.round(currentZoom * 100)}%
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setZoomLevel(null)}
-                disabled={zoomLevel === null}
-                className="text-gold hover:text-gold/80"
-              >
-                <RotateCcw className="w-4 h-4 mr-1" />
-                Reset to Auto
-              </Button>
-            </div>
-            <Button 
-              onClick={() => setShowZoomDialog(false)}
-              className="w-full bg-gold hover:bg-gold/90 text-background font-western"
-            >
-              OK
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Board display */}
+    return (
       <div 
-        className="flex-1 flex flex-col items-center justify-center gap-2 sm:gap-3 min-h-0"
-        style={{ 
-          transform: `scale(${currentZoom})`,
-          transformOrigin: 'center center',
+        ref={ref}
+        className="fixed inset-0 z-[60] flex flex-col bg-background p-4 overflow-hidden animate-[fade-in_0.2s_ease-out]"
+        style={{
+          background: 'linear-gradient(to bottom, hsl(25, 50%, 8%), hsl(25, 40%, 5%), hsl(15, 60%, 10%))'
         }}
       >
-        {/* Team 2 label - right way up on this screen */}
-        <div 
-          className={cn(
-            "font-western text-lg mb-2 flex items-center gap-2",
-            winner === 2 ? "text-player2" : "text-player2 opacity-70",
-          )}
-        >
-          {winner === 2 ? "🤠 Blue Posse 🤠" : "💀 Blue Posse 💀"}
+        {/* Header - Stays fixed and unscaled */}
+        <div className="mb-4 shrink-0 flex items-center justify-between z-[70]">
+          <button
+            onClick={handleBack}
+            className="flex items-center gap-2 text-sand hover:text-gold transition-colors font-western text-lg"
+          >
+            <ArrowLeft className="w-8 h-8" />
+            <span>Back</span>
+          </button>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleOpenZoom}
+            className="text-sand/70 hover:text-gold font-western shrink-0"
+          >
+            <ZoomIn className="w-4 h-4 mr-1" />
+            Zoom
+          </Button>
         </div>
 
-        {cardsByRow.map((rowCards, rowIndex) => (
-          <div 
-            key={rowIndex} 
-            className={`flex items-center justify-center ${getRowGapClass(rowCards.length)}`}
+        {/* Zoom Dialog */}
+        <Dialog open={showZoomDialog} onOpenChange={setShowZoomDialog}>
+          <DialogContent 
+            className="sm:max-w-md bg-card/95 backdrop-blur-sm border-border z-[100] animate-none" 
+            overlayClassName="bg-black/60 backdrop-blur-[2px] animate-none"
           >
-            {rowCards.map((card) => {
-              const isWinningPath = victoryPathSet.has(card.id);
-              
-              return (
-                <div
-                  key={card.id}
-                  className={cn(
-                    "relative rounded-lg overflow-hidden transition-all duration-300",
-                    "w-14 h-20 sm:w-16 sm:h-24 md:w-20 md:h-28",
-                    isWinningPath && `ring-4 scale-110 z-10 ${winnerRingColor}`,
-                    !isWinningPath && "opacity-60"
-                  )}
+            <DialogHeader>
+              <DialogTitle className="font-western text-gold text-xl">Adjust Reveal Size</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6 py-4">
+              <div className="flex items-center gap-4">
+                <ZoomOut className="w-5 h-5 text-muted-foreground shrink-0" />
+                <Slider
+                  value={[currentZoom]}
+                  onValueChange={([v]) => setZoomLevel(v)}
+                  min={0.3}
+                  max={1.5}
+                  step={0.01}
+                  className="flex-1"
+                />
+                <ZoomIn className="w-5 h-5 text-muted-foreground shrink-0" />
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">
+                  Current: {Math.round(currentZoom * 100)}%
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setZoomLevel(null)}
+                  disabled={zoomLevel === null}
+                  className="text-gold hover:text-gold/80"
                 >
-                  <img
-                    src={cardImages[card.type]}
-                    alt={card.type}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              );
-            })}
-          </div>
-        ))}
+                  <RotateCcw className="w-4 h-4 mr-1" />
+                  Reset
+                </Button>
+              </div>
+              <Button 
+                onClick={() => {
+                  playSound('menu');
+                  setShowZoomDialog(false);
+                }}
+                className="w-full bg-gold hover:bg-gold/90 text-background font-western"
+              >
+                OK
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
-        {/* Team 1 label */}
-        <div 
-          className={cn(
-            "font-western text-lg mt-2 flex items-center gap-2",
-            winner === 1 ? "text-player1" : "text-player1 opacity-70",
-          )}
-        >
-          {winner === 1 ? "🤠 Red Posse 🤠" : "💀 Red Posse 💀"}
+        {/* Board display */}
+        <div className="flex-1 flex flex-col items-center justify-center overflow-auto pointer-events-none">
+          <div 
+            className="flex flex-col items-center justify-center gap-2 sm:gap-3 pointer-events-auto"
+            style={{ 
+              transform: `scale(${currentZoom}) translateZ(0)`,
+              transformOrigin: 'center center',
+              willChange: 'transform'
+            }}
+          >
+            <div className={cn("font-western text-lg mb-2 flex items-center gap-2", winner === 2 ? "text-player2" : "text-player2 opacity-70")}>
+              {winner === 2 ? "🤠 Blue Posse 🤠" : "💀 Blue Posse 💀"}
+            </div>
+
+            {cardsByRow.map((rowCards, rowIndex) => (
+              <div key={rowIndex} className={`flex items-center justify-center ${getRowGapClass(rowCards.length)}`}>
+                {rowCards.map((card) => {
+                  const isWinningPath = victoryPathSet.has(card.id);
+                  return (
+                    <div
+                      key={card.id}
+                      className={cn(
+                        "relative rounded-lg overflow-hidden transition-all duration-300",
+                        "w-14 h-20 sm:w-16 sm:h-24 md:w-20 md:h-28",
+                        isWinningPath && `ring-4 scale-110 z-10 ${winnerRingColor}`,
+                        !isWinningPath && "opacity-60"
+                      )}
+                    >
+                      <img src={cardImages[card.type]} alt={card.type} className="w-full h-full object-cover" />
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+
+            <div className={cn("font-western text-lg mt-2 flex items-center gap-2", winner === 1 ? "text-player1" : "text-player1 opacity-70")}>
+              {winner === 1 ? "🤠 Red Posse 🤠" : "💀 Red Posse 💀"}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
 }));

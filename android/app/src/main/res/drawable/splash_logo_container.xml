@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Background of the icon (fills the area) -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#EBD59B" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+
+    <!-- Subtle Glow/Border -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <stroke android:width="2dp" android:color="#FFD700" />
+        </shape>
+    </item>
+
+    <!-- The Skeleton Cowboy Logo -->
+    <!-- Increased from 64dp to 84dp to fill more of the safe zone -->
+    <item 
+        android:width="84dp" 
+        android:height="84dp" 
+        android:gravity="center">
+        <bitmap
+            android:src="@drawable/splash"
+            android:filter="true"
+            android:mipMap="true" />
+    </item>
+</layer-list>

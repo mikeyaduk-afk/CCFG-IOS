@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cardy Cardy Flip Game</string>
+    <string name="title_activity_main">Cardy Cardy Flip Game</string>
+    <string name="package_name">com.gingerbreadlamb.cardycardyflipgame</string>
+    <string name="custom_url_scheme">com.gingerbreadlamb.cardycardyflipgame</string>
+</resources>

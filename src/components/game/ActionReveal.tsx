@@ -1,6 +1,6 @@
-import { Card } from '@/types/game';
+import { Card, AudioSettings } from '@/types/game';
 import { cn } from '@/lib/utils';
-import { useMemo, memo, forwardRef } from 'react';
+import { useMemo, memo } from 'react';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 import drawCard from '@/assets/cards/draw.png';
@@ -19,7 +19,6 @@ const cardImages: Record<string, string> = {
   sheriff: sheriffCard,
 };
 
-// Card-specific colors for explosions
 const cardColors: Record<string, { primary: string; secondary: string; glow: string }> = {
   draw: { primary: 'hsl(5, 80%, 50%)', secondary: 'hsl(15, 90%, 60%)', glow: 'hsl(5, 80%, 50%)' },
   drink: { primary: 'hsl(28, 90%, 50%)', secondary: 'hsl(38, 100%, 60%)', glow: 'hsl(28, 90%, 50%)' },
@@ -34,9 +33,9 @@ interface ActionRevealProps {
   currentPlayer: 1 | 2;
   onPlayerClaim: (player: 1 | 2) => void;
   isGameWinningCard?: boolean;
+  audioSettings?: AudioSettings;
 }
 
-// Generate random particles for explosion
 const ExplosionParticles = memo(function ExplosionParticles({ color }: { color: string }) {
   const particles = useMemo(() => 
     Array.from({ length: 16 }, (_, i) => {
@@ -53,7 +52,7 @@ const ExplosionParticles = memo(function ExplosionParticles({ color }: { color: 
   );
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+    <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden z-30">
       {particles.map((p) => (
         <div
           key={p.id}
@@ -74,17 +73,19 @@ const ExplosionParticles = memo(function ExplosionParticles({ color }: { color: 
   );
 });
 
-export const ActionReveal = memo(function ActionReveal({ card, currentPlayer, onPlayerClaim, isGameWinningCard = false }: ActionRevealProps) {
-  const { playSound } = useSoundEffects();
+export const ActionReveal = memo(function ActionReveal({ 
+  card, 
+  currentPlayer, 
+  onPlayerClaim, 
+  isGameWinningCard = false,
+  audioSettings 
+}: ActionRevealProps) {
+  const { playSound } = useSoundEffects(audioSettings);
   const isSheriff = card.type === 'sheriff';
   const nextPlayer = currentPlayer === 1 ? 2 : 1;
   const colors = cardColors[card.type] || cardColors.sheriff;
 
   const handleClaim = (player: 1 | 2) => {
-    // Only play claimgold sound if:
-    // - Not a game-winning card (victory sound will play instead)
-    // - Not a sheriff card (turn ends, no celebration)
-    // - The claiming player is the current player (they won the action and continue)
     const playerWonAction = player === currentPlayer;
     if (!isGameWinningCard && !isSheriff && playerWonAction) {
       playSound('claimgold');
@@ -93,11 +94,14 @@ export const ActionReveal = memo(function ActionReveal({ card, currentPlayer, on
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col bg-background/80">
-      {/* Sunset overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,15%,0.4)] via-transparent to-[hsl(35,70%,20%,0.3)] pointer-events-none" />
+    <div className="fixed inset-0 z-[100] flex flex-col bg-background/95 gpu-accelerated overflow-hidden animate-in fade-in duration-200">
+      {/* Background Atmosphere */}
+      <div 
+        className="absolute inset-0 pointer-events-none opacity-30 blur-[120px]"
+        style={{ background: `radial-gradient(circle at center, ${colors.glow}, transparent 70%)` }}
+      />
       
-      {/* Player 2 Tap Zone (Top) - 70% size */}
+      {/* Player 2 Zone (Top) */}
       <button
         onClick={() => handleClaim(2)}
         onTouchEnd={(e) => {
@@ -105,9 +109,8 @@ export const ActionReveal = memo(function ActionReveal({ card, currentPlayer, on
           handleClaim(2);
         }}
         className={cn(
-          "flex-[0.4] flex flex-col items-center justify-center p-2 transition-all duration-200 relative touch-target game-element",
-          "active:bg-player2/40",
-          "border-t-4 border-player2/60"
+          "h-[20vh] flex flex-col items-center justify-center p-2 relative touch-target game-element z-50",
+          "active:bg-player2/40 border-t-4 border-player2/60"
         )}
         style={{ 
           transform: 'rotate(180deg)',
@@ -115,81 +118,46 @@ export const ActionReveal = memo(function ActionReveal({ card, currentPlayer, on
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-player2/15 to-transparent" />
-        <span 
-          className="font-western text-2xl sm:text-lg md:text-xl lg:text-2xl mb-1 relative z-10 text-sand"
-          style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}
-        >
+        <span className="font-western text-2xl mb-1 relative z-10 text-sand" style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}>
           {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 TAP IF YOU WON!'}
         </span>
-        <span 
-          className={cn(
-            "text-sm sm:text-xs md:text-sm font-western relative z-10",
-            isSheriff ? (nextPlayer === 2 ? "text-player2" : "text-player1") : "text-player2/80"
-          )}
-          style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
-        >
+        <span className="text-sm font-western relative z-10 text-player2/80" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
           {isSheriff ? `${nextPlayer === 1 ? 'Red' : 'Blue'} Posse's turn` : 'Blue Posse'}
         </span>
       </button>
 
-      {/* Card Display (Center) */}
-      <div className="flex-[2] flex flex-col items-center justify-center p-4 relative overflow-hidden z-20">
-        {/* Explosion Effects */}
+      {/* Central Card Area */}
+      <div className="flex-1 flex flex-col items-center justify-center p-4 relative overflow-hidden z-40">
         <ExplosionParticles color={colors.primary} />
         
-        {/* Central burst glow */}
         <div 
-          className="absolute w-80 h-80 rounded-full pointer-events-none"
-          style={{
-            background: `radial-gradient(circle, ${colors.glow}40 0%, transparent 70%)`,
-            animation: 'explosion-burst 0.6s ease-out forwards',
-          }}
-        />
-        
-        {/* Dramatic glow effect */}
-        <div 
-          className="absolute w-96 h-[32rem] rounded-3xl blur-[80px] pointer-events-none"
-          style={{ backgroundColor: `${colors.glow}30` }}
-        />
-        <div 
-          className="absolute w-72 h-[26rem] rounded-3xl blur-[40px] pointer-events-none"
-          style={{ backgroundColor: `${colors.primary}25` }}
+          className="absolute w-[500px] h-[500px] rounded-full blur-[100px] pointer-events-none z-0 opacity-40"
+          style={{ backgroundColor: colors.glow, animation: 'pulse 4s ease-in-out infinite' }}
         />
         
         <div 
-          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl relative z-30"
+          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl relative z-40 gpu-accelerated"
           style={{
-            animation: 'card-pop 0.15s ease-out, card-float 3s ease-in-out 0.15s infinite',
-            boxShadow: `0 0 60px ${colors.glow}50, 0 0 100px ${colors.glow}30, 0 20px 60px rgba(0,0,0,0.6)`,
-            border: `3px solid ${colors.primary}80`,
+            animation: 'card-pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), card-float 3s ease-in-out 0.25s infinite',
+            boxShadow: `0 0 80px ${colors.glow}60, 0 30px 80px rgba(0,0,0,0.8)`,
+            border: `4px solid ${colors.primary}90`,
           }}
         >
-          {/* Inner container to mask shimmer effect */}
           <div className="w-full h-full rounded-xl overflow-hidden relative">
-            {/* Animated card image */}
             <img
               src={cardImages[card.type]}
               alt={card.type}
               className="w-full h-full object-cover"
-              style={{
-                animation: 'card-sway 4s ease-in-out infinite, card-pulse 2s ease-in-out infinite',
-              }}
+              style={{ animation: 'card-sway 4s ease-in-out infinite' }}
               loading="eager"
               decoding="sync"
             />
-            {/* Light reflection effect */}
-            <div 
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background: 'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.1) 100%)',
-                animation: 'shimmer 3s ease-in-out infinite',
-              }}
-            />
+            <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 50%, rgba(255,255,255,0.1) 100%)', animation: 'shimmer 2.5s ease-in-out infinite' }} />
           </div>
         </div>
       </div>
 
-      {/* Player 1 Tap Zone (Bottom) - 70% size */}
+      {/* Player 1 Zone (Bottom) */}
       <button
         onClick={() => handleClaim(1)}
         onTouchEnd={(e) => {
@@ -197,26 +165,18 @@ export const ActionReveal = memo(function ActionReveal({ card, currentPlayer, on
           handleClaim(1);
         }}
         className={cn(
-          "flex-[0.4] flex flex-col items-center justify-center p-2 transition-all duration-200 relative touch-target game-element",
-          "active:bg-player1/40",
-          "border-t-4 border-player1/60"
+          "h-[20vh] flex flex-col items-center justify-center p-2 relative touch-target game-element z-50",
+          "active:bg-player1/40 border-t-4 border-player1/60"
         )}
-        style={{ WebkitTapHighlightColor: 'transparent' }}
+        style={{ 
+          WebkitTapHighlightColor: 'transparent' 
+        }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-player1/15 to-transparent" />
-        <span 
-          className="font-western text-2xl sm:text-lg md:text-xl lg:text-2xl mb-1 relative z-10 text-sand"
-          style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}
-        >
+        <span className="font-western text-2xl mb-1 relative z-10 text-sand" style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}>
           {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 TAP IF YOU WON!'}
         </span>
-        <span 
-          className={cn(
-            "text-sm sm:text-xs md:text-sm font-western relative z-10",
-            isSheriff ? (nextPlayer === 1 ? "text-player1" : "text-player2") : "text-player1/80"
-          )}
-          style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
-        >
+        <span className="text-sm font-western relative z-10 text-player1/80" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
           {isSheriff ? `${nextPlayer === 1 ? 'Red' : 'Blue'} Posse's turn` : 'Red Posse'}
         </span>
       </button>

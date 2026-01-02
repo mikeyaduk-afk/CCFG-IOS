@@ -9,7 +9,7 @@
   src: url('/fonts/BarleyAged-Regular.otf') format('opentype');
   font-weight: normal;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -17,7 +17,7 @@
   src: url('/fonts/WheatAged-Regular.otf') format('opentype');
   font-weight: normal;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -25,7 +25,7 @@
   src: url('/fonts/AceofSpades-Regular.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @layer base {
@@ -181,11 +181,6 @@
   z-index: 9998;
 }
 
-/* Sepia tint overlay */
-.sepia-tint {
-  filter: sepia(15%) saturate(110%);
-}
-
 @layer utilities {
   .font-western {
     font-family: 'Barley Aged', 'Wheat Aged', cursive;
@@ -291,7 +286,7 @@
       opacity: 0;
     }
     70% {
-      transform: scale(1.02);
+      transform: scale(1.05);
       opacity: 1;
     }
     100% {

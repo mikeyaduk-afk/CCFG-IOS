@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { Volume2, ArrowLeft } from 'lucide-react';
 
-import audioDescSelectSfx from '@/assets/sfx/audiodesc-select.mp3';
 import drawCard from '@/assets/cards/small/draw.png';
 import drinkCard from '@/assets/cards/small/drink.png';
 import stickemCard from '@/assets/cards/small/stickem.png';
@@ -57,7 +56,7 @@ interface GameModeOption {
 const gameModes: GameModeOption[] = [
   { id: 'classic', name: 'Classic', description: 'The original wild west showdown' },
   { id: 'drinking', name: 'Drinking', description: 'Double the drinking action!' },
-  { id: 'law', name: 'I Am The Law', description: 'Double Sheriffs but everytime you flip one they get discarded' },
+  { id: 'law', name: 'I Am The Law', description: 'MORE SHERIFFS, BUT EVERY TIME YOU FLIP ONE, IT GETS DISCARDED' },
   { id: 'luck', name: 'Luck of the Draw', description: 'No actions except draw! (finger guns)' },
   { id: 'custom', name: 'Custom', description: 'Build your own deck (must be at least 16 cards)' },
 ];
@@ -96,7 +95,6 @@ const CardCountDisplay = memo(function CardCountDisplay({ config, isDrinking = f
   );
 });
 
-// Memoized dust particles component
 const DustParticles = memo(function DustParticles() {
   const particles = useMemo(() => 
     Array.from({ length: 10 }, (_, i) => ({
@@ -126,7 +124,6 @@ const DustParticles = memo(function DustParticles() {
   );
 });
 
-// Audio preview cards component
 const AudioPreviewCards = memo(function AudioPreviewCards({ 
   pathwayAudioEnabled, 
   onPathwayToggle,
@@ -212,25 +209,14 @@ export const DeckConfig = memo(function DeckConfig({
   );
   const [audioSettings, setAudioSettings] = useState<AudioSettings>(initialAudioSettings);
   const [bestOf3Enabled, setBestOf3Enabled] = useState(seriesState?.enabled ?? false);
-  const { playSound } = useSoundEffects(audioSettings);
-  const audioDescAudioRef = useRef<HTMLAudioElement | null>(null);
+  const { playSound, unlockAudio } = useSoundEffects(audioSettings);
 
-  // Check if we're continuing a series - simply check if the callback is provided
-  // This is more reliable than checking currentGame since that depends on state timing
   const isContinuingSeries = !!onContinueSeriesNewDeck;
 
-  const playAudioDescSound = () => {
-    if (!audioDescAudioRef.current) {
-      audioDescAudioRef.current = new Audio(audioDescSelectSfx);
-    }
-    audioDescAudioRef.current.volume = 0.85;
-    audioDescAudioRef.current.currentTime = 0;
-    audioDescAudioRef.current.play().catch(() => {});
-  };
-
   const handleSoundModeChange = (mode: AudioSettings['soundMode']) => {
+    unlockAudio();
     if (mode === 'audioDescription') {
-      playAudioDescSound();
+      playSound('howdy');
     } else if (mode === 'game') {
       playSound('claimgold');
     }
@@ -246,7 +232,6 @@ export const DeckConfig = memo(function DeckConfig({
     playSound('startgame');
     const config = getConfigForMode();
     if (onContinueSeriesNewDeck) {
-      // Continue the series with a new deck
       onContinueSeriesNewDeck(config, selectedMode, audioSettings);
     } else {
       onStartGame(config, selectedMode, audioSettings, bestOf3Enabled);
@@ -285,19 +270,7 @@ export const DeckConfig = memo(function DeckConfig({
   };
 
   const handlePlayPreview = (cardType: string) => {
-    // Create a temporary audio for preview
-    const voiceSounds: Record<string, string> = {
-      draw: '/src/assets/sfx/voice/draw.mp3',
-      drink: '/src/assets/sfx/voice/drink.mp3',
-      stickem: '/src/assets/sfx/voice/stickem.mp3',
-      lasso: '/src/assets/sfx/voice/lasso.mp3',
-      ride: '/src/assets/sfx/voice/ride.mp3',
-      pathway: '/src/assets/sfx/voice/pathway.mp3',
-      sheriff: '/src/assets/sfx/voice/sheriff.mp3',
-    };
-    
-    // Use dynamic import for the audio files
-    const voiceMap: Record<string, SoundEffect> = {
+    const voiceMap: Record<string, string> = {
       draw: 'voice_draw',
       drink: 'voice_drink', 
       stickem: 'voice_stickem',
@@ -323,260 +296,221 @@ export const DeckConfig = memo(function DeckConfig({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center p-4 overflow-auto relative animate-[fade-in_0.4s_ease-out]">
-      {/* Sunset overlay */}
+    <div className="h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col relative animate-[fade-in_0.4s_ease-out] overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
       
-      {/* Back button */}
-      {onBack && (
-        <button
-          onClick={handleBack}
-          className="absolute top-4 left-4 z-20 flex items-center gap-1 text-sand/70 hover:text-gold transition-colors font-western"
+      {/* Header - Fixed at Top */}
+      <div className="p-4 shrink-0 z-20 bg-background/40 backdrop-blur-sm border-b border-gold/10">
+        {onBack && (
+          <button
+            onClick={handleBack}
+            className="flex items-center gap-1 text-sand/70 hover:text-gold transition-colors font-western mb-2"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm">Back</span>
+          </button>
+        )}
+        <h1 
+          className="font-western text-4xl sm:text-5xl text-gold text-center mb-1"
+          style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
         >
-          <ArrowLeft className="w-5 h-5" />
-          <span className="text-sm">Back</span>
-        </button>
-      )}
+          Choose Your Mode
+        </h1>
+        <p className="text-sand/70 text-center font-western text-xs tracking-widest">SELECT HOW YOU WANT TO PLAY</p>
+      </div>
       
-      {/* Dust particles - memoized */}
       <DustParticles />
 
-      {/* Spacer when back button is present */}
-      {onBack && <div className="h-8" />}
+      {/* Scrollable Content Area */}
+      <div className="flex-1 overflow-y-auto px-4 pb-24 pt-4">
+        <div className="max-w-md mx-auto space-y-4">
+          {/* Sound Mode Selection */}
+          <div className="w-full relative z-10">
+            <div className="p-4 rounded-xl border-2 border-border bg-card/80">
+              <p className="font-western text-lg text-gold mb-3">🔊 Sound</p>
+              <div className="flex gap-2">
+                {(['game', 'audioDescription', 'mute'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    onClick={() => handleSoundModeChange(mode)}
+                    className={cn(
+                      "flex-1 py-2 px-3 rounded-lg border-2 font-western text-sm transition-all",
+                      audioSettings.soundMode === mode
+                        ? "border-gold bg-gold/20 text-gold"
+                        : "border-border bg-card/50 text-sand/70 hover:border-gold/50"
+                    )}
+                  >
+                    {mode === 'game' && 'Game'}
+                    {mode === 'audioDescription' && 'Audio Description'}
+                    {mode === 'mute' && 'Mute'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
 
-      <h1 
-        className="font-western text-4xl sm:text-5xl text-gold mb-2 text-center relative z-10"
-        style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
-      >
-        Choose Your Mode
-      </h1>
-      <p className="text-sand/70 mb-4 text-center relative z-10 font-western tracking-wide">Select how you want to play</p>
+          {/* Audio Preview Cards */}
+          {audioSettings.soundMode === 'audioDescription' && (
+            <AudioPreviewCards
+              pathwayAudioEnabled={audioSettings.pathwayAudio}
+              onPathwayToggle={(enabled) => 
+                setAudioSettings(prev => ({ ...prev, pathwayAudio: enabled }))
+              }
+              onPlayPreview={handlePlayPreview}
+            />
+          )}
 
-      {/* Sound Mode Selection */}
-      <div className="w-full max-w-md mb-4 relative z-10">
-        <div className="p-4 rounded-xl border-2 border-border bg-card/80">
-          <p className="font-western text-lg text-gold mb-3">🔊 Sound</p>
-          <div className="flex gap-2">
-            {(['game', 'audioDescription', 'mute'] as const).map((mode) => (
+          {/* Best of 3 Toggle */}
+          {!isContinuingSeries && (
+            <div className="w-full relative z-10">
+              <button 
+                type="button"
+                className="w-full p-4 rounded-xl border-2 border-border bg-card/80 cursor-pointer hover:border-gold/50 transition-colors text-left"
+                onClick={() => {
+                  const newValue = !bestOf3Enabled;
+                  setBestOf3Enabled(newValue);
+                  if (newValue) {
+                    playSound('rules');
+                  }
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <div 
+                    className={cn(
+                      "h-5 w-5 shrink-0 rounded border-2 flex items-center justify-center transition-colors",
+                      bestOf3Enabled ? "bg-gold border-gold" : "border-gold/50 bg-transparent"
+                    )}
+                  >
+                    {bestOf3Enabled && (
+                      <svg className="w-3 h-3 text-background" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <span className="font-western text-lg text-gold">🏆 Best of 3</span>
+                    <p className="text-sm text-muted-foreground">Play a series - first to 2 wins takes the crown!</p>
+                  </div>
+                </div>
+              </button>
+            </div>
+          )}
+
+          {/* Series Score Display */}
+          {isContinuingSeries && seriesState && (
+            <div className="w-full relative z-10">
+              <div className="p-4 rounded-xl border-2 border-gold/50 bg-gold/10">
+                <div className="text-center">
+                  <p className="font-western text-sm text-sand/70 mb-2">Series Score</p>
+                  <div className="flex items-center justify-center gap-4">
+                    <span className="font-western text-2xl text-player1">{seriesState.scores.posse1}</span>
+                    <span className="text-gold text-xl">vs</span>
+                    <span className="font-western text-2xl text-player2">{seriesState.scores.posse2}</span>
+                  </div>
+                  <p className="font-western text-sm text-gold mt-2">
+                    {seriesState.scores.posse1 === seriesState.scores.posse2 ? '🔥 Final Showdown!' : `Game ${seriesState.currentGame} of 3`}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Game Mode Selection */}
+          <div className="w-full space-y-3 relative z-10">
+            {gameModes.map(mode => (
               <button
-                key={mode}
-                onClick={() => handleSoundModeChange(mode)}
+                key={mode.id}
+                onClick={() => handleSelectMode(mode.id)}
                 className={cn(
-                  "flex-1 py-2 px-3 rounded-lg border-2 font-western text-sm transition-all",
-                  audioSettings.soundMode === mode
-                    ? "border-gold bg-gold/20 text-gold"
-                    : "border-border bg-card/50 text-sand/70 hover:border-gold/50"
+                  "w-full p-4 rounded-xl border-2 text-left transition-all duration-200 hover:scale-[1.02]",
+                  selectedMode === mode.id
+                    ? "border-gold bg-gradient-to-r from-gold/20 to-gold/10 shadow-lg shadow-gold/10"
+                    : "border-border bg-card/80 hover:border-gold/50 hover:bg-card"
                 )}
               >
-                {mode === 'game' && 'Game'}
-                {mode === 'audioDescription' && 'Audio Description'}
-                {mode === 'mute' && 'Mute'}
+                <div className="flex items-center gap-3">
+                  <div className={cn("w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0", selectedMode === mode.id ? "border-gold" : "border-muted-foreground")}>
+                    {selectedMode === mode.id && <div className="w-3 h-3 rounded-full bg-gold" />}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-western text-xl text-gold">{mode.name}</h3>
+                    <p className="text-sm text-muted-foreground uppercase">{mode.description}</p>
+                    {selectedMode === mode.id && mode.id !== 'custom' && (
+                      <CardCountDisplay config={modeConfigs[mode.id]} isDrinking={mode.id === 'drinking'} />
+                    )}
+                  </div>
+                </div>
               </button>
             ))}
           </div>
-        </div>
-      </div>
 
-      {/* Audio Preview Cards - only show when audio description is enabled */}
-      {audioSettings.soundMode === 'audioDescription' && (
-        <AudioPreviewCards
-          pathwayAudioEnabled={audioSettings.pathwayAudio}
-          onPathwayToggle={(enabled) => 
-            setAudioSettings(prev => ({ ...prev, pathwayAudio: enabled }))
-          }
-          onPlayPreview={handlePlayPreview}
-        />
-      )}
-
-      {/* Best of 3 Toggle - only show when not continuing a series */}
-      {!isContinuingSeries && (
-        <div className="w-full max-w-md mb-4 relative z-10">
-          <button 
-            type="button"
-            className="w-full p-4 rounded-xl border-2 border-border bg-card/80 cursor-pointer hover:border-gold/50 transition-colors text-left"
-            onClick={() => {
-              const newValue = !bestOf3Enabled;
-              setBestOf3Enabled(newValue);
-              if (newValue) {
-                playSound('rules');
-              }
-            }}
-          >
-            <div className="flex items-center gap-3">
-              <div 
-                className={cn(
-                  "h-5 w-5 shrink-0 rounded border-2 flex items-center justify-center transition-colors",
-                  bestOf3Enabled 
-                    ? "bg-gold border-gold" 
-                    : "border-gold/50 bg-transparent"
-                )}
-              >
-                {bestOf3Enabled && (
-                  <svg className="w-3 h-3 text-background" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                )}
+          {/* Custom Config Sliders */}
+          {selectedMode === 'custom' && (
+            <div className="w-full space-y-4 mb-2">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="font-western text-xl text-gold">Customize Deck</h2>
+                <Button variant="ghost" size="sm" onClick={resetToDefault} className="text-muted-foreground hover:text-foreground">Reset</Button>
               </div>
-              <div className="flex-1">
-                <span className="font-western text-lg text-gold">🏆 Best of 3</span>
-                <p className="text-sm text-muted-foreground">Play a series - first to 2 wins takes the crown!</p>
-              </div>
+              {cardTypes.map(cardType => (
+                <div key={cardType} className="bg-card rounded-lg p-4 border border-border">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-14 rounded-md overflow-hidden flex-shrink-0">
+                      <img src={cardImages[cardType]} alt={cardType} className="w-full h-full object-cover" loading="eager" decoding="sync" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-foreground">{cardLabels[cardType]}</span>
+                        <span className="text-lg font-western text-gold">{customConfig[cardType]}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <Slider value={[customConfig[cardType]]} onValueChange={([value]) => updateConfig(cardType, value)} min={0} max={cardType === 'pathway' ? 60 : 20} step={1} className="w-full" />
+                </div>
+              ))}
             </div>
-          </button>
-        </div>
-      )}
+          )}
 
-      {/* Series Score Display - only show when continuing a series */}
-      {isContinuingSeries && seriesState && (
-        <div className="w-full max-w-md mb-4 relative z-10">
-          <div className="p-4 rounded-xl border-2 border-gold/50 bg-gold/10">
-            <div className="text-center">
-              <p className="font-western text-sm text-sand/70 mb-2">Series Score</p>
-              <div className="flex items-center justify-center gap-4">
-                <span className="font-western text-2xl text-player1">{seriesState.scores.posse1}</span>
-                <span className="text-gold text-xl">vs</span>
-                <span className="font-western text-2xl text-player2">{seriesState.scores.posse2}</span>
-              </div>
-              <p className="font-western text-sm text-gold mt-2">
-                {seriesState.scores.posse1 === seriesState.scores.posse2 
-                  ? '🔥 Final Showdown!' 
-                  : `Game ${seriesState.currentGame} of 3`}
+          <div className="text-center pt-4">
+            <p className="text-muted-foreground">
+              Total cards in deck: <span className={cn("font-western text-xl", isValidDeck ? "text-gold" : "text-red-400")}>{totalCards}</span>
+            </p>
+            <div className="h-6 flex items-center justify-center">
+              <p className={cn(
+                "text-red-400 text-sm font-western transition-all duration-300",
+                (selectedMode === 'custom' && !isValidDeck) ? "opacity-100 animate-pulse scale-100" : "opacity-0 scale-95 pointer-events-none"
+              )}>
+                Need at least 16 cards to play
               </p>
             </div>
           </div>
         </div>
-      )}
-
-      {/* Game Mode Selection */}
-      <div className="w-full max-w-md space-y-3 mb-6 relative z-10">
-        {gameModes.map(mode => (
-          <button
-            key={mode.id}
-            onClick={() => handleSelectMode(mode.id)}
-            className={cn(
-              "w-full p-4 rounded-xl border-2 text-left transition-all duration-200 hover:scale-[1.02]",
-              selectedMode === mode.id
-                ? "border-gold bg-gradient-to-r from-gold/20 to-gold/10 shadow-lg shadow-gold/10"
-                : "border-border bg-card/80 hover:border-gold/50 hover:bg-card"
-            )}
-          >
-            <div className="flex items-center gap-3">
-              <div 
-                className={cn(
-                  "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0",
-                  selectedMode === mode.id ? "border-gold" : "border-muted-foreground"
-                )}
-              >
-                {selectedMode === mode.id && (
-                  <div className="w-3 h-3 rounded-full bg-gold" />
-                )}
-              </div>
-              <div className="flex-1">
-                <h3 className="font-western text-xl text-gold">{mode.name}</h3>
-                <p className="text-sm text-muted-foreground">{mode.description}</p>
-                
-                {/* Show card counts when selected (except custom) */}
-                {selectedMode === mode.id && mode.id !== 'custom' && (
-                  <CardCountDisplay config={modeConfigs[mode.id]} isDrinking={mode.id === 'drinking'} />
-                )}
-              </div>
-            </div>
-          </button>
-        ))}
       </div>
 
-      {/* Custom Config Sliders - Only show for custom mode */}
-      {selectedMode === 'custom' && (
-        <div className="w-full max-w-md space-y-4 mb-6">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="font-western text-xl text-gold">Customize Deck</h2>
+      {/* Action Buttons - Fixed at bottom with background blur */}
+      <div className="p-4 shrink-0 bg-background/80 backdrop-blur-md border-t border-gold/20 shadow-[0_-10px_30px_rgba(0,0,0,0.5)] z-30">
+        <div className="max-w-md mx-auto flex flex-col sm:flex-row gap-3">
+          {hasActiveGame && onResumeGame && (
             <Button
-              variant="ghost"
-              size="sm"
-              onClick={resetToDefault}
-              className="text-muted-foreground hover:text-foreground"
+              onClick={handleResumeGame}
+              size="lg"
+              variant="outline"
+              className="flex-1 font-western text-lg py-6 border-2 border-gold text-gold hover:bg-gold/20 transition-all hover:scale-105"
             >
-              Reset
+              Resume Game
             </Button>
-          </div>
-          
-          {cardTypes.map(cardType => (
-            <div 
-              key={cardType}
-              className="bg-card rounded-lg p-4 border border-border"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-14 rounded-md overflow-hidden flex-shrink-0">
-                  <img
-                    src={cardImages[cardType]}
-                    alt={cardType}
-                    className="w-full h-full object-cover"
-                    loading="eager"
-                    decoding="sync"
-                  />
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-foreground">
-                      {cardLabels[cardType]}
-                    </span>
-                    <span className="text-lg font-western text-gold">
-                      {customConfig[cardType]}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <Slider
-                value={[customConfig[cardType]]}
-                onValueChange={([value]) => updateConfig(cardType, value)}
-                min={0}
-                max={cardType === 'pathway' ? 60 : 20}
-                step={1}
-                className="w-full"
-              />
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div className="text-center mb-6">
-        <p className="text-muted-foreground">
-          Total cards in deck: <span className={cn("font-western text-xl", isValidDeck ? "text-gold" : "text-red-400")}>{totalCards}</span>
-          {!isValidDeck && selectedMode === 'custom' && (
-            <span className="block text-red-400 text-sm mt-1">Need at least 16 cards to play</span>
           )}
-        </p>
-      </div>
-
-      <div className="flex flex-col sm:flex-row gap-4 relative z-10">
-        {hasActiveGame && onResumeGame && (
           <Button
-            onClick={handleResumeGame}
+            onClick={handleStartGame}
             size="lg"
-            variant="outline"
-            className="font-western text-xl py-8 px-12 border-2 border-gold text-gold hover:bg-gold/20 shadow-lg shadow-gold/10 transition-all hover:scale-105"
+            disabled={!isValidDeck}
+            className="flex-[2] font-western text-xl py-6 bg-gradient-to-r from-primary to-rust hover:from-primary/90 hover:to-rust/90 text-primary-foreground shadow-lg border-2 border-gold/30 transition-all hover:scale-105 disabled:opacity-50"
           >
-            Resume Game
+            {isContinuingSeries && seriesState ? `Start Game ${seriesState.currentGame}` : hasActiveGame ? (selectedMode === 'custom' ? 'Create Game' : 'New Game') : 'Start Game'}
           </Button>
-        )}
-        <Button
-          onClick={handleStartGame}
-          size="lg"
-          disabled={!isValidDeck}
-          className="font-western text-2xl py-8 px-16 bg-gradient-to-r from-primary to-rust hover:from-primary/90 hover:to-rust/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/30 transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-        >
-          {isContinuingSeries && seriesState 
-            ? `Start Game ${seriesState.currentGame}` 
-            : hasActiveGame 
-              ? (selectedMode === 'custom' ? 'Create Game' : 'New Game') 
-              : 'Start Game'}
-        </Button>
+        </div>
       </div>
       
-      {/* Bottom decorative border */}
       <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold/50 to-transparent" />
     </div>
   );
 });
-
-type SoundEffect = Parameters<ReturnType<typeof useSoundEffects>['playSound']>[0];

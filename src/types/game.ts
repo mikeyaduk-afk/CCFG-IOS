@@ -50,8 +50,8 @@ export interface GameState {
 }
 
 export const DEFAULT_DECK_CONFIG: DeckConfig = {
-  pathway: 30,
-  sheriff: 7,
+  pathway: 32,
+  sheriff: 5,
   draw: 3,
   drink: 3,
   stickem: 3,
@@ -61,9 +61,9 @@ export const DEFAULT_DECK_CONFIG: DeckConfig = {
 
 export const DRINKING_DECK_CONFIG: DeckConfig = {
   pathway: 30,
-  sheriff: 6,
+  sheriff: 5, // Reduced from 6
   draw: 3,
-  drink: 8,
+  drink: 6, // Reduced from 8
   stickem: 3,
   lasso: 3,
   ride: 3,
@@ -71,7 +71,7 @@ export const DRINKING_DECK_CONFIG: DeckConfig = {
 
 export const LAW_DECK_CONFIG: DeckConfig = {
   pathway: 30,
-  sheriff: 16,
+  sheriff: 7,
   draw: 3,
   drink: 3,
   stickem: 3,
@@ -81,7 +81,7 @@ export const LAW_DECK_CONFIG: DeckConfig = {
 
 export const LUCK_DECK_CONFIG: DeckConfig = {
   pathway: 30,
-  sheriff: 8,
+  sheriff: 4,
   draw: 8,
   drink: 0,
   stickem: 0,

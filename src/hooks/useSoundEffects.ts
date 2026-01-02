@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useEffect, useState } from 'react';
 import { AudioSettings } from '@/types/game';
 
 // Import regular sound files
@@ -15,277 +15,211 @@ import startgameSfx from '@/assets/sfx/startgame.wav';
 import menuSfx from '@/assets/sfx/menu.wav';
 import claimgoldSfx from '@/assets/sfx/claimgold.wav';
 import losepathSfx from '@/assets/sfx/losepath.wav';
-import howdySfx from '@/assets/sfx/audiodesc-select.mp3';
+import tumbleweedSfx from '@/assets/sfx/tumbleweed.wav';
+import howdySfx from '@/assets/sfx/audiodesc-select.wav';
 
 // Import voice announcement files
-import voiceDrawSfx from '@/assets/sfx/voice/draw.mp3';
-import voiceDrinkSfx from '@/assets/sfx/voice/drink.mp3';
-import voiceStickemSfx from '@/assets/sfx/voice/stickem.mp3';
-import voiceLassoSfx from '@/assets/sfx/voice/lasso.mp3';
-import voicePathwaySfx from '@/assets/sfx/voice/pathway.mp3';
-import voiceRideSfx from '@/assets/sfx/voice/ride.mp3';
-import voiceSheriffSfx from '@/assets/sfx/voice/sheriff.mp3';
-import voiceRedPosseWinsSfx from '@/assets/sfx/voice/red_posse_wins.mp3';
-import voiceBluePosseWinsSfx from '@/assets/sfx/voice/blue_posse_wins.mp3';
-import voiceRedPosseChampionsSfx from '@/assets/sfx/voice/red_posse_champions.mp3';
-import voiceBluePosseChampionsSfx from '@/assets/sfx/voice/blue_posse_champions.mp3';
+import voiceDrawSfx from '@/assets/sfx/voice/draw.wav';
+import voiceDrinkSfx from '@/assets/sfx/voice/drink.wav';
+import voiceStickemSfx from '@/assets/sfx/voice/stickem.wav';
+import voiceLassoSfx from '@/assets/sfx/voice/lasso.wav';
+import voicePathwaySfx from '@/assets/sfx/voice/pathway.wav';
+import voiceRideSfx from '@/assets/sfx/voice/ride.wav';
+import voiceSheriffSfx from '@/assets/sfx/voice/sheriff.wav';
+import voiceRedPosseWinsSfx from '@/assets/sfx/voice/red_posse_wins.wav';
+import voiceBluePosseWinsSfx from '@/assets/sfx/voice/blue_posse_wins.wav';
+import voiceRedPosseChampionsSfx from '@/assets/sfx/voice/red_posse_champions.wav';
+import voiceBluePosseChampionsSfx from '@/assets/sfx/voice/blue_posse_champions.wav';
 
 export type SoundEffect = 
-  | 'stickem' 
-  | 'draw' 
-  | 'lasso' 
-  | 'drink' 
-  | 'sheriff' 
-  | 'gameover' 
-  | 'rules' 
-  | 'selectmode' 
-  | 'startgame' 
-  | 'menu'
-  | 'claimgold'
-  | 'losepath'
-  | 'pathway'
-  | 'ride'
-  | 'howdy'
-  | 'voice_stickem'
-  | 'voice_draw'
-  | 'voice_lasso'
-  | 'voice_drink'
-  | 'voice_sheriff'
-  | 'voice_pathway'
-  | 'voice_ride'
-  | 'voice_red_wins'
-  | 'voice_blue_wins'
-  | 'voice_red_champions'
-  | 'voice_blue_champions';
+  | 'stickem' | 'draw' | 'lasso' | 'drink' | 'sheriff' | 'gameover' 
+  | 'rules' | 'selectmode' | 'startgame' | 'menu' | 'claimgold' 
+  | 'losepath' | 'pathway' | 'ride' | 'tumbleweed' | 'howdy'
+  | 'voice_stickem' | 'voice_draw' | 'voice_lasso' | 'voice_drink' 
+  | 'voice_sheriff' | 'voice_pathway' | 'voice_ride' | 'voice_red_wins' 
+  | 'voice_blue_wins' | 'voice_red_champions' | 'voice_blue_champions';
 
 const soundFiles: Record<SoundEffect, string> = {
-  stickem: stickemSfx,
-  draw: drawSfx,
-  lasso: lassoSfx,
-  drink: drinkSfx,
-  sheriff: sheriffSfx,
-  gameover: gameoverSfx,
-  rules: rulesSfx,
-  selectmode: selectmodeSfx,
-  startgame: startgameSfx,
-  menu: menuSfx,
-  claimgold: claimgoldSfx,
-  losepath: losepathSfx,
-  pathway: stickemSfx, // Placeholder - pathway doesn't have a regular sfx
-  ride: rideSfx,
-  howdy: howdySfx,
-  voice_stickem: voiceStickemSfx,
-  voice_draw: voiceDrawSfx,
-  voice_lasso: voiceLassoSfx,
-  voice_drink: voiceDrinkSfx,
-  voice_sheriff: voiceSheriffSfx,
-  voice_pathway: voicePathwaySfx,
-  voice_ride: voiceRideSfx,
-  voice_red_wins: voiceRedPosseWinsSfx,
+  stickem: stickemSfx, draw: drawSfx, lasso: lassoSfx, drink: drinkSfx,
+  sheriff: sheriffSfx, gameover: gameoverSfx, rules: rulesSfx,
+  selectmode: selectmodeSfx, startgame: startgameSfx, menu: menuSfx,
+  claimgold: claimgoldSfx, losepath: losepathSfx, pathway: stickemSfx,
+  ride: rideSfx, tumbleweed: tumbleweedSfx, howdy: howdySfx,
+  voice_stickem: voiceStickemSfx, voice_draw: voiceDrawSfx,
+  voice_lasso: voiceLassoSfx, voice_drink: voiceDrinkSfx,
+  voice_sheriff: voiceSheriffSfx, voice_pathway: voicePathwaySfx,
+  voice_ride: voiceRideSfx, voice_red_wins: voiceRedPosseWinsSfx,
   voice_blue_wins: voiceBluePosseWinsSfx,
   voice_red_champions: voiceRedPosseChampionsSfx,
   voice_blue_champions: voiceBluePosseChampionsSfx,
 };
 
-// Volume levels for each sound effect (0.0 to 1.0) - balanced for consistent loudness
 const soundVolumes: Record<SoundEffect, number> = {
-  // Card action sounds
-  stickem: 0.7,
-  draw: 0.7,
-  lasso: 0.7,
-  drink: 0.7,
-  sheriff: 0.7,
-  ride: 0.7,
-  pathway: 0.5,
-  
-  // UI/Menu sounds
-  menu: 0.5,
-  selectmode: 0.5,
-  startgame: 0.6,
-  rules: 0.5,
-  howdy: 0.7,
-  
-  // Game event sounds
-  gameover: 0.6,
-  claimgold: 0.6,
-  losepath: 0.6,
-  
-  // Voice announcements (louder for clarity)
-  voice_stickem: 0.85,
-  voice_draw: 0.85,
-  voice_lasso: 0.85,
-  voice_drink: 0.85,
-  voice_sheriff: 0.85,
-  voice_pathway: 0.85,
-  voice_ride: 0.85,
-  voice_red_wins: 0.9,
-  voice_blue_wins: 0.9,
-  voice_red_champions: 0.9,
-  voice_blue_champions: 0.9,
+  stickem: 0.7, draw: 0.7, lasso: 0.7, drink: 0.8, sheriff: 0.7,
+  ride: 0.7, pathway: 0.5, tumbleweed: 1.0, menu: 0.5,
+  selectmode: 0.6, startgame: 0.6, rules: 0.5, howdy: 1.0,
+  gameover: 0.6, claimgold: 0.6, losepath: 0.6,
+  voice_stickem: 1.0, voice_draw: 1.0, voice_lasso: 1.0, voice_drink: 1.0,
+  voice_sheriff: 1.0, voice_pathway: 1.0, voice_ride: 1.0,
+  voice_red_wins: 1.0, voice_blue_wins: 1.0, voice_red_champions: 1.0,
+  voice_blue_champions: 1.0,
 };
 
-// Map card types to their regular sound effects
 export const cardSoundMap: Record<string, SoundEffect> = {
-  stickem: 'stickem',
-  draw: 'draw',
-  lasso: 'lasso',
-  drink: 'drink',
-  sheriff: 'sheriff',
-  ride: 'ride',
+  stickem: 'stickem', draw: 'draw', lasso: 'lasso', drink: 'drink',
+  sheriff: 'sheriff', ride: 'ride',
 };
 
-// Map card types to their voice announcement sounds
 export const voiceCardSoundMap: Record<string, SoundEffect> = {
-  stickem: 'voice_stickem',
-  draw: 'voice_draw',
-  lasso: 'voice_lasso',
-  drink: 'voice_drink',
-  sheriff: 'voice_sheriff',
-  pathway: 'voice_pathway',
+  stickem: 'voice_stickem', draw: 'voice_draw', lasso: 'voice_lasso',
+  drink: 'voice_drink', sheriff: 'voice_sheriff', pathway: 'voice_pathway',
   ride: 'voice_ride',
 };
 
-// Preload sounds outside of React to avoid hook order issues during HMR
-const preloadedAudio = new Map<SoundEffect, HTMLAudioElement>();
-let soundsPreloaded = false;
+let audioCtx: AudioContext | null = null;
+const audioBuffers = new Map<SoundEffect, AudioBuffer>();
+let preloadingStarted = false;
 
-function preloadAllSounds() {
-  if (soundsPreloaded) return;
-  soundsPreloaded = true;
-  
-  const allSounds: SoundEffect[] = [
-    'menu', 'rules', 'selectmode', 'startgame',
-    'draw', 'drink', 'lasso', 'stickem', 'ride', 'sheriff', 'pathway',
-    'gameover', 'losepath', 'claimgold',
-    'voice_draw', 'voice_drink', 'voice_lasso', 'voice_stickem', 
-    'voice_ride', 'voice_sheriff', 'voice_pathway',
-    'voice_red_wins', 'voice_blue_wins', 'voice_red_champions', 'voice_blue_champions'
-  ];
-  
-  allSounds.forEach(sound => {
-    if (!preloadedAudio.has(sound)) {
-      const audio = new Audio(soundFiles[sound]);
-      audio.preload = 'auto';
-      audio.load();
-      preloadedAudio.set(sound, audio);
-    }
-  });
-}
+const getAudioCtx = () => {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+    audioCtx = new AudioContextClass({
+      latencyHint: 'interactive',
+      sampleRate: 44100 
+    });
+  }
+  return audioCtx;
+};
 
-// Start preloading immediately when module loads
-preloadAllSounds();
+let lastError: string | null = null;
+const listeners: ((error: string | null) => void)[] = [];
+
+const reportError = (msg: string) => {
+  lastError = msg;
+  listeners.forEach(l => l(msg));
+  console.error("[AudioSystem Error]", msg);
+};
 
 export function useSoundEffects(audioSettings?: AudioSettings) {
-  const audioCache = useRef<Map<SoundEffect, HTMLAudioElement>>(preloadedAudio);
-  const audioContextUnlocked = useRef(false);
+  const [error, setError] = useState<string | null>(lastError);
+  const [loadedCount, setLoadedCount] = useState(audioBuffers.size);
 
-  // Unlock audio context on first user interaction (for mobile)
-  const unlockAudio = useCallback(() => {
-    if (audioContextUnlocked.current) return;
+  useEffect(() => {
+    listeners.push(setError);
+    return () => {
+      const idx = listeners.indexOf(setError);
+      if (idx > -1) listeners.splice(idx, 1);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (preloadingStarted) return;
+    preloadingStarted = true;
+
+    const loadSounds = async () => {
+      const ctx = getAudioCtx();
+      const entries = Object.entries(soundFiles);
+      
+      for (const [key, url] of entries) {
+        if (audioBuffers.has(key as SoundEffect)) continue;
+        try {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const arrayBuffer = await response.arrayBuffer();
+          const buffer = await ctx.decodeAudioData(arrayBuffer);
+          audioBuffers.set(key as SoundEffect, buffer);
+          setLoadedCount(prev => prev + 1);
+        } catch (e: any) {
+          console.error(`[Audio] Preload failed: ${key}`, e);
+        }
+      }
+    };
     
-    // Create a silent audio context to unlock mobile audio
-    try {
-      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
-      if (AudioContext) {
-        const ctx = new AudioContext();
-        const buffer = ctx.createBuffer(1, 1, 22050);
+    loadSounds();
+  }, []);
+
+  const unlockAudio = useCallback(async () => {
+    const ctx = getAudioCtx();
+    if (ctx.state !== 'running') {
+      try {
+        await ctx.resume();
         const source = ctx.createBufferSource();
-        source.buffer = buffer;
+        source.buffer = ctx.createBuffer(1, 1, 22050);
         source.connect(ctx.destination);
         source.start(0);
-        ctx.resume();
+      } catch (e: any) {
+        reportError(`Unlock failed: ${e.message}`);
       }
-      audioContextUnlocked.current = true;
-    } catch (e) {
-      // Ignore errors
     }
   }, []);
 
-  const playSound = useCallback((sound: SoundEffect) => {
-    // Check if muted
-    if (audioSettings?.soundMode === 'mute') {
-      return;
-    }
+  const playSound = useCallback(async (sound: SoundEffect) => {
+    if (audioSettings?.soundMode === 'mute') return;
     
-    // Ensure audio is unlocked
-    unlockAudio();
-    
-    try {
-      // Get or create audio element
-      let audio = audioCache.current.get(sound);
-      
-      if (!audio) {
-        audio = new Audio(soundFiles[sound]);
-        audio.preload = 'auto';
-        audioCache.current.set(sound, audio);
+    const ctx = getAudioCtx();
+    let buffer = audioBuffers.get(sound);
+
+    if (!buffer) {
+      // Retry load on demand if buffer is missing
+      try {
+        const response = await fetch(soundFiles[sound]);
+        const arrayBuffer = await response.arrayBuffer();
+        buffer = await ctx.decodeAudioData(arrayBuffer);
+        audioBuffers.set(sound, buffer);
+      } catch (e: any) {
+        reportError(`Playback failed (missing asset): ${sound}`);
+        return;
       }
-      
-      // Clone for overlapping sounds and immediate playback
-      const clone = audio.cloneNode() as HTMLAudioElement;
-      
-      // Apply balanced volume for this sound
-      clone.volume = soundVolumes[sound] ?? 0.7;
-      
-      // Play immediately
-      clone.play().catch(() => {
-        // Ignore autoplay errors - try original as fallback
-        audio!.currentTime = 0;
-        audio!.volume = soundVolumes[sound] ?? 0.7;
-        audio!.play().catch(() => {});
-      });
-    } catch (error) {
-      // Ignore errors
     }
+
+    if (ctx.state !== 'running') await unlockAudio();
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const gainNode = ctx.createGain();
+    gainNode.gain.value = soundVolumes[sound] ?? 0.7;
+    source.connect(gainNode);
+    gainNode.connect(ctx.destination);
+    source.start(0);
   }, [audioSettings?.soundMode, unlockAudio]);
 
   const playCardSound = useCallback((cardType: string) => {
-    // If muted, don't play anything
-    if (audioSettings?.soundMode === 'mute') {
-      return;
-    }
+    if (audioSettings?.soundMode === 'mute') return;
+    const type = cardType.toLowerCase().trim();
     
-    // Check if audio description mode is enabled
     if (audioSettings?.soundMode === 'audioDescription') {
-      // For pathway, check if pathway audio is enabled
-      if (cardType === 'pathway') {
-        if (audioSettings.pathwayAudio) {
-          playSound('voice_pathway');
-        }
+      if (type === 'pathway') {
+        if (audioSettings.pathwayAudio) playSound('voice_pathway');
         return;
       }
-      
-      // Play voice announcement for action cards and sheriff
-      const voiceSound = voiceCardSoundMap[cardType];
+      const voiceSound = voiceCardSoundMap[type];
       if (voiceSound) {
         playSound(voiceSound);
         return;
       }
     }
-    
-    // Regular card sounds (only for action cards and sheriff when not in audio description mode)
-    const sound = cardSoundMap[cardType];
-    if (sound) {
-      playSound(sound);
-    }
+    const sound = cardSoundMap[type];
+    if (sound) playSound(sound);
   }, [playSound, audioSettings?.soundMode, audioSettings?.pathwayAudio]);
 
   const playWinSound = useCallback((winner: 1 | 2, isSeriesChampion: boolean = false) => {
-    if (audioSettings?.soundMode === 'mute') {
-      return;
-    }
-    
+    if (audioSettings?.soundMode === 'mute') return;
     if (audioSettings?.soundMode === 'audioDescription') {
-      if (isSeriesChampion) {
-        // Champions sound for winning best of 3 series
-        playSound(winner === 1 ? 'voice_red_champions' : 'voice_blue_champions');
-      } else {
-        // Regular win sound
-        playSound(winner === 1 ? 'voice_red_wins' : 'voice_blue_wins');
-      }
+      const key = isSeriesChampion 
+        ? (winner === 1 ? 'voice_red_champions' : 'voice_blue_champions') 
+        : (winner === 1 ? 'voice_red_wins' : 'voice_blue_wins');
+      playSound(key);
     } else {
       playSound('gameover');
     }
   }, [playSound, audioSettings?.soundMode]);
 
-  return { playSound, playCardSound, playWinSound, unlockAudio };
+  return { 
+    playSound, 
+    playCardSound, 
+    playWinSound, 
+    unlockAudio, 
+    soundsLoaded: loadedCount === Object.keys(soundFiles).length,
+    lastError: error 
+  };
 }
