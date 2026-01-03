@@ -45,7 +45,7 @@ export function RulesScreen({
   }
 
   return (
-    <div className="h-full w-full fixed inset-0 bg-gradient-to-b from-[hsl(25,40%,12%)] via-background to-[hsl(20,45%,14%)] flex flex-col relative animate-[fade-in_0.4s_ease-out]" style={{ overscrollBehavior: 'none', overflow: 'hidden' }}>
+    <div className="h-full w-full fixed inset-0 bg-gradient-to-b from-[hsl(25,40%,12%)] via-background to-[hsl(20,45%,14%)] flex flex-col relative" style={{ overscrollBehavior: 'none', overflow: 'hidden' }}>
       {/* Background vignette */}
       <div className="absolute inset-0 pointer-events-none" style={{
         background: 'radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.5) 100%)'
@@ -74,7 +74,7 @@ export function RulesScreen({
         </div>
 
         {/* Scrollable Area */}
-        <div className="flex-1 overflow-y-auto px-6 space-y-6" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
+        <div className="flex-1 overflow-y-auto px-6 space-y-6 pb-32" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
           <div className="max-w-lg mx-auto py-2 space-y-6">
             {/* Card Explainer Button */}
             <button
@@ -229,7 +229,7 @@ export function RulesScreen({
         </div>
 
         {/* Play Button - Fixed at bottom with background blur */}
-        <div className="p-6 shrink-0 bg-background/80 backdrop-blur-md border-t border-gold/20 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+        <div className="fixed bottom-0 left-0 right-0 p-6 bg-background/80 backdrop-blur-md border-t border-gold/20 shadow-[0_-10px_30px_rgba(0,0,0,0.5)] z-30">
           <div className="max-w-lg mx-auto">
             <Button onClick={handlePlay} size="lg" className="w-full font-western text-xl py-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
               <Play className="w-6 h-6 mr-3" />

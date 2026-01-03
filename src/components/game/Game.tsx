@@ -95,7 +95,7 @@ export function Game() {
   const [hasFirstCardFlipped, setHasFirstCardFlipped] = useState(false);
   const tumbleweedTimerRef = useRef<number | null>(null);
   
-  const currentZoom = zoomLevel ?? autoScale;
+  const currentZoom = zoomLevel ?? 0.8;
   
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
   const { imagesLoaded, loadProgress } = useImagePreloader();

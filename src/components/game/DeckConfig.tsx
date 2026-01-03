@@ -296,7 +296,7 @@ export const DeckConfig = memo(function DeckConfig({
   };
 
   return (
-    <div className="h-full w-full fixed inset-0 bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col relative animate-[fade-in_0.4s_ease-out]" style={{ overscrollBehavior: 'none', overflow: 'hidden' }}>
+    <div className="h-full w-full fixed inset-0 bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col relative" style={{ overscrollBehavior: 'none', overflow: 'hidden' }}>
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
       
       {/* Header - Fixed at Top */}
@@ -322,7 +322,7 @@ export const DeckConfig = memo(function DeckConfig({
       <DustParticles />
 
       {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-y-auto px-4 pt-4" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
+      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-32" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
         <div className="max-w-md mx-auto space-y-4">
           {/* Sound Mode Selection */}
           <div className="w-full relative z-10">
@@ -487,7 +487,7 @@ export const DeckConfig = memo(function DeckConfig({
       </div>
 
       {/* Action Buttons - Fixed at bottom with background blur */}
-      <div className="p-4 shrink-0 bg-background/80 backdrop-blur-md border-t border-gold/20 shadow-[0_-10px_30px_rgba(0,0,0,0.5)] z-30">
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t border-gold/20 shadow-[0_-10px_30px_rgba(0,0,0,0.5)] z-30">
         <div className="max-w-md mx-auto flex flex-col sm:flex-row gap-3">
           {hasActiveGame && onResumeGame && (
             <Button
