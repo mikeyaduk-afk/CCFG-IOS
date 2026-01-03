@@ -1,6 +1,6 @@
 import { Card, AudioSettings } from '@/types/game';
 import { cn } from '@/lib/utils';
-import { useMemo, memo, useCallback } from 'react';
+import { useMemo, memo, useCallback, useEffect } from 'react';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 import drawCard from '@/assets/cards/draw.png';
@@ -86,6 +86,26 @@ export const ActionReveal = memo(function ActionReveal({
   const nextPlayer = currentPlayer === 1 ? 2 : 1;
   const colors = cardColors[card.type] || cardColors.sheriff;
 
+  // Prevent body scroll when ActionReveal is visible
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    const originalPosition = document.body.style.position;
+    const scrollY = window.scrollY;
+    
+    document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = '100%';
+    
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      document.body.style.position = originalPosition;
+      document.body.style.top = '';
+      document.body.style.width = '';
+      window.scrollTo(0, scrollY);
+    };
+  }, []);
+
   const handleClaim = useCallback((player: 1 | 2) => {
     const playerWonAction = player === currentPlayer;
     if (!isGameWinningCard && !isSheriff && playerWonAction) {
@@ -98,7 +118,7 @@ export const ActionReveal = memo(function ActionReveal({
   }, [currentPlayer, isGameWinningCard, isSheriff, playSound, onPlayerClaim]);
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col bg-background/95 gpu-accelerated overflow-hidden" style={{ animation: 'fade-in 0.15s ease-out', willChange: 'opacity' }}>
+    <div className="fixed inset-0 z-[100] flex flex-col bg-background/95 gpu-accelerated overflow-hidden" style={{ animation: 'fade-in 0.15s ease-out', willChange: 'opacity', top: 0, left: 0, right: 0, bottom: 0, position: 'fixed' }}>
       {/* Background Atmosphere - simplified for performance */}
       <div 
         className="absolute inset-0 pointer-events-none opacity-25 blur-[80px]"
