@@ -142,7 +142,7 @@ export const CardExplainer = memo(function CardExplainer({ onClose }: CardExplai
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col animate-[fade-in_0.3s_ease-out]">
+    <div className="fixed inset-0 z-50 bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col animate-[fade-in_0.3s_ease-out] overflow-hidden" style={{ overscrollBehavior: 'none' }}>
       {/* Close button */}
       <div className="absolute top-4 right-4 z-10">
         <Button

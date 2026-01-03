@@ -1,6 +1,13 @@
 #root {
   width: 100%;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: visible;
+  overscroll-behavior: none;
+  touch-action: none;
+  position: relative;
 }

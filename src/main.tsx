@@ -4,18 +4,26 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-// Failsafe to hide splash screen: 
-// It will hide after React renders, or after 3 seconds max, whichever comes first.
+// Initialize Capacitor plugins for native platforms
 import { Capacitor } from '@capacitor/core';
 
 if (Capacitor.isNativePlatform()) {
-  const hideSplash = async () => {
+  const initNativePlugins = async () => {
     try {
-      // @ts-ignore
+      // Initialize Status Bar (iOS/Android) - Hide it for fullscreen
+      const { StatusBar } = await import('@capacitor/status-bar');
+      await StatusBar.setOverlaysWebView({ overlay: true }); // Overlay so content goes underneath
+      await StatusBar.hide(); // Hide status bar completely for fullscreen
+    } catch (e) {
+      // Status bar plugin not available
+    }
+
+    try {
+      // Hide splash screen
       const { SplashScreen } = await import('@capacitor/splash-screen');
       
       // Attempt immediate hide
-      SplashScreen.hide().catch(() => {});
+      await SplashScreen.hide().catch(() => {});
       
       // Backup timer to ensure it's gone
       setTimeout(() => {
@@ -25,5 +33,6 @@ if (Capacitor.isNativePlatform()) {
       // Splash screen plugin not found
     }
   };
-  hideSplash();
+  
+  initNativePlugins();
 }

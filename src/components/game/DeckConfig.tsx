@@ -296,7 +296,7 @@ export const DeckConfig = memo(function DeckConfig({
   };
 
   return (
-    <div className="h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col relative animate-[fade-in_0.4s_ease-out] overflow-hidden">
+    <div className="h-full w-full fixed inset-0 bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col relative animate-[fade-in_0.4s_ease-out]" style={{ overscrollBehavior: 'none', overflow: 'hidden' }}>
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
       
       {/* Header - Fixed at Top */}
@@ -322,7 +322,7 @@ export const DeckConfig = memo(function DeckConfig({
       <DustParticles />
 
       {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-y-auto px-4 pb-24 pt-4">
+      <div className="flex-1 overflow-y-auto px-4 pt-4" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
         <div className="max-w-md mx-auto space-y-4">
           {/* Sound Mode Selection */}
           <div className="w-full relative z-10">

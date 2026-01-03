@@ -135,7 +135,14 @@ export const GameBoard = memo(function GameBoard({
   const bottomTeam = flipPerspective ? 2 : 1;
   
   return (
-    <div className={`relative w-full h-full flex flex-col items-center justify-center contain-layout ${rotateForTeam2 ? 'rotate-180' : ''}`}>
+    <div className={`relative w-full h-full flex flex-col items-center justify-center contain-layout ${rotateForTeam2 ? 'rotate-180' : ''}`} style={{ overflow: 'visible', overscrollBehavior: 'none', touchAction: 'none', height: '100%', position: 'relative', backgroundColor: 'hsl(25, 40%, 8%)', paddingBottom: 0, marginBottom: 0 }}>
+      {/* Base dark background - matches game theme */}
+      <div className="fixed inset-0 bg-gradient-to-b from-[hsl(25,50%,5%)] via-[hsl(25,40%,8%)] to-[hsl(15,60%,8%)] pointer-events-none" style={{ top: 0, bottom: 0, left: 0, right: 0, zIndex: -1 }} />
+      
+      {/* Background gradients - fill entire screen edge to edge, extend blue gradient to cover top notification area */}
+      <div className={`fixed ${flipPerspective ? 'bg-gradient-to-t from-blue-500/20' : 'bg-gradient-to-b from-blue-500/20'} to-transparent pointer-events-none`} style={{ top: '-400vh', left: 0, right: 0, bottom: '50vh', height: '450vh', zIndex: 0 }} />
+      <div className={`fixed ${flipPerspective ? 'bg-gradient-to-b from-red-500/20' : 'bg-gradient-to-t from-red-500/20'} to-transparent pointer-events-none`} style={{ top: '50vh', left: 0, right: 0, bottom: 0, height: '50vh', zIndex: 0 }} />
+      
       {/* Ambient glow effects - top shows opponent team color, bottom shows my team color */}
       {/* When rotated for team 2, flip gradient directions so they appear correct after 180deg rotation */}
       <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] ${flipPerspective ? 'bg-gradient-to-t from-blue-500/20' : 'bg-gradient-to-b from-blue-500/20'} to-transparent rounded-full blur-3xl pointer-events-none`} />
@@ -144,37 +151,47 @@ export const GameBoard = memo(function GameBoard({
       {/* Dust particles - memoized */}
       <DustParticles />
       
-      {/* Top Zone - swap based on perspective */}
-      <div className={`absolute top-0 left-0 right-0 h-1/4 ${flipPerspective ? 'player1-zone' : 'player2-zone'} pointer-events-none`} />
+      {/* Top Zone - swap based on perspective - fill entire top half - extend to cover top notification area */}
+      <div className={`fixed top-0 left-0 right-0 bottom-1/2 ${flipPerspective ? 'player1-zone' : 'player2-zone'} pointer-events-none`} style={{ top: '-400vh', bottom: '50vh', height: '450vh', zIndex: 0 }} />
       
-      {/* Scalable Board Container */}
+      {/* Scalable Board Container - ensure it fits and scales properly, extends to bottom */}
       <div 
         className="flex flex-col items-center justify-center flex-1 relative w-full"
         style={{
           // Avoid transform:scale() which can make images look blurry on mobile.
           // We scale via CSS variable consumed by cards instead.
           ['--board-scale' as any]: boardScale,
+          height: '100%',
+          width: '100%',
+          overflow: 'visible',
+          padding: '0.5rem',
+          paddingBottom: '0.5rem',
+          boxSizing: 'border-box',
+          zIndex: 1,
+          minHeight: 0,
+          marginBottom: 0,
         }}
       >
         {/* Top Right Team Label - Blue Posse (for opponent) */}
         {!hideTeamLabels && (
           <div 
             className={cn(
-              "absolute top-0 right-[10%] font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
+              "absolute right-[15%] font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
               currentPlayer === topTeam ? (topTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50"
             )}
-            style={{ transform: 'rotate(180deg)' }}
+            style={{ transform: 'rotate(180deg)', top: '3rem' }}
           >
             {topTeam === 1 ? 'Red Posse' : 'Blue Posse'}
           </div>
         )}
 
-        {/* Diamond Board */}
-        <div className="flex flex-col items-center gap-3">
+        {/* Diamond Board - scales to fit available space */}
+        <div className="flex flex-col items-center justify-center gap-1 sm:gap-1.5" style={{ width: '100%', overflow: 'visible', flexShrink: 0 }}>
           {cardsByRow.map((rowCards, rowIndex) => (
             <div 
               key={rowIndex} 
-              className="flex items-center justify-center gap-4"
+              className="flex items-center justify-center gap-1.5 sm:gap-2"
+              style={{ flexShrink: 0 }}
             >
               {rowCards.map((card, cardIndexInRow) => {
                 const totalCardIndex = cardsByRow.slice(0, rowIndex).reduce((sum, row) => sum + row.length, 0) + cardIndexInRow;
@@ -202,17 +219,18 @@ export const GameBoard = memo(function GameBoard({
         {!hideTeamLabels && (
           <div 
             className={cn(
-              "absolute bottom-0 left-[10%] font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
+              "fixed left-[15%] font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
               currentPlayer === bottomTeam ? (bottomTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50"
             )}
+            style={{ bottom: '4.5rem', zIndex: 25 }}
           >
             {bottomTeam === 1 ? 'Red Posse' : 'Blue Posse'}
           </div>
         )}
       </div>
       
-      {/* Bottom Zone - swap based on perspective */}
-      <div className={`absolute bottom-0 left-0 right-0 h-1/4 ${flipPerspective ? 'player2-zone' : 'player1-zone'} pointer-events-none`} />
+      {/* Bottom Zone - swap based on perspective - fill entire bottom half - extends to bottom edge to touch menu bar */}
+      <div className={`fixed bottom-0 left-0 right-0 top-1/2 ${flipPerspective ? 'player2-zone' : 'player1-zone'} pointer-events-none`} style={{ top: '50vh', bottom: 0, height: '50vh', zIndex: 0 }} />
     </div>
   );
 });

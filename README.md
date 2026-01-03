@@ -71,3 +71,38 @@ Yes, you can!
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
 Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+
+## Native iOS & Android App
+
+This project uses **Capacitor** to build native iOS and Android apps.
+
+### iOS Setup
+
+To build and run on iOS:
+
+1. **Prerequisites**: macOS, Xcode, CocoaPods
+2. **Install dependencies**: `npm install`
+3. **Build web app**: `npm run build`
+4. **Add iOS platform**: `npx cap add ios`
+5. **Sync**: `npm run cap:sync`
+6. **Open in Xcode**: `npm run ios:open`
+
+For detailed instructions, see **[IOS_SETUP.md](./IOS_SETUP.md)**
+
+### Android Setup
+
+To build and run on Android:
+
+1. **Prerequisites**: Android Studio
+2. **Install dependencies**: `npm install`
+3. **Build web app**: `npm run build`
+4. **Sync**: `npm run cap:sync`
+5. **Open in Android Studio**: `npm run android:open`
+
+### Quick Commands
+
+- `npm run ios:build` - Build and sync iOS
+- `npm run ios:open` - Open iOS project in Xcode
+- `npm run android:build` - Build and sync Android
+- `npm run android:open` - Open Android project in Android Studio
+- `npm run cap:sync` - Sync web assets to native projects

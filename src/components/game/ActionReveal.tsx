@@ -1,6 +1,6 @@
 import { Card, AudioSettings } from '@/types/game';
 import { cn } from '@/lib/utils';
-import { useMemo, memo } from 'react';
+import { useMemo, memo, useCallback } from 'react';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 import drawCard from '@/assets/cards/draw.png';
@@ -38,34 +38,35 @@ interface ActionRevealProps {
 
 const ExplosionParticles = memo(function ExplosionParticles({ color }: { color: string }) {
   const particles = useMemo(() => 
-    Array.from({ length: 16 }, (_, i) => {
-      const angle = (i / 16) * Math.PI * 2;
-      const distance = 150 + Math.random() * 100;
+    Array.from({ length: 8 }, (_, i) => {
+      const angle = (i / 8) * Math.PI * 2;
+      const distance = 120 + Math.random() * 80;
       return {
         id: i,
         tx: Math.cos(angle) * distance,
         ty: Math.sin(angle) * distance,
-        delay: Math.random() * 0.2,
-        size: 8 + Math.random() * 12,
+        delay: i * 0.05,
+        size: 6 + Math.random() * 8,
       };
     }), []
   );
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden z-30">
+    <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden z-30" style={{ willChange: 'contents' }}>
       {particles.map((p) => (
         <div
           key={p.id}
-          className="absolute rounded-full"
+          className="absolute rounded-full gpu-accelerated"
           style={{
             width: p.size,
             height: p.size,
             backgroundColor: color,
-            boxShadow: `0 0 20px ${color}`,
-            animation: `particle-burst 0.8s ease-out forwards`,
+            boxShadow: `0 0 12px ${color}`,
+            animation: `particle-burst 0.6s ease-out forwards`,
             animationDelay: `${p.delay}s`,
             ['--tx' as any]: `${p.tx}px`,
             ['--ty' as any]: `${p.ty}px`,
+            transform: 'translateZ(0)',
           }}
         />
       ))}
@@ -85,20 +86,26 @@ export const ActionReveal = memo(function ActionReveal({
   const nextPlayer = currentPlayer === 1 ? 2 : 1;
   const colors = cardColors[card.type] || cardColors.sheriff;
 
-  const handleClaim = (player: 1 | 2) => {
+  const handleClaim = useCallback((player: 1 | 2) => {
     const playerWonAction = player === currentPlayer;
     if (!isGameWinningCard && !isSheriff && playerWonAction) {
       playSound('claimgold');
     }
-    onPlayerClaim(player);
-  };
+    // Use requestAnimationFrame for smoother state updates
+    requestAnimationFrame(() => {
+      onPlayerClaim(player);
+    });
+  }, [currentPlayer, isGameWinningCard, isSheriff, playSound, onPlayerClaim]);
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col bg-background/95 gpu-accelerated overflow-hidden animate-in fade-in duration-200">
-      {/* Background Atmosphere */}
+    <div className="fixed inset-0 z-[100] flex flex-col bg-background/95 gpu-accelerated overflow-hidden" style={{ animation: 'fade-in 0.15s ease-out', willChange: 'opacity' }}>
+      {/* Background Atmosphere - simplified for performance */}
       <div 
-        className="absolute inset-0 pointer-events-none opacity-30 blur-[120px]"
-        style={{ background: `radial-gradient(circle at center, ${colors.glow}, transparent 70%)` }}
+        className="absolute inset-0 pointer-events-none opacity-25 blur-[80px]"
+        style={{ 
+          background: `radial-gradient(circle at center, ${colors.glow}, transparent 70%)`,
+          willChange: 'opacity',
+        }}
       />
       
       {/* Player 2 Zone (Top) */}
@@ -131,16 +138,21 @@ export const ActionReveal = memo(function ActionReveal({
         <ExplosionParticles color={colors.primary} />
         
         <div 
-          className="absolute w-[500px] h-[500px] rounded-full blur-[100px] pointer-events-none z-0 opacity-40"
-          style={{ backgroundColor: colors.glow, animation: 'pulse 4s ease-in-out infinite' }}
+          className="absolute w-[400px] h-[400px] rounded-full blur-[60px] pointer-events-none z-0 opacity-30"
+          style={{ 
+            backgroundColor: colors.glow, 
+            animation: 'pulse 3s ease-in-out infinite',
+            willChange: 'opacity, transform',
+          }}
         />
         
         <div 
           className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl relative z-40 gpu-accelerated"
           style={{
-            animation: 'card-pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), card-float 3s ease-in-out 0.25s infinite',
-            boxShadow: `0 0 80px ${colors.glow}60, 0 30px 80px rgba(0,0,0,0.8)`,
+            animation: 'card-pop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+            boxShadow: `0 0 60px ${colors.glow}50, 0 20px 60px rgba(0,0,0,0.7)`,
             border: `4px solid ${colors.primary}90`,
+            willChange: 'transform, opacity',
           }}
         >
           <div className="w-full h-full rounded-xl overflow-hidden relative">
@@ -148,11 +160,18 @@ export const ActionReveal = memo(function ActionReveal({
               src={cardImages[card.type]}
               alt={card.type}
               className="w-full h-full object-cover"
-              style={{ animation: 'card-sway 4s ease-in-out infinite' }}
               loading="eager"
               decoding="sync"
+              style={{ imageRendering: 'auto' }}
             />
-            <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 50%, rgba(255,255,255,0.1) 100%)', animation: 'shimmer 2.5s ease-in-out infinite' }} />
+            <div 
+              className="absolute inset-0 pointer-events-none" 
+              style={{ 
+                background: 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%, rgba(255,255,255,0.05) 100%)',
+                animation: 'shimmer 3s ease-in-out infinite',
+                willChange: 'transform',
+              }} 
+            />
           </div>
         </div>
       </div>

@@ -45,7 +45,7 @@ export function RulesScreen({
   }
 
   return (
-    <div className="h-screen bg-gradient-to-b from-[hsl(25,40%,12%)] via-background to-[hsl(20,45%,14%)] flex flex-col relative animate-[fade-in_0.4s_ease-out] overflow-hidden">
+    <div className="h-full w-full fixed inset-0 bg-gradient-to-b from-[hsl(25,40%,12%)] via-background to-[hsl(20,45%,14%)] flex flex-col relative animate-[fade-in_0.4s_ease-out]" style={{ overscrollBehavior: 'none', overflow: 'hidden' }}>
       {/* Background vignette */}
       <div className="absolute inset-0 pointer-events-none" style={{
         background: 'radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.5) 100%)'
@@ -74,7 +74,7 @@ export function RulesScreen({
         </div>
 
         {/* Scrollable Area */}
-        <div className="flex-1 overflow-y-auto px-6 space-y-6">
+        <div className="flex-1 overflow-y-auto px-6 space-y-6" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
           <div className="max-w-lg mx-auto py-2 space-y-6">
             {/* Card Explainer Button */}
             <button

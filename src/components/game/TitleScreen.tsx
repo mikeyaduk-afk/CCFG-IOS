@@ -51,7 +51,7 @@ export const TitleScreen = memo(function TitleScreen({
     playSound('rules');
     onRules();
   };
-  return <div className="min-h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden animate-[fade-in_0.4s_ease-out]" onTouchStart={handleFirstInteraction} onClick={handleFirstInteraction}>
+  return <div className="h-screen w-screen fixed inset-0 bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center p-6 text-center overflow-hidden animate-[fade-in_0.4s_ease-out]" style={{ overscrollBehavior: 'none', touchAction: 'none', position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, height: '100dvh', width: '100vw', overflow: 'hidden', overscrollBehaviorY: 'none' }} onTouchStart={handleFirstInteraction} onClick={handleFirstInteraction}>
       {/* Sunset gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,80%,15%,0.3)] via-transparent to-[hsl(35,80%,20%,0.2)] pointer-events-none" />
       

@@ -19,7 +19,62 @@ import { cn } from '@/lib/utils';
 type GamePhase = 'title' | 'rules' | 'config' | 'configFromGame' | 'playing' | 'rulesFromGame' | 'configForSeries';
 
 function useAutoScale() {
-  return 0.75;
+  // Calculate scale based on viewport height to ensure board fits
+  // Account for top menu bar and safe areas
+  const [scale, setScale] = useState(0.65);
+  const containerRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    const calculateScale = () => {
+      // Wait for layout to settle
+      requestAnimationFrame(() => {
+        const container = containerRef.current;
+        if (!container) return;
+        
+        // Get actual available height and width
+        const containerRect = container.getBoundingClientRect();
+        const availableHeight = containerRect.height;
+        const availableWidth = containerRect.width;
+        
+        // Card dimensions at scale 1.0: ~115px wide, ~158px tall
+        // Board layout: 7 rows (1, 2, 3, 4, 3, 2, 1 cards)
+        // With minimal gaps (0.5rem = 8px between rows, 1.5rem = 24px between cards)
+        // Total height needed: ~7 * 158px + 6 * 8px = ~1154px at scale 1.0
+        // Total width needed: ~4 * 115px + 3 * 24px = ~532px at scale 1.0
+        // But we want to fit this in available space, so calculate scale
+        
+        // Account for padding and small margins
+        const usableHeight = availableHeight - 20; // Small buffer
+        const usableWidth = availableWidth - 20; // Small buffer
+        
+        // Ideal board dimensions at scale 1.0
+        const idealBoardHeight = 1154; // Total height of all rows
+        const idealBoardWidth = 532; // Width of widest row
+        
+        // Calculate scale based on both dimensions, use the smaller one
+        const heightScale = usableHeight / idealBoardHeight;
+        const widthScale = usableWidth / idealBoardWidth;
+        
+        // Use the smaller scale to ensure everything fits, with a safety margin
+        const calculatedScale = Math.min(0.85, Math.max(0.4, Math.min(heightScale, widthScale) * 0.95));
+        setScale(calculatedScale);
+      });
+    };
+    
+    // Calculate immediately and on resize
+    calculateScale();
+    const timeoutId = setTimeout(calculateScale, 300); // Recalculate after layout
+    window.addEventListener('resize', calculateScale);
+    window.addEventListener('orientationchange', () => setTimeout(calculateScale, 400));
+    
+    return () => {
+      clearTimeout(timeoutId);
+      window.removeEventListener('resize', calculateScale);
+      window.removeEventListener('orientationchange', calculateScale);
+    };
+  }, []);
+  
+  return { scale, containerRef };
 }
 
 const TUMBLEWEED_IDLE_TIMEOUT = 20000;
@@ -34,7 +89,7 @@ export function Game() {
   const [zoomLevel, setZoomLevel] = useState<number | null>(null);
   const [seriesState, setSeriesState] = useState<SeriesState>(INITIAL_SERIES_STATE);
   const hasCountedCurrentGameOverRef = useRef(false);
-  const autoScale = useAutoScale();
+  const { scale: autoScale, containerRef } = useAutoScale();
   
   const [tumbleweedTrigger, setTumbleweedTrigger] = useState(false);
   const [hasFirstCardFlipped, setHasFirstCardFlipped] = useState(false);
@@ -111,25 +166,29 @@ export function Game() {
   }, [resetTumbleweedTimer]);
 
   const handleFlipCard = useCallback((cardId: string) => {
-    const card = gameState.cards.find(c => c.id === cardId);
-    if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
-      const isActionCard = card.type !== 'pathway';
-      const wasFirstFlip = !hasFirstCardFlipped;
-      if (wasFirstFlip) setHasFirstCardFlipped(true);
-      
-      if (!isActionCard) {
-        if (wasFirstFlip) {
-          if (tumbleweedTimerRef.current) clearTimeout(tumbleweedTimerRef.current);
-          tumbleweedTimerRef.current = window.setTimeout(() => setTumbleweedTrigger(true), TUMBLEWEED_IDLE_TIMEOUT);
-        } else {
-          resetTumbleweedTimer();
+    // Use requestAnimationFrame for smoother interactions
+    requestAnimationFrame(() => {
+      const card = gameState.cards.find(c => c.id === cardId);
+      if (card && !card.isFlipped && gameState.validMoves.includes(cardId)) {
+        const isActionCard = card.type !== 'pathway';
+        const wasFirstFlip = !hasFirstCardFlipped;
+        if (wasFirstFlip) setHasFirstCardFlipped(true);
+        
+        if (!isActionCard) {
+          if (wasFirstFlip) {
+            if (tumbleweedTimerRef.current) clearTimeout(tumbleweedTimerRef.current);
+            tumbleweedTimerRef.current = window.setTimeout(() => setTumbleweedTrigger(true), TUMBLEWEED_IDLE_TIMEOUT);
+          } else {
+            resetTumbleweedTimer();
+          }
         }
+        
+        const isWinningPathway = card.type === 'pathway' && card.position.row === (gameState.currentPlayer === 1 ? 0 : 6);
+        if (!isWinningPathway) playCardSound(card.type);
+        
+        flipCard(cardId);
       }
-      
-      const isWinningPathway = card.type === 'pathway' && card.position.row === (gameState.currentPlayer === 1 ? 0 : 6);
-      if (!isWinningPathway) playCardSound(card.type);
-    }
-    flipCard(cardId);
+    });
   }, [gameState.cards, gameState.validMoves, gameState.currentPlayer, hasFirstCardFlipped, flipCard, playCardSound, resetTumbleweedTimer]);
 
   const handleEditCardsClick = () => {
@@ -186,7 +245,7 @@ export function Game() {
 
   if (!imagesLoaded) {
     return (
-      <div className="h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center">
+      <div className="h-full bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center">
         <div className="text-center">
           <h1 className="font-western text-4xl text-gold mb-8 animate-pulse">LOADING...</h1>
           <div className="w-64 h-3 bg-card rounded-full border border-border overflow-hidden">
@@ -285,16 +344,16 @@ export function Game() {
   if (phase === 'configForSeries') return <DeckConfig onStartGame={handleStartGame} hasActiveGame={false} initialAudioSettings={audioSettings} initialMode={gameMode} initialConfig={deckConfig} seriesState={seriesState} onContinueSeriesNewDeck={handleContinueSeriesNewDeck} />;
 
   return (
-    <div className="h-screen bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col overflow-hidden relative animate-[fade-in_0.4s_ease-out]">
-      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(5,70%,12%,0.2)] via-transparent to-[hsl(35,70%,15%,0.15)] pointer-events-none" />
+    <div className="h-full w-full fixed inset-0 flex flex-col overflow-visible relative animate-[fade-in_0.4s_ease-out]" style={{ overscrollBehavior: 'none', bottom: 0, top: 0, left: 0, right: 0, height: '100dvh', width: '100vw', backgroundColor: 'transparent' }}>
+      {/* Dark background removed - red/blue gradients in GameBoard provide the background */}
       
-      {/* Top Bar - Locked during victory path animation */}
+      {/* Bottom Bar - Fixed at bottom, fullscreen, touches bottom edge */}
       <div className={cn(
-        "relative z-20 transition-opacity duration-300",
+        "fixed left-0 right-0 z-20 transition-opacity duration-300",
         gameState.showingVictoryPath ? "pointer-events-none opacity-50" : "opacity-100"
-      )}>
+      )} style={{ bottom: 0, marginBottom: 0, paddingBottom: 0 }}>
         {seriesState.enabled ? (
-          <div className="flex items-center justify-center gap-12 px-1 py-1 bg-gradient-to-b from-card/80 to-transparent">
+          <div className="flex items-center justify-center gap-12 px-1 py-3 bg-gradient-to-b from-card/95 via-card/90 to-card/80 backdrop-blur-sm">
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={handleGoToTitle} className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7">
                 <Home className="w-3.5 h-3.5" />
@@ -328,7 +387,7 @@ export function Game() {
             </div>
           </div>
         ) : (
-          <div className="flex items-center justify-evenly px-1 py-1 bg-gradient-to-b from-card/80 to-transparent">
+          <div className="flex items-center justify-evenly px-1 py-3 bg-gradient-to-b from-card/95 via-card/90 to-card/80 backdrop-blur-sm">
             <Button variant="ghost" size="sm" onClick={handleGoToTitle} className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7">
               <Home className="w-3.5 h-3.5 mr-1" /> Menu
             </Button>
@@ -373,7 +432,7 @@ export function Game() {
         </DialogContent>
       </Dialog>
 
-      <div className="flex-1 overflow-hidden">
+      <div ref={containerRef} className="flex-1 overflow-visible touch-none" style={{ overscrollBehavior: 'none', paddingTop: 0, paddingBottom: 0, height: '100%', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 1, marginBottom: 0, minHeight: 0 }}>
         <GameBoard cards={gameState.cards} validMoves={gameState.validMoves} currentPlayer={gameState.currentPlayer} victoryPathCards={gameState.victoryPathCards} lossPathCards={gameState.lossPathCards} showingPath={gameState.showingVictoryPath || gameState.showingLossPath} isDealing={isDealing} zoomLevel={currentZoom} onCardClick={handleFlipCard} />
       </div>
 

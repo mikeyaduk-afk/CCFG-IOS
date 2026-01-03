@@ -61,10 +61,14 @@ export const GameCard = memo(function GameCard({
         isDimmed && 'opacity-50',
         isDealing && 'animate-deal-in'
       )}
-      onClick={onClick}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
       onTouchEnd={(e) => {
-        // Prevent ghost clicks on mobile
+        // Prevent ghost clicks and double-firing on mobile
         e.preventDefault();
+        e.stopPropagation();
         onClick();
       }}
       style={{
