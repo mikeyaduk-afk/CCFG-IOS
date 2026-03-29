@@ -11,6 +11,7 @@ interface GameBoardProps {
   lossPathCards: string[];
   showingPath: boolean;
   isDealing?: boolean;
+  isBoardClearing?: boolean;
   isInitialDeal?: boolean;
   rotateForTeam2?: boolean;
   hideTeamLabels?: boolean;
@@ -57,7 +58,8 @@ export const GameBoard = memo(function GameBoard({
   victoryPathCards, 
   lossPathCards, 
   showingPath, 
-  isDealing = false, 
+  isDealing = false,
+  isBoardClearing = false,
   isInitialDeal = false,
   rotateForTeam2 = false,
   hideTeamLabels = false,
@@ -210,9 +212,13 @@ export const GameBoard = memo(function GameBoard({
             >
               {rowCards.map((card, cardIndexInRow) => {
                 const totalCardIndex = cardsByRow.slice(0, rowIndex).reduce((sum, row) => sum + row.length, 0) + cardIndexInRow;
-                // Calculate deal delay: use individual card delays (one by one) for both initial and post-loss deals
-                const dealDelay = isDealing ? totalCardIndex * 60 : 0;
-                
+                /* Stagger must fit in reset window with deal-out duration (~620ms + last delay ≤ ~980ms) */
+                const dealDelay = isBoardClearing
+                  ? totalCardIndex * 24
+                  : isDealing
+                    ? totalCardIndex * 60
+                    : 0;
+
                 return (
                   <GameCard
                     key={card.id}
@@ -222,6 +228,7 @@ export const GameBoard = memo(function GameBoard({
                     isLossPath={lossPathSet.has(card.id)}
                     isDimmed={getDimmedState(card)}
                     isDealing={isDealing}
+                    isBoardClearing={isBoardClearing}
                     isInitialDeal={isInitialDeal}
                     dealDelay={dealDelay}
                     shouldRotate={currentPlayer === 2}

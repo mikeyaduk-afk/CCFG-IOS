@@ -230,7 +230,9 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
     if (!pendingLoss) return;
     const { nextPlayer, discardSheriff } = pendingLoss;
     const revealTimer = setTimeout(() => { setGameState(prev => ({ ...prev, cards: prev.cards.map(card => ({ ...card, isFlipped: true })) })); }, 100);
-    const step1Timer = setTimeout(() => { setGameState(prev => ({ ...prev, cards: prev.cards.map(card => ({ ...card, isFlipped: false })), showingLossPath: false, lossPathCards: [], isResetting: true })); }, 1500);
+    // Keep faces visible while the board flies off; new cards replace the deck before play resumes
+    const step1Timer = setTimeout(() => { setGameState(prev => ({ ...prev, showingLossPath: false, lossPathCards: [], isResetting: true })); }, 1500);
+    // Allow time for board fly-out (staggered deal-out) before swapping to new cards
     const step2Timer = setTimeout(() => {
       if (discardSheriff) setDiscardedCardTypes(prev => [...prev, 'sheriff']);
       const modifiedConfig = { ...deckConfig };
@@ -239,7 +241,7 @@ export function useGameState(deckConfig: DeckConfig, gameMode: GameMode = 'class
       const newCards = generateBoardCards(modifiedConfig, true, nextPlayer);
       setGameState(prev => ({ ...prev, cards: newCards, currentPlayer: nextPlayer, validMoves: getValidMoves(newCards, nextPlayer, null), lastFlippedCardId: null, isResetting: false }));
       setPendingLoss(null);
-    }, 2200);
+    }, 2480);
     return () => { clearTimeout(revealTimer); clearTimeout(step1Timer); clearTimeout(step2Timer); };
   }, [pendingLoss, deckConfig, discardedCardTypes.length]);
 

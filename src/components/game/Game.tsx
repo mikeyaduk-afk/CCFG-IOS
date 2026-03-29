@@ -210,17 +210,23 @@ export function Game() {
 
   useEffect(() => {
     if (isDealing) {
+      const duration = isInitialDeal ? 1200 : 1600;
       const timer = setTimeout(() => {
         setIsDealing(false);
         setIsInitialDeal(false);
-      }, 1200);
+      }, duration);
       return () => clearTimeout(timer);
     }
-  }, [isDealing]);
+  }, [isDealing, isInitialDeal]);
 
   useEffect(() => {
-    if (gameState.isResetting && !prevIsResettingRef.current) {
+    const wasResetting = prevIsResettingRef.current;
+    if (!wasResetting && gameState.isResetting) {
+      setIsDealing(false);
+    }
+    if (wasResetting && !gameState.isResetting) {
       setIsDealing(true);
+      setIsInitialDeal(false);
     }
     prevIsResettingRef.current = gameState.isResetting;
   }, [gameState.isResetting]);
@@ -234,11 +240,17 @@ export function Game() {
     const prevCardsKey = prevCardsRef.current;
     const hadFlippedCards = prevCardsKey && prevCardsKey.includes('true');
     const allFaceDown = !gameState.cards.some(c => c.isFlipped);
-    if (currentCardsKey !== prevCardsKey && hadFlippedCards && allFaceDown && !isDealing) {
+    if (
+      currentCardsKey !== prevCardsKey &&
+      hadFlippedCards &&
+      allFaceDown &&
+      !isDealing &&
+      !gameState.isResetting
+    ) {
       setIsDealing(true);
     }
     prevCardsRef.current = currentCardsKey;
-  }, [gameState.cards, isDealing, phase]);
+  }, [gameState.cards, gameState.isResetting, isDealing, phase]);
 
   useEffect(() => {
     if (gameState.showingVictoryPath && gameState.winner) {
@@ -467,7 +479,7 @@ export function Game() {
       </Dialog>
 
       <div ref={containerRef} className="flex-1 overflow-visible touch-none" style={{ overscrollBehavior: 'none', paddingTop: 0, paddingBottom: 0, height: '100%', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 1, marginBottom: 0, minHeight: 0 }}>
-        <GameBoard cards={gameState.cards} validMoves={gameState.validMoves} currentPlayer={gameState.currentPlayer} victoryPathCards={gameState.victoryPathCards} lossPathCards={gameState.lossPathCards} showingPath={gameState.showingVictoryPath || gameState.showingLossPath} isDealing={isDealing} isInitialDeal={isInitialDeal} zoomLevel={currentZoom} onCardClick={handleFlipCard} />
+        <GameBoard cards={gameState.cards} validMoves={gameState.validMoves} currentPlayer={gameState.currentPlayer} victoryPathCards={gameState.victoryPathCards} lossPathCards={gameState.lossPathCards} showingPath={gameState.showingVictoryPath || gameState.showingLossPath} isDealing={isDealing} isBoardClearing={gameState.isResetting} isInitialDeal={isInitialDeal} zoomLevel={currentZoom} onCardClick={handleFlipCard} />
       </div>
 
       {phase === 'playing' && !gameState.gameOver && (

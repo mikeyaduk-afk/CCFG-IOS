@@ -29,6 +29,8 @@ interface GameCardProps {
   isLossPath: boolean;
   isDimmed: boolean;
   isDealing?: boolean;
+  /** Old board flying off after a loss, before new cards mount */
+  isBoardClearing?: boolean;
   isInitialDeal?: boolean;
   dealDelay?: number;
   shouldRotate?: boolean;
@@ -43,6 +45,7 @@ export const GameCard = memo(function GameCard({
   isLossPath, 
   isDimmed,
   isDealing = false,
+  isBoardClearing = false,
   isInitialDeal = false,
   dealDelay = 0,
   shouldRotate = false,
@@ -52,25 +55,28 @@ export const GameCard = memo(function GameCard({
   // Memoize random delay to avoid recalculating on every render
   const shimmerDelay = useMemo(() => `${Math.random() * 2}s`, [card.id]);
   
-  // Don't show card front content until dealing animation is complete
-  // This prevents players from seeing the new card types during dealing
-  const showCardFront = !isDealing && card.isFlipped;
-  
+  const inDealOrClearAnim = isDealing || isBoardClearing;
+
+  // Hide fronts only while new cards are dealing in; fly-out keeps revealed faces visible
+  const showCardFront = card.isFlipped && !isDealing;
+
   return (
     <div
       className={cn(
-        'relative cursor-pointer transition-all duration-300 rounded-md game-element',
+        'relative transition-all duration-300 rounded-md game-element',
+        !isBoardClearing && 'cursor-pointer',
+        isBoardClearing && 'pointer-events-none',
         // Size scaled via CSS var from GameBoard to avoid transform blur
-        // All valid moves glow yellow
-        isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
+        isValidMove && !card.isFlipped && !isBoardClearing && 'valid-move-glow animate-bounce-subtle',
         isVictoryPath && 'victory-path-glow',
         isLossPath && 'loss-path-glow',
         isDimmed && 'opacity-50',
-        isDealing && 'animate-deal-initial'
+        isBoardClearing && 'animate-deal-out',
+        isDealing && !isBoardClearing && (isInitialDeal ? 'animate-deal-initial' : 'animate-deal-in')
       )}
       style={{
         perspective: '1000px',
-        animationDelay: isDealing ? `${dealDelay}ms` : '0ms',
+        animationDelay: inDealOrClearAnim ? `${dealDelay}ms` : '0ms',
         WebkitTapHighlightColor: 'transparent',
         width: 'calc(clamp(90px, 10vw, 115px) * var(--board-scale, 1))',
         height: 'calc(clamp(126px, 14vw, 158px) * var(--board-scale, 1))',
@@ -90,14 +96,11 @@ export const GameCard = memo(function GameCard({
         className={cn(
           'relative w-full h-full',
           'card-flip',
-          // Only apply flip transform after dealing is complete
-          // During dealing, cards must stay face-down (no flip, no transition)
-          !isDealing && card.isFlipped && 'flipped',
+          card.isFlipped && !isDealing && 'flipped',
           isDealing && 'no-flip-during-deal'
         )}
         style={{ 
           willChange: 'transform',
-          // Disable transition during dealing to prevent any flip animation
           transition: isDealing ? 'none' : 'transform 0.5s'
         }}
       >
@@ -130,11 +133,9 @@ export const GameCard = memo(function GameCard({
             isDealing && "opacity-0 pointer-events-none"
           )}
           style={{
-            // Ensure card front is completely hidden during dealing
             visibility: isDealing ? 'hidden' : 'visible'
           }}
         >
-          {/* Only show card image when not dealing - prevents seeing card type during deal animation */}
           {!isDealing && (
             <img
               src={cardImages[card.type]}
@@ -149,7 +150,6 @@ export const GameCard = memo(function GameCard({
               }}
             />
           )}
-          {/* During dealing, ensure no content is visible - card stays face-down */}
           {isDealing && (
             <div className="w-full h-full bg-transparent" />
           )}

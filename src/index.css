@@ -454,6 +454,27 @@
     animation: flipped-glow 3s ease-in-out infinite;
   }
   
+  /* After a turn ends: old board eases away (soft start, then accelerates off-screen) */
+  @keyframes deal-out {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1) rotateZ(0deg);
+    }
+    22% {
+      opacity: 1;
+      transform: translate3d(0, 6px, 0) scale(1) rotateZ(0.4deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(0, 120vh, 0) scale(0.88) rotateZ(4deg);
+    }
+  }
+
+  .animate-deal-out {
+    animation: deal-out 0.62s cubic-bezier(0.33, 0, 0.14, 1) forwards;
+    pointer-events: none;
+  }
+
   /* Animation for initial game start - cards thrown onto table like casino dealing */
   @keyframes deal-initial {
     0% {
@@ -470,27 +491,23 @@
     animation: deal-initial 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
   }
 
-  /* Animation for cards dealt after a loss - slide in from top */
+  /* After a loss: new cards slide straight in from above (no overshoot / bounce) */
   @keyframes deal-in {
     0% {
       opacity: 0;
-      transform: translate3d(0, -200px, 0) scale(0.7);
-    }
-    70% {
-      opacity: 1;
-      transform: translate3d(0, 2px, 0) scale(1.01);
+      transform: translate3d(0, -100px, 0);
     }
     100% {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: translate3d(0, 0, 0);
     }
   }
 
   .animate-deal-in {
-    animation: deal-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation: deal-in 0.45s cubic-bezier(0.25, 0.1, 0.25, 1) both;
   }
 
-  /* Ensure cards stay face-down during dealing - disable flip transition */
+  /* Face-down dealing only — fly-out keeps 3D flip so revealed faces stay visible */
   .animate-deal-initial .card-flip,
   .animate-deal-in .card-flip,
   .no-flip-during-deal {
@@ -510,13 +527,17 @@
     opacity: 0 !important;
   }
   
-  /* Prevent any rotation on card image during dealing */
+  /* Prevent rotation on card images during face-down deal animations only */
   .animate-deal-initial img,
   .animate-deal-in img {
     transform: none !important;
   }
+
+  .animate-deal-out .card-back img {
+    transform: none !important;
+  }
   
-  /* Ensure card back is visible immediately when dealing starts */
+  /* Card backs visible during deal-in from above */
   .animate-deal-initial .card-back,
   .animate-deal-in .card-back {
     opacity: 1 !important;
