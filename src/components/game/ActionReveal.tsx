@@ -113,12 +113,12 @@ export const ActionReveal = memo(function ActionReveal({
     }
     // Use requestAnimationFrame for smoother state updates
     requestAnimationFrame(() => {
-      onPlayerClaim(player);
+    onPlayerClaim(player);
     });
   }, [currentPlayer, isGameWinningCard, isSheriff, playSound, onPlayerClaim]);
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col bg-background/95 gpu-accelerated overflow-hidden" style={{ animation: 'fade-in 0.15s ease-out', willChange: 'opacity', top: 0, left: 0, right: 0, bottom: 0, position: 'fixed' }}>
+    <div className="fixed inset-0 z-[100] flex flex-col bg-background/95 gpu-accelerated overflow-hidden" style={{ animation: 'fade-in-only 0.15s ease-out', willChange: 'opacity', top: 0, left: 0, right: 0, bottom: 0, position: 'fixed' }}>
       {/* Background Atmosphere - simplified for performance */}
       <div 
         className="absolute inset-0 pointer-events-none opacity-25 blur-[80px]"
@@ -136,7 +136,7 @@ export const ActionReveal = memo(function ActionReveal({
           handleClaim(2);
         }}
         className={cn(
-          "h-[20vh] flex flex-col items-center justify-center p-2 relative touch-target game-element z-50",
+          "h-[20vh] md:h-[15vh] flex flex-col items-center justify-center p-2 relative touch-target game-element z-50",
           "active:bg-player2/40 border-t-4 border-player2/60"
         )}
         style={{ 
@@ -145,10 +145,10 @@ export const ActionReveal = memo(function ActionReveal({
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-player2/15 to-transparent" />
-        <span className="font-western text-2xl mb-1 relative z-10 text-sand" style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}>
+        <span className="font-western text-2xl md:text-3xl mb-1 relative z-10 text-sand" style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}>
           {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 TAP IF YOU WON!'}
         </span>
-        <span className="text-sm font-western relative z-10 text-player2/80" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
+        <span className="text-sm md:text-base font-western relative z-10 text-player2/80" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
           {isSheriff ? `${nextPlayer === 1 ? 'Red' : 'Blue'} Posse's turn` : 'Blue Posse'}
         </span>
       </button>
@@ -158,7 +158,7 @@ export const ActionReveal = memo(function ActionReveal({
         <ExplosionParticles color={colors.primary} />
         
         <div 
-          className="absolute w-[400px] h-[400px] rounded-full blur-[60px] pointer-events-none z-0 opacity-30"
+          className="absolute w-[400px] h-[400px] md:w-[600px] md:h-[600px] rounded-full blur-[60px] md:blur-[80px] pointer-events-none z-0 opacity-30"
           style={{ 
             backgroundColor: colors.glow, 
             animation: 'pulse 3s ease-in-out infinite',
@@ -166,13 +166,16 @@ export const ActionReveal = memo(function ActionReveal({
           }}
         />
         
-        <div 
-          className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] rounded-xl relative z-40 gpu-accelerated"
+        {/* Fixed-size container to prevent flexbox shift */}
+        <div className="w-72 h-[26rem] sm:w-96 sm:h-[34rem] md:w-[32rem] md:h-[44rem] flex items-center justify-center relative z-40">
+          <div 
+            className="w-full h-full rounded-xl relative gpu-accelerated"
           style={{
-            animation: 'card-pop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-            boxShadow: `0 0 60px ${colors.glow}50, 0 20px 60px rgba(0,0,0,0.7)`,
+              animation: 'card-pop-scale 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+              boxShadow: `0 0 60px ${colors.glow}50, 0 20px 60px rgba(0,0,0,0.7)`,
             border: `4px solid ${colors.primary}90`,
-            willChange: 'transform, opacity',
+              willChange: 'transform, opacity',
+              transformOrigin: 'center center',
           }}
         >
           <div className="w-full h-full rounded-xl overflow-hidden relative">
@@ -182,7 +185,10 @@ export const ActionReveal = memo(function ActionReveal({
               className="w-full h-full object-cover"
               loading="eager"
               decoding="sync"
-              style={{ imageRendering: 'auto' }}
+              style={{ 
+                imageRendering: 'auto',
+                transform: currentPlayer === 2 ? 'rotate(180deg)' : 'none',
+              }}
             />
             <div 
               className="absolute inset-0 pointer-events-none" 
@@ -192,6 +198,7 @@ export const ActionReveal = memo(function ActionReveal({
                 willChange: 'transform',
               }} 
             />
+          </div>
           </div>
         </div>
       </div>
@@ -204,7 +211,7 @@ export const ActionReveal = memo(function ActionReveal({
           handleClaim(1);
         }}
         className={cn(
-          "h-[20vh] flex flex-col items-center justify-center p-2 relative touch-target game-element z-50",
+          "h-[20vh] md:h-[15vh] flex flex-col items-center justify-center p-2 relative touch-target game-element z-50",
           "active:bg-player1/40 border-t-4 border-player1/60"
         )}
         style={{ 
@@ -212,10 +219,10 @@ export const ActionReveal = memo(function ActionReveal({
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-player1/15 to-transparent" />
-        <span className="font-western text-2xl mb-1 relative z-10 text-sand" style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}>
+        <span className="font-western text-2xl md:text-3xl mb-1 relative z-10 text-sand" style={{ textShadow: '0 3px 6px rgba(0,0,0,0.8)' }}>
           {isSheriff ? '👆 TAP TO CONTINUE' : '🎯 TAP IF YOU WON!'}
         </span>
-        <span className="text-sm font-western relative z-10 text-player1/80" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
+        <span className="text-sm md:text-base font-western relative z-10 text-player1/80" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
           {isSheriff ? `${nextPlayer === 1 ? 'Red' : 'Blue'} Posse's turn` : 'Red Posse'}
         </span>
       </button>

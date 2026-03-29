@@ -29,7 +29,10 @@ interface GameCardProps {
   isLossPath: boolean;
   isDimmed: boolean;
   isDealing?: boolean;
+  isInitialDeal?: boolean;
   dealDelay?: number;
+  shouldRotate?: boolean;
+  currentPlayer?: 1 | 2;
   onClick: () => void;
 }
 
@@ -40,7 +43,10 @@ export const GameCard = memo(function GameCard({
   isLossPath, 
   isDimmed,
   isDealing = false,
+  isInitialDeal = false,
   dealDelay = 0,
+  shouldRotate = false,
+  currentPlayer = 1,
   onClick 
 }: GameCardProps) {
   // Memoize random delay to avoid recalculating on every render
@@ -55,12 +61,20 @@ export const GameCard = memo(function GameCard({
       className={cn(
         'relative cursor-pointer transition-all duration-300 rounded-md game-element',
         // Size scaled via CSS var from GameBoard to avoid transform blur
+        // All valid moves glow yellow
         isValidMove && !card.isFlipped && 'valid-move-glow animate-bounce-subtle',
         isVictoryPath && 'victory-path-glow',
         isLossPath && 'loss-path-glow',
         isDimmed && 'opacity-50',
-        isDealing && 'animate-deal-in'
+        isDealing && 'animate-deal-initial'
       )}
+      style={{
+        perspective: '1000px',
+        animationDelay: isDealing ? `${dealDelay}ms` : '0ms',
+        WebkitTapHighlightColor: 'transparent',
+        width: 'calc(clamp(90px, 10vw, 115px) * var(--board-scale, 1))',
+        height: 'calc(clamp(126px, 14vw, 158px) * var(--board-scale, 1))',
+      }}
       onClick={(e) => {
         e.stopPropagation();
         onClick();
@@ -71,25 +85,32 @@ export const GameCard = memo(function GameCard({
         e.stopPropagation();
         onClick();
       }}
-      style={{
-        perspective: '1000px',
-        animationDelay: isDealing ? `${dealDelay}ms` : '0ms',
-        WebkitTapHighlightColor: 'transparent',
-        width: 'calc(clamp(90px, 10vw, 115px) * var(--board-scale, 1))',
-        height: 'calc(clamp(126px, 14vw, 158px) * var(--board-scale, 1))',
-      }}
     >
       <div
         className={cn(
-          'relative w-full h-full transition-transform duration-500',
+          'relative w-full h-full',
           'card-flip',
           // Only apply flip transform after dealing is complete
-          !isDealing && card.isFlipped && 'flipped'
+          // During dealing, cards must stay face-down (no flip, no transition)
+          !isDealing && card.isFlipped && 'flipped',
+          isDealing && 'no-flip-during-deal'
         )}
-        style={{ willChange: 'transform' }}
+        style={{ 
+          willChange: 'transform',
+          // Disable transition during dealing to prevent any flip animation
+          transition: isDealing ? 'none' : 'transform 0.5s'
+        }}
       >
         {/* Card Back */}
-        <div className="card-back absolute inset-0 rounded-md overflow-hidden shadow-lg">
+        <div 
+          className={cn(
+            "card-back absolute inset-0 rounded-md overflow-hidden shadow-lg",
+            isDealing && "opacity-100"
+          )}
+          style={{ 
+            zIndex: isDealing ? 2 : undefined
+          }}
+        >
           <img
             src={cardBack}
             alt="Card back"
@@ -105,8 +126,13 @@ export const GameCard = memo(function GameCard({
         <div 
           className={cn(
             "card-front absolute inset-0 rounded-md",
-            showCardFront && "flipped-card-glow"
+            showCardFront && "flipped-card-glow",
+            isDealing && "opacity-0 pointer-events-none"
           )}
+          style={{
+            // Ensure card front is completely hidden during dealing
+            visibility: isDealing ? 'hidden' : 'visible'
+          }}
         >
           {/* Only show card image when not dealing - prevents seeing card type during deal animation */}
           {!isDealing && (
@@ -117,8 +143,15 @@ export const GameCard = memo(function GameCard({
               draggable={false}
               loading="eager"
               decoding="sync"
-              style={{ imageRendering: 'auto' }}
+              style={{ 
+                imageRendering: 'auto',
+                transform: shouldRotate && card.isFlipped ? 'rotate(180deg)' : 'none',
+              }}
             />
+          )}
+          {/* During dealing, ensure no content is visible - card stays face-down */}
+          {isDealing && (
+            <div className="w-full h-full bg-transparent" />
           )}
           
           {/* Shimmer overlay on flipped cards */}

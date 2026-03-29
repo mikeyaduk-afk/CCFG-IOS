@@ -11,6 +11,7 @@ interface GameBoardProps {
   lossPathCards: string[];
   showingPath: boolean;
   isDealing?: boolean;
+  isInitialDeal?: boolean;
   rotateForTeam2?: boolean;
   hideTeamLabels?: boolean;
   myTeam?: 1 | 2 | null;
@@ -57,6 +58,7 @@ export const GameBoard = memo(function GameBoard({
   lossPathCards, 
   showingPath, 
   isDealing = false, 
+  isInitialDeal = false,
   rotateForTeam2 = false,
   hideTeamLabels = false,
   myTeam = null,
@@ -176,12 +178,25 @@ export const GameBoard = memo(function GameBoard({
         {!hideTeamLabels && (
           <div 
             className={cn(
-              "fixed right-[5%] font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
+              "fixed right-[5%] font-western text-lg sm:text-xl md:text-4xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
               currentPlayer === topTeam ? (topTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50"
             )}
             style={{ transform: 'rotate(180deg)', top: '4.5rem', zIndex: 25 }}
           >
             {topTeam === 1 ? 'Red Posse' : 'Blue Posse'}
+          </div>
+        )}
+
+        {/* Top Left YOUR TURN - Blue Posse */}
+        {!hideTeamLabels && (
+          <div 
+            className={cn(
+              "fixed left-[5%] font-western text-lg sm:text-xl md:text-4xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
+              currentPlayer === topTeam ? (topTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50"
+            )}
+            style={{ transform: 'rotate(180deg)', top: '4.5rem', zIndex: 25 }}
+          >
+            YOUR TURN
           </div>
         )}
 
@@ -195,7 +210,8 @@ export const GameBoard = memo(function GameBoard({
             >
               {rowCards.map((card, cardIndexInRow) => {
                 const totalCardIndex = cardsByRow.slice(0, rowIndex).reduce((sum, row) => sum + row.length, 0) + cardIndexInRow;
-                const dealDelay = totalCardIndex * 60;
+                // Calculate deal delay: use individual card delays (one by one) for both initial and post-loss deals
+                const dealDelay = isDealing ? totalCardIndex * 60 : 0;
                 
                 return (
                   <GameCard
@@ -206,7 +222,10 @@ export const GameBoard = memo(function GameBoard({
                     isLossPath={lossPathSet.has(card.id)}
                     isDimmed={getDimmedState(card)}
                     isDealing={isDealing}
+                    isInitialDeal={isInitialDeal}
                     dealDelay={dealDelay}
+                    shouldRotate={currentPlayer === 2}
+                    currentPlayer={currentPlayer}
                     onClick={() => handleCardClick(card.id)}
                   />
                 );
@@ -219,12 +238,27 @@ export const GameBoard = memo(function GameBoard({
         {!hideTeamLabels && (
           <div 
             className={cn(
-              "fixed left-[5%] font-western text-lg sm:text-xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
-              currentPlayer === bottomTeam ? (bottomTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50"
+              "fixed left-[5%] font-western text-lg sm:text-xl md:text-4xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
+              currentPlayer === bottomTeam ? (bottomTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50",
+              "bottom-[4.5rem] md:bottom-[7rem]"
             )}
-            style={{ bottom: '4.5rem', zIndex: 25 }}
+            style={{ zIndex: 25 }}
           >
             {bottomTeam === 1 ? 'Red Posse' : 'Blue Posse'}
+          </div>
+        )}
+
+        {/* Bottom Right YOUR TURN - Red Posse */}
+        {!hideTeamLabels && (
+          <div 
+            className={cn(
+              "fixed right-[5%] font-western text-lg sm:text-xl md:text-4xl tracking-wide transition-all duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] whitespace-nowrap",
+              currentPlayer === bottomTeam ? (bottomTeam === 1 ? "text-player1" : "text-player2") + " scale-110" : "text-muted-foreground opacity-50",
+              "bottom-[4.5rem] md:bottom-[7rem]"
+            )}
+            style={{ zIndex: 25 }}
+          >
+            YOUR TURN
           </div>
         )}
       </div>

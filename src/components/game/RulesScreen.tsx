@@ -57,16 +57,16 @@ export function RulesScreen({
       {/* Content wrapper */}
       <div className="relative z-10 flex flex-col h-full">
         {/* Header - Fixed */}
-        <div className="p-6 pb-2 shrink-0">
+        <div className="p-6 md:p-8 pb-2 shrink-0">
           <button
             onClick={handleBack}
-            className="flex items-center gap-1 text-sand/70 hover:text-gold transition-colors font-western mb-3"
+            className="flex items-center gap-1 md:gap-2 text-sand/70 hover:text-gold transition-colors font-western mb-3 md:mb-4"
           >
-            <ArrowLeft className="w-5 h-5" />
-            <span className="text-sm">Back</span>
+            <ArrowLeft className="w-5 h-5 md:w-6 md:h-6" />
+            <span className="text-sm md:text-base">Back</span>
           </button>
           <h1 
-            className="font-title text-2xl text-gold tracking-wider text-center"
+            className="font-title text-2xl md:text-5xl text-gold tracking-wider text-center"
             style={{ textShadow: '0 0 20px hsl(38 100% 50% / 0.4), 0 4px 8px rgba(0,0,0,0.8)' }}
           >
             HOW TO PLAY
@@ -79,30 +79,30 @@ export function RulesScreen({
             {/* Card Explainer Button */}
             <button
               onClick={handleOpenCardExplainer}
-              className="w-full p-4 rounded-xl border-2 border-gold bg-gradient-to-r from-gold/20 to-gold/10 hover:from-gold/30 hover:to-gold/20 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-gold/10"
+              className="w-full p-4 md:p-6 rounded-xl border-2 border-gold bg-gradient-to-r from-gold/20 to-gold/10 hover:from-gold/30 hover:to-gold/20 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-gold/10"
             >
-              <div className="flex items-center justify-center gap-3">
-                <Presentation className="w-6 h-6 text-gold" />
+              <div className="flex items-center justify-center gap-3 md:gap-4">
+                <Presentation className="w-6 h-6 md:w-8 md:h-8 text-gold" />
                 <div className="text-left">
-                  <span className="font-western text-xl text-gold block">Show Cards to Friends</span>
-                  <span className="text-sm text-sand/70">Fullscreen cards to explain the game</span>
+                  <span className="font-western text-xl md:text-3xl text-gold block">Show Cards to Friends</span>
+                  <span className="text-sm md:text-lg text-sand/70">Fullscreen cards to explain the game</span>
                 </div>
               </div>
             </button>
 
             {/* Goal */}
-            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
-              <h2 className="font-western text-xl text-primary mb-2">🎯 GOAL</h2>
-              <p className="text-white leading-relaxed">
+            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 md:p-6 border border-border">
+              <h2 className="font-western text-xl md:text-3xl text-primary mb-2 md:mb-3">🎯 GOAL</h2>
+              <p className="text-white md:text-xl leading-relaxed">
                 Be the first posse to reach the other posse's hideout
               </p>
             </section>
 
             {/* How to Play */}
-            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
-              <h2 className="font-western text-xl text-primary mb-2">🃏 GAMEPLAY</h2>
-              <div className="flex gap-2">
-                <ul className="text-white space-y-2 leading-relaxed flex-1">
+            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 md:p-6 border border-border">
+              <h2 className="font-western text-xl md:text-3xl text-primary mb-2 md:mb-3">🃏 GAMEPLAY</h2>
+              <div className="flex gap-2 md:gap-4">
+                <ul className="text-white md:text-xl space-y-2 md:space-y-3 leading-relaxed flex-1">
                   <li>• Sit on opposite ends of the phone</li>
                   <li>• Take turns flipping cards to make a path</li>
                   <li>• You can only move forward or sideways</li>
@@ -127,101 +127,101 @@ export function RulesScreen({
             </section>
 
             {/* Card Types */}
-            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
-              <h2 className="font-western text-xl text-primary mb-3">🎴 CARDS</h2>
-              <div className="space-y-4">
-                <div className="flex items-center gap-4">
-                  <img src={pathwayCard} alt="Trail" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
+            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 md:p-6 border border-border">
+              <h2 className="font-western text-xl md:text-3xl text-primary mb-3 md:mb-4">🎴 CARDS</h2>
+              <div className="space-y-4 md:space-y-6">
+                <div className="flex items-center gap-4 md:gap-6">
+                  <img src={pathwayCard} alt="Trail" className="w-20 h-28 md:w-28 md:h-40 rounded-md object-cover shrink-0 brightness-110" />
                   <div>
-                    <span className="text-gold font-title text-lg drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">TRAIL</span>
-                    <p className="text-white/90 text-sm">Keep going! Your path continues.</p>
+                    <span className="text-gold font-title text-lg md:text-2xl drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">TRAIL</span>
+                    <p className="text-white/90 text-sm md:text-lg">Keep going! Your path continues.</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <img src={sheriffCard} alt="Sheriff" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
+                <div className="flex items-center gap-4 md:gap-6">
+                  <img src={sheriffCard} alt="Sheriff" className="w-20 h-28 md:w-28 md:h-40 rounded-md object-cover shrink-0 brightness-110" />
                   <div>
-                    <span className="text-gold font-title text-lg drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">SHERIFF</span>
-                    <p className="text-white/90 text-sm">Your turn ends. The other posse begins their journey.</p>
+                    <span className="text-gold font-title text-lg md:text-2xl drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">SHERIFF</span>
+                    <p className="text-white/90 text-sm md:text-lg">Your turn ends. The other posse begins their journey.</p>
                   </div>
                 </div>
               </div>
             </section>
 
             {/* Action Cards */}
-            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
-              <h2 className="font-western text-xl text-primary mb-3">⚡ ACTION CARDS</h2>
-              <p className="text-white mb-4">When these appear, both players race to do the action first!</p>
-              <div className="space-y-4">
-                <div className="flex items-center gap-4">
-                  <img src={drawCard} alt="Draw" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
+            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 md:p-6 border border-border">
+              <h2 className="font-western text-xl md:text-3xl text-primary mb-3 md:mb-4">⚡ ACTION CARDS</h2>
+              <p className="text-white md:text-xl mb-4 md:mb-5">When these appear, both players race to do the action first!</p>
+              <div className="space-y-4 md:space-y-6">
+                <div className="flex items-center gap-4 md:gap-6">
+                  <img src={drawCard} alt="Draw" className="w-20 h-28 md:w-28 md:h-40 rounded-md object-cover shrink-0 brightness-110" />
                   <div>
-                    <span className="font-title text-lg text-action-draw drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">DRAW!</span>
-                    <p className="text-white/90 text-sm">Make finger guns!</p>
+                    <span className="font-title text-lg md:text-2xl text-action-draw drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">DRAW!</span>
+                    <p className="text-white/90 text-sm md:text-lg">Make finger guns!</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <img src={drinkCard} alt="Drink" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
+                <div className="flex items-center gap-4 md:gap-6">
+                  <img src={drinkCard} alt="Drink" className="w-20 h-28 md:w-28 md:h-40 rounded-md object-cover shrink-0 brightness-110" />
                   <div>
-                    <span className="font-title text-lg text-action-drink drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">DRINK!</span>
-                    <p className="text-white/90 text-sm">Take a drink or pretend to drink!</p>
+                    <span className="font-title text-lg md:text-2xl text-action-drink drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">DRINK!</span>
+                    <p className="text-white/90 text-sm md:text-base">Take a drink or pretend to drink!</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <img src={stickemCard} alt="Stick 'Em Up" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
+                <div className="flex items-center gap-4 md:gap-6">
+                  <img src={stickemCard} alt="Stick 'Em Up" className="w-20 h-28 md:w-28 md:h-40 rounded-md object-cover shrink-0 brightness-110" />
                   <div>
-                    <span className="font-title text-lg text-action-stickem drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">STICK 'EM UP!</span>
-                    <p className="text-white/90 text-sm">Hands in the air!</p>
+                    <span className="font-title text-lg md:text-2xl text-action-stickem drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">STICK 'EM UP!</span>
+                    <p className="text-white/90 text-sm md:text-base">Hands in the air!</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <img src={lassoCard} alt="Lasso" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
+                <div className="flex items-center gap-4 md:gap-6">
+                  <img src={lassoCard} alt="Lasso" className="w-20 h-28 md:w-28 md:h-40 rounded-md object-cover shrink-0 brightness-110" />
                   <div>
-                    <span className="font-title text-lg text-action-lasso drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">LASSO!</span>
-                    <p className="text-white/90 text-sm">Swing a rope!</p>
+                    <span className="font-title text-lg md:text-2xl text-action-lasso drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">LASSO!</span>
+                    <p className="text-white/90 text-sm md:text-base">Swing a rope!</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <img src={rideCard} alt="Ride" className="w-20 h-28 rounded-md object-cover shrink-0 brightness-110" />
+                <div className="flex items-center gap-4 md:gap-6">
+                  <img src={rideCard} alt="Ride" className="w-20 h-28 md:w-28 md:h-40 rounded-md object-cover shrink-0 brightness-110" />
                   <div>
-                    <span className="font-title text-lg text-action-ride drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">RIDE!</span>
-                    <p className="text-white/90 text-sm">Ride a horse!</p>
+                    <span className="font-title text-lg md:text-2xl text-action-ride drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">RIDE!</span>
+                    <p className="text-white/90 text-sm md:text-base">Ride a horse!</p>
                   </div>
                 </div>
               </div>
             </section>
 
             {/* Winning Actions */}
-            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
-              <h2 className="font-western text-xl text-primary mb-2">🏆 WINNING ACTIONS</h2>
-              <p className="text-white leading-relaxed mb-2">
+            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 md:p-6 border border-border">
+              <h2 className="font-western text-xl md:text-3xl text-primary mb-2 md:mb-3">🏆 WINNING ACTIONS</h2>
+              <p className="text-white md:text-xl leading-relaxed mb-2 md:mb-3">
                 The posse who does the action <span className="text-gold font-bold">QUICKEST</span> wins!
               </p>
-              <p className="font-bold leading-relaxed text-red-400">If your posse has the SLOWEST player to do the action or your posse does the WRONG action, you lose that action card.</p>
+              <p className="font-bold md:text-lg leading-relaxed text-red-400">If your posse has the SLOWEST player to do the action or your posse does the WRONG action, you lose that action card.</p>
             </section>
 
             {/* Victory */}
-            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
-              <h2 className="font-western text-xl text-primary mb-2">🤠 VICTORY</h2>
-              <p className="text-white leading-relaxed">First posse to reach the other end of the phone wins the game!</p>
+            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 md:p-6 border border-border">
+              <h2 className="font-western text-xl md:text-3xl text-primary mb-2 md:mb-3">🤠 VICTORY</h2>
+              <p className="text-white md:text-xl leading-relaxed">First posse to reach the other end of the phone wins the game!</p>
             </section>
 
             {/* Deputy - Optional */}
-            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border">
-              <h2 className="font-western text-xl text-primary mb-2">⭐ DEPUTY (OPTIONAL)</h2>
-              <p className="text-white leading-relaxed">
+            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 md:p-6 border border-border">
+              <h2 className="font-western text-xl md:text-3xl text-primary mb-2 md:mb-3">⭐ DEPUTY (OPTIONAL)</h2>
+              <p className="text-white md:text-xl leading-relaxed">
                 Got an odd number of players? Appoint a <span className="text-gold font-bold">Deputy</span>! The Deputy's job is to judge which posse won each action card.
               </p>
             </section>
 
             {/* Zoom Tip */}
-            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 border border-border mb-4">
-              <h2 className="font-western text-xl text-primary mb-2">🔍 CAN'T SEE THE BOARD?</h2>
-              <div className="flex items-start gap-3">
-                <div className="shrink-0 p-2 bg-card rounded-lg border border-gold/30">
-                  <ZoomIn className="w-6 h-6 text-gold" />
+            <section className="bg-card/90 backdrop-blur-sm rounded-lg p-4 md:p-6 border border-border mb-4">
+              <h2 className="font-western text-xl md:text-3xl text-primary mb-2 md:mb-3">🔍 CAN'T SEE THE BOARD?</h2>
+              <div className="flex items-start gap-3 md:gap-4">
+                <div className="shrink-0 p-2 md:p-3 bg-card rounded-lg border border-gold/30">
+                  <ZoomIn className="w-6 h-6 md:w-8 md:h-8 text-gold" />
                 </div>
-                <p className="text-white leading-relaxed">
-                  Tap the <span className="text-gold font-bold">Zoom</span> button at the top of the game screen to adjust the board size.
+                <p className="text-white md:text-xl leading-relaxed">
+                  Tap the <span className="text-gold font-bold">Zoom</span> button at the bottom of the game screen to adjust the board size.
                 </p>
               </div>
             </section>
@@ -229,10 +229,10 @@ export function RulesScreen({
         </div>
 
         {/* Play Button - Fixed at bottom with background blur */}
-        <div className="fixed bottom-0 left-0 right-0 p-6 bg-background/80 backdrop-blur-md border-t border-gold/20 shadow-[0_-10px_30px_rgba(0,0,0,0.5)] z-30">
-          <div className="max-w-lg mx-auto">
-            <Button onClick={handlePlay} size="lg" className="w-full font-western text-xl py-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
-              <Play className="w-6 h-6 mr-3" />
+        <div className="fixed bottom-0 left-0 right-0 p-6 md:p-8 bg-background/80 backdrop-blur-md border-t border-gold/20 shadow-[0_-10px_30px_rgba(0,0,0,0.5)] z-30">
+          <div className="max-w-lg md:max-w-xl mx-auto">
+            <Button onClick={handlePlay} size="lg" className="w-full font-western text-xl md:text-3xl py-8 md:py-10 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/30 border-2 border-gold/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
+              <Play className="w-6 h-6 md:w-8 md:h-8 mr-3" />
               {isFromGame ? 'RESUME GAME' : "LET'S PLAY!"}
             </Button>
           </div>

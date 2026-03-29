@@ -85,6 +85,7 @@ export function Game() {
   const [gameMode, setGameMode] = useState<GameMode>('classic');
   const [audioSettings, setAudioSettings] = useState<AudioSettings>(DEFAULT_AUDIO_SETTINGS);
   const [isDealing, setIsDealing] = useState(false);
+  const [isInitialDeal, setIsInitialDeal] = useState(false);
   const [showZoomDialog, setShowZoomDialog] = useState(false);
   const [zoomLevel, setZoomLevel] = useState<number | null>(null);
   const [seriesState, setSeriesState] = useState<SeriesState>(INITIAL_SERIES_STATE);
@@ -94,9 +95,13 @@ export function Game() {
   const [tumbleweedTrigger, setTumbleweedTrigger] = useState(false);
   const [hasFirstCardFlipped, setHasFirstCardFlipped] = useState(false);
   const tumbleweedTimerRef = useRef<number | null>(null);
-  
-  const currentZoom = zoomLevel ?? 0.8;
-  
+  const prevIsResettingRef = useRef(false);
+  const prevCardsRef = useRef<string>('');
+
+  // Default zoom: 100% on iPad (md breakpoint), 80% on phone
+  const defaultZoom = typeof window !== 'undefined' && window.innerWidth >= 768 ? 1.0 : 0.8;
+  const currentZoom = zoomLevel ?? defaultZoom;
+
   const { gameState, flipCard, claimAction, resetGame, remainingSheriffs } = useGameState(deckConfig, gameMode);
   const { imagesLoaded, loadProgress } = useImagePreloader();
   const { playSound, playCardSound, playWinSound } = useSoundEffects(audioSettings);
@@ -205,10 +210,35 @@ export function Game() {
 
   useEffect(() => {
     if (isDealing) {
-      const timer = setTimeout(() => setIsDealing(false), 1200);
+      const timer = setTimeout(() => {
+        setIsDealing(false);
+        setIsInitialDeal(false);
+      }, 1200);
       return () => clearTimeout(timer);
     }
   }, [isDealing]);
+
+  useEffect(() => {
+    if (gameState.isResetting && !prevIsResettingRef.current) {
+      setIsDealing(true);
+    }
+    prevIsResettingRef.current = gameState.isResetting;
+  }, [gameState.isResetting]);
+
+  useEffect(() => {
+    if (phase !== 'playing') {
+      prevCardsRef.current = '';
+      return;
+    }
+    const currentCardsKey = gameState.cards.map(c => `${c.id}-${c.isFlipped}`).join(',');
+    const prevCardsKey = prevCardsRef.current;
+    const hadFlippedCards = prevCardsKey && prevCardsKey.includes('true');
+    const allFaceDown = !gameState.cards.some(c => c.isFlipped);
+    if (currentCardsKey !== prevCardsKey && hadFlippedCards && allFaceDown && !isDealing) {
+      setIsDealing(true);
+    }
+    prevCardsRef.current = currentCardsKey;
+  }, [gameState.cards, isDealing, phase]);
 
   useEffect(() => {
     if (gameState.showingVictoryPath && gameState.winner) {
@@ -245,7 +275,7 @@ export function Game() {
 
   if (!imagesLoaded) {
     return (
-      <div className="h-full bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center">
+      <div className="fixed inset-0 bg-gradient-to-b from-[hsl(25,50%,5%)] via-background to-[hsl(15,60%,8%)] flex flex-col items-center justify-center z-50">
         <div className="text-center">
           <h1 className="font-western text-4xl text-gold mb-8 animate-pulse">LOADING...</h1>
           <div className="w-64 h-3 bg-card rounded-full border border-border overflow-hidden">
@@ -261,6 +291,7 @@ export function Game() {
     setDeckConfig(config);
     setGameMode(mode);
     setAudioSettings(newAudioSettings);
+    setIsInitialDeal(true);
     setIsDealing(true);
     if (bestOf3) {
       setSeriesState({ enabled: true, scores: { posse1: 0, posse2: 0 }, currentGame: 1, lastCountedGame: 0, isComplete: false, seriesWinner: null });
@@ -331,10 +362,13 @@ export function Game() {
     setPhase('config');
   };
 
-  const handleOpenZoomDialog = () => {
+  const handleOpenZoomDialog = (e?: React.MouseEvent<HTMLButtonElement>) => {
     if (gameState.showingVictoryPath) return; // Ignore during victory animation
     playSound('menu');
     setShowZoomDialog(true);
+    if (e?.currentTarget) {
+      e.currentTarget.blur();
+    }
   };
 
   if (phase === 'title') return <TitleScreen onPlay={() => setPhase('config')} onRules={() => setPhase('rules')} />;
@@ -353,58 +387,58 @@ export function Game() {
         gameState.showingVictoryPath ? "pointer-events-none opacity-50" : "opacity-100"
       )} style={{ bottom: 0, marginBottom: 0, paddingBottom: 0 }}>
         {seriesState.enabled ? (
-          <div className="flex items-center justify-center gap-12 px-1 py-3 bg-gradient-to-b from-card/95 via-card/90 to-card/80 backdrop-blur-sm">
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={handleGoToTitle} className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7">
-                <Home className="w-3.5 h-3.5" />
+          <div className="flex items-center justify-center gap-12 md:gap-16 px-1 py-3 md:py-4 bg-gradient-to-b from-card/95 via-card/90 to-card/80 backdrop-blur-sm">
+            <div className="flex items-center gap-2 md:gap-3">
+              <Button variant="ghost" size="sm" onClick={(e) => { handleGoToTitle(); e.currentTarget.blur(); }} onMouseDown={(e) => { e.preventDefault(); e.currentTarget.blur(); }} onTouchEnd={(e) => { e.currentTarget.blur(); }} tabIndex={-1} className="text-sand/70 hover:text-gold active:text-sand/70 focus:text-sand/70 focus-visible:outline-none focus-visible:ring-0 focus:outline-none font-western text-xs md:text-sm px-1.5 md:px-2.5 h-7 md:h-9">
+                <Home className="w-3.5 h-3.5 md:w-5 md:h-5" />
               </Button>
-              <Button variant="ghost" size="sm" onClick={handleOpenZoomDialog} className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7">
-                <ZoomIn className="w-3.5 h-3.5" />
+              <Button variant="ghost" size="sm" onClick={(e) => { handleOpenZoomDialog(e); e.currentTarget.blur(); }} onMouseDown={(e) => { e.preventDefault(); e.currentTarget.blur(); }} onTouchEnd={(e) => { e.currentTarget.blur(); }} onFocus={(e) => { e.currentTarget.blur(); }} onBlur={(e) => { e.currentTarget.blur(); }} tabIndex={-1} className="text-sand/70 hover:text-gold active:text-sand/70 focus:text-sand/70 focus-visible:outline-none focus-visible:ring-0 focus:outline-none font-western text-xs md:text-sm px-1.5 md:px-2.5 h-7 md:h-9">
+                <ZoomIn className="w-3.5 h-3.5 md:w-5 md:h-5" />
               </Button>
             </div>
             <div className="flex flex-col items-center">
               {!seriesState.isComplete && (
-                <div className="flex items-center gap-2 px-3 py-0.5 bg-card rounded-lg border border-gold/30">
-                  <span className="font-western text-player1 text-sm">{seriesState.scores.posse1}</span>
-                  <span className="text-gold text-xs">-</span>
-                  <span className="font-western text-player2 text-sm">{seriesState.scores.posse2}</span>
+                <div className="flex items-center gap-2 md:gap-3 px-3 md:px-4 py-0.5 md:py-1 bg-card rounded-lg border border-gold/30">
+                  <span className="font-western text-player1 text-sm md:text-lg">{seriesState.scores.posse1}</span>
+                  <span className="text-gold text-xs md:text-base">-</span>
+                  <span className="font-western text-player2 text-sm md:text-lg">{seriesState.scores.posse2}</span>
                 </div>
               )}
               {gameMode === 'law' && (
-                <div className="flex items-center gap-1 mt-0.5 px-1.5 py-0 bg-card/50 rounded border border-border">
-                  <span className="text-[10px] text-muted-foreground">🤠</span>
-                  <span className="font-western text-gold text-[10px]">{remainingSheriffs}</span>
+                <div className="flex items-center gap-1 md:gap-2 mt-0.5 px-1.5 md:px-2 py-0 md:py-0.5 bg-card/50 rounded border border-border">
+                  <span className="text-[10px] md:text-sm text-muted-foreground">🤠</span>
+                  <span className="font-western text-gold text-[10px] md:text-sm">{remainingSheriffs}</span>
                 </div>
               )}
             </div>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={handleRulesClick} className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7">
-                <HelpCircle className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2 md:gap-3">
+              <Button variant="ghost" size="sm" onClick={(e) => { handleRulesClick(); e.currentTarget.blur(); }} onMouseDown={(e) => { e.preventDefault(); e.currentTarget.blur(); }} onTouchEnd={(e) => { e.currentTarget.blur(); }} tabIndex={-1} className="text-sand/70 hover:text-gold active:text-sand/70 focus:text-sand/70 focus-visible:outline-none focus-visible:ring-0 focus:outline-none font-western text-xs md:text-sm px-1.5 md:px-2.5 h-7 md:h-9">
+                <HelpCircle className="w-3.5 h-3.5 md:w-5 md:h-5" />
               </Button>
-              <Button variant="ghost" size="sm" onClick={handleEditCardsClick} className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7">
-                <Settings className="w-3.5 h-3.5" />
+              <Button variant="ghost" size="sm" onClick={(e) => { handleEditCardsClick(); e.currentTarget.blur(); }} onMouseDown={(e) => { e.preventDefault(); e.currentTarget.blur(); }} onTouchEnd={(e) => { e.currentTarget.blur(); }} tabIndex={-1} className="text-sand/70 hover:text-gold active:text-sand/70 focus:text-sand/70 focus-visible:outline-none focus-visible:ring-0 focus:outline-none font-western text-xs md:text-sm px-1.5 md:px-2.5 h-7 md:h-9">
+                <Settings className="w-3.5 h-3.5 md:w-5 md:h-5" />
               </Button>
             </div>
           </div>
         ) : (
-          <div className="flex items-center justify-evenly px-1 py-3 bg-gradient-to-b from-card/95 via-card/90 to-card/80 backdrop-blur-sm">
-            <Button variant="ghost" size="sm" onClick={handleGoToTitle} className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7">
-              <Home className="w-3.5 h-3.5 mr-1" /> Menu
+          <div className="flex items-center justify-evenly px-1 md:px-2 py-3 md:py-4 bg-gradient-to-b from-card/95 via-card/90 to-card/80 backdrop-blur-sm">
+            <Button variant="ghost" size="sm" onClick={(e) => { handleGoToTitle(); e.currentTarget.blur(); }} onMouseDown={(e) => { e.preventDefault(); e.currentTarget.blur(); }} onTouchEnd={(e) => { e.currentTarget.blur(); }} tabIndex={-1} className="text-sand/70 hover:text-gold active:text-sand/70 focus:text-sand/70 focus-visible:outline-none focus-visible:ring-0 focus:outline-none font-western text-xs md:text-sm px-1.5 md:px-2.5 h-7 md:h-9">
+              <Home className="w-3.5 h-3.5 md:w-5 md:h-5 mr-1" /> Menu
             </Button>
-            <Button variant="ghost" size="sm" onClick={handleOpenZoomDialog} className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7">
-              <ZoomIn className="w-3.5 h-3.5 mr-1" /> Zoom
+            <Button variant="ghost" size="sm" onClick={(e) => { handleOpenZoomDialog(e); e.currentTarget.blur(); }} onMouseDown={(e) => { e.preventDefault(); e.currentTarget.blur(); }} onTouchEnd={(e) => { e.currentTarget.blur(); }} onFocus={(e) => { e.currentTarget.blur(); }} onBlur={(e) => { e.currentTarget.blur(); }} tabIndex={-1} className="text-sand/70 hover:text-gold active:text-sand/70 focus:text-sand/70 focus-visible:outline-none focus-visible:ring-0 focus:outline-none font-western text-xs md:text-sm px-1.5 md:px-2.5 h-7 md:h-9">
+              <ZoomIn className="w-3.5 h-3.5 md:w-5 md:h-5 mr-1" /> Zoom
             </Button>
             {gameMode === 'law' && (
-              <div className="flex items-center gap-2 px-3 py-1 bg-card rounded-lg border border-border">
-                <span className="text-xs text-muted-foreground">Sheriffs Left:</span>
-                <span className="font-western text-gold text-lg">{remainingSheriffs}</span>
+              <div className="flex items-center gap-2 md:gap-3 px-3 md:px-4 py-1 md:py-1.5 bg-card rounded-lg border border-border">
+                <span className="text-xs md:text-base text-muted-foreground">Sheriffs Left:</span>
+                <span className="font-western text-gold text-lg md:text-2xl">{remainingSheriffs}</span>
               </div>
             )}
-            <Button variant="ghost" size="sm" onClick={handleRulesClick} className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7">
-              <HelpCircle className="w-3.5 h-3.5 mr-1" /> Rules
+            <Button variant="ghost" size="sm" onClick={(e) => { handleRulesClick(); e.currentTarget.blur(); }} onMouseDown={(e) => { e.preventDefault(); e.currentTarget.blur(); }} onTouchEnd={(e) => { e.currentTarget.blur(); }} tabIndex={-1} className="text-sand/70 hover:text-gold active:text-sand/70 focus:text-sand/70 focus-visible:outline-none focus-visible:ring-0 focus:outline-none font-western text-xs md:text-sm px-1.5 md:px-2.5 h-7 md:h-9">
+              <HelpCircle className="w-3.5 h-3.5 md:w-5 md:h-5 mr-1" /> Rules
             </Button>
-            <Button variant="ghost" size="sm" onClick={handleEditCardsClick} className="text-sand/70 hover:text-gold font-western text-xs px-1.5 h-7">
-              <Settings className="w-3.5 h-3.5 mr-1" /> Edit
+            <Button variant="ghost" size="sm" onClick={(e) => { handleEditCardsClick(); e.currentTarget.blur(); }} onMouseDown={(e) => { e.preventDefault(); e.currentTarget.blur(); }} onTouchEnd={(e) => { e.currentTarget.blur(); }} tabIndex={-1} className="text-sand/70 hover:text-gold active:text-sand/70 focus:text-sand/70 focus-visible:outline-none focus-visible:ring-0 focus:outline-none font-western text-xs md:text-sm px-1.5 md:px-2.5 h-7 md:h-9">
+              <Settings className="w-3.5 h-3.5 md:w-5 md:h-5 mr-1" /> Edit
             </Button>
           </div>
         )}
@@ -433,7 +467,7 @@ export function Game() {
       </Dialog>
 
       <div ref={containerRef} className="flex-1 overflow-visible touch-none" style={{ overscrollBehavior: 'none', paddingTop: 0, paddingBottom: 0, height: '100%', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 1, marginBottom: 0, minHeight: 0 }}>
-        <GameBoard cards={gameState.cards} validMoves={gameState.validMoves} currentPlayer={gameState.currentPlayer} victoryPathCards={gameState.victoryPathCards} lossPathCards={gameState.lossPathCards} showingPath={gameState.showingVictoryPath || gameState.showingLossPath} isDealing={isDealing} zoomLevel={currentZoom} onCardClick={handleFlipCard} />
+        <GameBoard cards={gameState.cards} validMoves={gameState.validMoves} currentPlayer={gameState.currentPlayer} victoryPathCards={gameState.victoryPathCards} lossPathCards={gameState.lossPathCards} showingPath={gameState.showingVictoryPath || gameState.showingLossPath} isDealing={isDealing} isInitialDeal={isInitialDeal} zoomLevel={currentZoom} onCardClick={handleFlipCard} />
       </div>
 
       {phase === 'playing' && !gameState.gameOver && (

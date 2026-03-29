@@ -97,26 +97,26 @@ export const TitleScreen = memo(function TitleScreen({
       </div>
 
       {/* Tagline */}
-      <p className="font-western text-lg text-sand/80 mb-8 tracking-wide relative z-10" style={{
+      <p className="font-western text-lg md:text-2xl text-sand/80 mb-8 md:mb-10 tracking-wide relative z-10" style={{
       textShadow: '0 2px 4px rgba(0,0,0,0.8)'
     }}>
         The Fastest Hand in the West
       </p>
 
       {/* Buttons */}
-      <div className="flex flex-col gap-4 w-full max-w-xs relative z-10">
-        <Button onClick={handlePlay} size="lg" className="font-western text-2xl py-8 bg-gradient-to-b from-primary via-primary to-rust text-primary-foreground shadow-[0_4px_0_hsl(8,75%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/30 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(8,75%,30%),0_4px_10px_rgba(0,0,0,0.5)] active:translate-y-2" style={{
+      <div className="flex flex-col gap-4 md:gap-6 w-full max-w-xs md:max-w-md relative z-10">
+        <Button onClick={handlePlay} size="lg" className="font-western text-2xl md:text-3xl py-8 md:py-10 bg-gradient-to-b from-primary via-primary to-rust text-primary-foreground shadow-[0_4px_0_hsl(8,75%,30%),0_8px_20px_rgba(0,0,0,0.5)] border-t border-gold/30 transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(8,75%,30%),0_4px_10px_rgba(0,0,0,0.5)] active:translate-y-2" style={{
         textShadow: '0 2px 4px rgba(0,0,0,0.5)'
       }}>
-          <Play className="w-7 h-7 mr-3" />
+          <Play className="w-7 h-7 md:w-9 md:h-9 mr-3" />
           PLAY GAME
         </Button>
 
         
-        <Button onClick={handleRules} variant="outline" size="lg" className="font-western text-xl py-6 border-2 border-gold/60 text-gold bg-card/50 hover:bg-gold/20 hover:text-gold shadow-[0_4px_0_hsl(30,40%,15%),0_8px_20px_rgba(0,0,0,0.4)] transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(30,40%,15%),0_4px_10px_rgba(0,0,0,0.4)]" style={{
+        <Button onClick={handleRules} variant="outline" size="lg" className="font-western text-xl md:text-2xl py-6 md:py-8 border-2 border-gold/60 text-gold bg-card/50 hover:bg-gold/20 hover:text-gold shadow-[0_4px_0_hsl(30,40%,15%),0_8px_20px_rgba(0,0,0,0.4)] transition-all hover:translate-y-1 hover:shadow-[0_2px_0_hsl(30,40%,15%),0_4px_10px_rgba(0,0,0,0.4)]" style={{
         textShadow: '0 2px 4px rgba(0,0,0,0.5)'
       }}>
-          <BookOpen className="w-6 h-6 mr-3" />
+          <BookOpen className="w-6 h-6 md:w-8 md:h-8 mr-3" />
           RULES
         </Button>
       </div>

@@ -280,6 +280,14 @@
     animation: pulse-glow 3s ease-in-out infinite;
   }
 
+  .valid-move-glow-red {
+    animation: pulse-glow-red 3s ease-in-out infinite;
+  }
+
+  .valid-move-glow-blue {
+    animation: pulse-glow-blue 3s ease-in-out infinite;
+  }
+
   @keyframes pulse-glow {
     0%, 100% {
       box-shadow: 0 0 6px 1px hsl(var(--highlight) / 0.3),
@@ -288,6 +296,28 @@
     50% {
       box-shadow: 0 0 10px 2px hsl(var(--highlight) / 0.5),
                   0 0 20px 4px hsl(var(--highlight) / 0.3);
+    }
+  }
+
+  @keyframes pulse-glow-red {
+    0%, 100% {
+      box-shadow: 0 0 6px 1px hsl(var(--player1) / 0.5),
+                  0 0 12px 2px hsl(var(--player1) / 0.4);
+    }
+    50% {
+      box-shadow: 0 0 10px 2px hsl(var(--player1) / 0.7),
+                  0 0 20px 4px hsl(var(--player1) / 0.5);
+    }
+  }
+
+  @keyframes pulse-glow-blue {
+    0%, 100% {
+      box-shadow: 0 0 6px 1px hsl(var(--player2) / 0.5),
+                  0 0 12px 2px hsl(var(--player2) / 0.4);
+    }
+    50% {
+      box-shadow: 0 0 10px 2px hsl(var(--player2) / 0.7),
+                  0 0 20px 4px hsl(var(--player2) / 0.5);
     }
   }
 
@@ -302,6 +332,21 @@
     }
     100% {
       transform: scale3d(1, 1, 1) translateZ(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes card-pop-scale {
+    0% {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+    70% {
+      transform: scale(1.02);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
       opacity: 1;
     }
   }
@@ -409,10 +454,27 @@
     animation: flipped-glow 3s ease-in-out infinite;
   }
   
+  /* Animation for initial game start - cards thrown onto table like casino dealing */
+  @keyframes deal-initial {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, -200px, 0) scale(0.7) rotateZ(-5deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1) rotateZ(0deg);
+    }
+  }
+
+  .animate-deal-initial {
+    animation: deal-initial 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  }
+
+  /* Animation for cards dealt after a loss - slide in from top */
   @keyframes deal-in {
     0% {
       opacity: 0;
-      transform: translate3d(0, -60px, 0) scale(0.7);
+      transform: translate3d(0, -200px, 0) scale(0.7);
     }
     70% {
       opacity: 1;
@@ -429,10 +491,38 @@
   }
 
   /* Ensure cards stay face-down during dealing - disable flip transition */
-  .animate-deal-in .card-flip {
+  .animate-deal-initial .card-flip,
+  .animate-deal-in .card-flip,
+  .no-flip-during-deal {
     transform: rotateY(0deg) !important;
     transition: none !important;
   }
+  
+  .no-flip-during-deal .card-back {
+    z-index: 2 !important;
+    transform: rotateY(0deg) !important;
+    opacity: 1 !important;
+  }
+  
+  .no-flip-during-deal .card-front {
+    z-index: 1 !important;
+    transform: rotateY(180deg) !important;
+    opacity: 0 !important;
+  }
+  
+  /* Prevent any rotation on card image during dealing */
+  .animate-deal-initial img,
+  .animate-deal-in img {
+    transform: none !important;
+  }
+  
+  /* Ensure card back is visible immediately when dealing starts */
+  .animate-deal-initial .card-back,
+  .animate-deal-in .card-back {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
 
   @keyframes fade-in {
     from {
@@ -442,6 +532,15 @@
     to {
       opacity: 1;
       transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes fade-in-only {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
     }
   }
 
